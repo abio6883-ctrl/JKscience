@@ -6,11 +6,11 @@ const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
 
 const VOICE = process.env.VOICE || 'ko-KR-SunHiNeural';
 const RATE = process.env.RATE || '+8%';
-const { scenes } = JSON.parse(fs.readFileSync(path.join(__dirname, 'scenes.json'), 'utf8'));
+const { scenes } = JSON.parse(fs.readFileSync(path.join(__dirname, process.env.SCENES || 'scenes.json'), 'utf8'));
 const only = process.argv.slice(2);
 
 (async () => {
-  const out = path.join(__dirname, 'audio');
+  const out = path.join(__dirname, process.env.OUT || 'audio');
   fs.mkdirSync(out, { recursive: true });
   for (const s of scenes) {
     if (only.length && !only.includes(s.key)) continue;
