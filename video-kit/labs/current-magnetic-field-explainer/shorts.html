@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>전류가 만드는 자기장 쇼츠 스튜디오</title>
+<style>
+body{margin:0;background:#111;color:#ddd;font-family:"Malgun Gothic",sans-serif}
+#cv{width:405px;height:720px;display:block;background:#000}
+#log{font-size:13px;color:#9f9;padding:6px}
+#lab{position:absolute;left:-4000px;top:0;width:1400px;height:1000px;border:0}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="log">불러오는 중…</div>
+<iframe id="lab" src="/index.html"></iframe>
+<script src="mp4-muxer.js"></script>
+<script src="common.js"></script>
+<script>
+'use strict';
+const W = 1080, H = 1920, FPS = 30;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+setCtx(ctx);
+Object.assign(OVS, { callSize: 48, callH: 84, tapScale: 1.4, topLimit: 470, rightPad: 120 });
+const URL_LAB = 'abio6883-ctrl.github.io/JKscience/current-magnetic-field';
+const MUSIC = { bpm: 120, chords: [[36, [60, 64, 67, 72]], [43, [59, 62, 67, 71]], [45, [57, 60, 64, 69]], [41, [57, 60, 65, 69]]] };
+// 화면 배치 (쇼츠 UI가 가리는 아래 400px·오른쪽 140px을 피한다)
+const PANEL = { x: 50, y: 470, w: 980, h: 640 };
+const FIGS = { board: { LW: 460, LH: 460 }, wire: { LW: 360, LH: 300 }, emag: { LW: 600, LH: 290 } };
+function figRect(k) { const f = FIGS[k], s = Math.min((PANEL.w - 40) / f.LW, (PANEL.h - 40) / f.LH), w = f.LW * s, h = f.LH * s; return { x: PANEL.x + (PANEL.w - w) / 2, y: PANEL.y + (PANEL.h - h) / 2, w, h, s }; }
+
+let RING = [];
+const BD = mkBoard();
+const WR = { lv: 0, dir: 1, d: 1, n: 1, ns: { th: 0, w: 0 } };
+const EM = { on: false, lv: 1, n: 1 };
+function boardReset(B) { Object.assign(B.st, { src: 'coil', on: false, dir: 1, lv: 5, earth: true }); B.comps = RING.map(p => p.slice()); B.ns = B.comps.map(() => ({ th: 0, w: 0 })); B.r = 30; B.map = false; }
+const nClip = () => EM.on ? (EM.lv === 2 ? 4 : 2) * (EM.n === 2 ? 2 : 1) : 0;
+
+const DEF = {
+  s_hook: { fig: 'wire', ev(s) { s.ev(0, () => { WR.lv = 0; }); s.big(s.v(.3), '❓', 800, 640); } },
+  s_wire: { fig: 'wire', label: ['⚡ 전선에 전류를 흘리면', C_Y], ev(s) {
+    s.ev(0, () => { WR.lv = 0; }, 'whoosh');
+    s.ev(s.v(.22), () => { WR.lv = 5; }, 'click'); s.tap(s.v(.22), 'wire', 180, 260);
+    s.call(s.v(.3), 2.6, '😮 휙!', 'wire', 90, 110, C_Y);
+  } },
+  s_coil: { fig: 'board', label: ['🌀 코일 + 나침반 8개', '#c4b5fd'], ev(s) {
+    s.ev(0, () => { boardReset(BD); }, 'whoosh');
+    s.ev(s.v(.3), () => { BD.st.on = true; }, 'click'); s.tap(s.v(.3), 'board', 40, 40);
+    s.call(s.v(.42), 3.4, '저마다 다른 방향!', 'board', 230, 20, C_Y);
+  } },
+  s_flip: { fig: 'board', label: ['🔄 전류의 방향을 반대로', '#fdba74'], ev(s) {
+    s.ev(0, () => { BD.st.on = true; BD.st.dir = 1; }, 'whoosh');
+    s.ev(s.v(.25), () => { BD.st.dir = -1; }, 'switch'); s.tap(s.v(.25), 'board', 420, 420);
+    s.call(s.v(.38), 3.4, '🔄 모두 반대로!', 'board', 230, 20, C_Y);
+  } },
+  s_life: { fig: 'wire', label: ['🙅 답은: 아니요!', '#86efac'], ev(s) {
+    s.ev(0, () => { WR.lv = 5; }, 'pop');
+    s.call(s.v(.45), 3, '전기 기구 옆에선 엉뚱한 쪽!', 'wire', 180, 30, '#fca5a5');
+  } },
+  s_bonus: { fig: 'emag', label: ['📎 전류 ↑ → 클립 ↑', C_Y], ev(s) {
+    s.ev(0, () => { EM.on = true; EM.lv = 1; EM.n = 1; }, 'whoosh');
+    s.ev(s.v(.3), () => { EM.lv = 2; EM.n = 2; }, 'ding'); s.tap(s.v(.3), 'emag', 190, 245);
+    s.call(s.v(.4), 3, '전류가 셀수록 자기장도 세져요', 'emag', 300, 20, '#86efac');
+  } },
+  s_cta: { fig: 'cta', ev(s) { s.ev(0, () => { }, 'whoosh'); } }
+};
+
+let SCN, ITEMS = [], TOTAL = 0, EV = [], OV = [], AUD = {};
+function buildTimeline() {
+  let t = 0; ITEMS = []; EV = []; OV = [];
+  for (const sc of SCN.scenes) {
+    const lead = sc.key === 's_hook' ? 0.4 : 0.25, vd = AUD[sc.key].duration, dur = lead + vd + (sc.key === 's_cta' ? 2.2 : 0.45);
+    const def = DEF[sc.key], it = { type: 'scene', t, dur, sc, def, vt: t + lead, vd }; ITEMS.push(it);
+    const P = (k, x, y) => { const r = figRect(k); return [r.x + x * r.s, r.y + y * r.s]; };
+    const t0 = t;
+    const S = {
+      v: f => lead + f * vd,
+      ev: (r, fn, sfx) => EV.push({ t: t0 + r, fn, sfx }),
+      tap: (r, k, x, y) => { const [px, py] = P(k, x, y); OV.push({ type: 'tap', t0: t0 + r, d: .7, x: px, y: py }); },
+      call: (r, d, text, k, x, y, color) => { const [px, py] = P(k, x, y); OV.push({ type: 'call', t0: t0 + r, d, text, x: px, y: py, color }); },
+      big: (r, s, x, y) => OV.push({ type: 'big', t0: t0 + r, d: dur - r, s, x, y })
+    };
+    def.ev(S); t += dur;
+  }
+  TOTAL = t; EV.sort((a, b) => a.t - b.t);
+}
+let DT = 1 / FPS, lastT = -1, evI = 0;
+function resetLab() { boardReset(BD); Object.assign(WR, { lv: 0, dir: 1, d: 1, n: 1, ns: { th: 0, w: 0 } }); Object.assign(EM, { on: false, lv: 1, n: 1 }); evI = 0; }
+function wireTarget() { return LW.wireDeg(WR.lv > 0, WR.dir, WR.lv, WR.n, WR.d); }
+function advance(t) {
+  if (t < lastT) { resetLab(); lastT = -1; }
+  while (evI < EV.length && EV[evI].t <= t) { try { EV[evI].fn(); } catch (e) { console.error(e); } evI++; }
+  DT = lastT < 0 ? 1 / FPS : clamp(t - lastT, 0, .1); lastT = t;
+  boardStep(BD, DT); spring(WR.ns, wireTarget(), DT);
+}
+
+// 그림
+async function wireImg() {
+  const deg = Math.round(WR.ns.th);
+  return keyedSvg(`wire|${WR.lv}|${deg}`, () => LW.wireTopSVG({ on: WR.lv > 0, dir: WR.dir, I: WR.lv || 3 }).replace(/class="ndl" transform="rotate\([^)]*\)"/, `class="ndl" transform="rotate(${deg})"`), 720, 600);
+}
+async function emagImg() { return keyedSvg(`emag|${EM.on}|${EM.lv}|${EM.n}`, () => L(`K6.on=${EM.on};K6.lv=${EM.lv};K6.n=${EM.n};k6Draw();document.getElementById('k6Fig').innerHTML`).replace(/class="flowdash[^"]*"/g, ''), 1200, 580); }
+async function drawBoardS(r, t) {
+  C.drawImage(await keyedSvg(`board|${BD.st.on}|${BD.st.dir}|${BD.st.lv}`, () => `<svg viewBox="0 0 460 460">${LW.boardInner({ on: BD.st.on, dir: BD.st.dir, lv: BD.st.lv, coil: true, comps: [], arrow: true })}</svg>`, 920, 920), r.x, r.y, r.w, r.h);
+  if (BD.st.on) {
+    C.save(); C.strokeStyle = '#ff922b'; C.lineWidth = 5 * r.s; C.setLineDash([10 * r.s, 12 * r.s]);
+    const off = (t * 130 * r.s) % (22 * r.s), P = (x, y) => [r.x + x * r.s, r.y + y * r.s], d = BD.st.dir;
+    const seg = (a, b) => { C.lineDashOffset = -off * d; C.beginPath(); C.moveTo(...P(...a)); C.lineTo(...P(...b)); C.stroke(); };
+    seg([420, 420], [230, 318]); seg([230, 142], [40, 40]); C.restore(); C.setLineDash([]);
+  }
+  BD.comps.forEach((p, i) => compass(r.x + p[0] * r.s, r.y + p[1] * r.s, BD.r * r.s, BD.ns[i].th));
+}
+function whiteP() { whitePanel(PANEL.x, PANEL.y, PANEL.w, PANEL.h); }
+async function drawFig(it, t) {
+  const k = it.def.fig, lt = t - it.t;
+  if (k === 'wire') { whiteP(); const r = figRect('wire'); C.drawImage(await wireImg(), r.x, r.y, r.w, r.h);
+    const a = Math.round(Math.abs(WR.ns.th)); if (WR.lv) { rr(PANEL.x + 24, PANEL.y + PANEL.h - 96, 300, 72, 36); C.fillStyle = '#1b1d4a'; C.fill(); txt(`🧭 ${a}° 회전`, PANEL.x + 174, PANEL.y + PANEL.h - 46, 40, '#fecaca', 900, 'center'); }
+    return; }
+  if (k === 'board') { whiteP(); await drawBoardS(figRect('board'), t); return; }
+  if (k === 'emag') { whiteP(); const r = figRect('emag'); C.drawImage(await emagImg(), r.x, r.y, r.w, r.h);
+    rr(PANEL.x + 24, PANEL.y + 24, 300, 84, 42); C.fillStyle = '#1b1d4a'; C.fill(); txt(`📎 ${nClip()}개`, PANEL.x + 174, PANEL.y + 82, 52, C_Y, 900, 'center'); return; }
+  if (k === 'cta') {
+    popAt(back(lt / .6), 540, 790, () => {
+      rr(-470, -310, 940, 620, 40); C.fillStyle = '#121638'; C.fill(); C.strokeStyle = '#facc15'; C.lineWidth = 5; C.stroke();
+      emo('🧪', 0, -130, 150); stroked('직접 실험해 봐요!', 0, 20, 78, C_Y, 'center', 0);
+      txt('전류가 만드는 자기장 가상실험실', 0, 100, 40, '#e0e7ff', 800, 'center');
+      txt('abio6883-ctrl.github.io/JKscience', 0, 180, 32, '#fef9c3', 700, 'center', MONO);
+      txt('/current-magnetic-field', 0, 228, 32, '#fef9c3', 700, 'center', MONO);
+    });
+    const b = ease((lt - .9) / .5); C.globalAlpha = b; rr(190, 1150, 700, 110, 55); C.fillStyle = '#16a34a'; C.fill(); txt('👇 고정 댓글에 주소!', 540, 1225, 56, '#fff', 900, 'center'); C.globalAlpha = 1;
+  }
+}
+function bg(t) {
+  const g = C.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0b1636'); g.addColorStop(1, '#2a1250'); C.fillStyle = g; C.fillRect(0, 0, W, H);
+  const r = C.createRadialGradient(200, 200, 40, 200, 200, 900); r.addColorStop(0, 'rgba(248,113,113,.22)'); r.addColorStop(1, 'rgba(248,113,113,0)'); C.fillStyle = r; C.fillRect(0, 0, W, H);
+  const r2 = C.createRadialGradient(900, 1700, 40, 900, 1700, 900); r2.addColorStop(0, 'rgba(96,165,250,.22)'); r2.addColorStop(1, 'rgba(96,165,250,0)'); C.fillStyle = r2; C.fillRect(0, 0, W, H);
+  C.lineWidth = 2; for (let k = 1; k <= 6; k++) { C.strokeStyle = 'rgba(148,163,255,.07)'; C.beginPath(); C.ellipse(540, 1650, 110 * k, 60 * k, 0, 0, 7); C.stroke(); }
+}
+function header(t) {
+  rr(60, 110, 520, 64, 32); C.fillStyle = '#facc15'; C.fill(); txt('중2 과학 · 전기와 자기', 320, 154, 34, '#1c1917', 900, 'center');
+  popAt(back(t / .6), 520, 280, () => { stroked('나침반은 언제나', 0, 0, 82, '#fff', 'center', 14); stroked('북쪽만 가리킬까? 🧭', 0, 112, 90, C_Y, 'center', 14); });
+}
+function label(it, t) {
+  const l = it.def.label; if (!l) return; const a = back((t - it.t - .1) / .5);
+  popAt(a, 520, 1210, () => { C.font = `900 64px ${FONT}`; const w = C.measureText(l[0]).width + 80; rr(-w / 2, -60, w, 110, 55); C.fillStyle = '#121638'; C.fill(); C.strokeStyle = l[1]; C.lineWidth = 6; C.stroke(); txt(l[0], 0, 20, 64, l[1], 900, 'center'); });
+}
+function subtitle(it, t) {
+  const lt = t - it.vt; if (lt < -0.2 || lt > it.vd + 0.3) return;
+  const chunks = it.chunks || (it.chunks = splitChunks(it.sc.text, 30));
+  const cur = chunkAt(chunks, lt, it.vd);
+  C.font = `900 54px ${FONT}`; const lines = wrap(cur, 820), h = lines.length * 72 + 36, w = Math.max(...lines.map(l => C.measureText(l).width)) + 70, y0 = 1330;
+  rr(520 - w / 2, y0, w, h, 30); C.fillStyle = 'rgba(6,8,24,.9)'; C.fill(); C.strokeStyle = 'rgba(250,204,21,.7)'; C.lineWidth = 3; C.stroke();
+  lines.forEach((l, i) => txt(l, 520, y0 + 72 + i * 72, 54, '#fff', 900, 'center'));
+}
+function credit() { txt('Made by Lee Jae Kwang', 60, 1300, 24, 'rgba(200,210,240,.55)', 700); }
+function itemAt(t) { let it = ITEMS[0]; for (const x of ITEMS) if (x.t <= t) it = x; return it; }
+async function render(t) {
+  const it = itemAt(t); advance(t);
+  bg(t); header(t); await drawFig(it, t); label(it, t); drawOverlays(t); subtitle(it, t); credit();
+  C.fillStyle = 'rgba(255,255,255,.15)'; C.fillRect(60, 430, 900, 10); C.fillStyle = '#facc15'; C.fillRect(60, 430, 900 * clamp(t / TOTAL, 0, 1), 10);
+  const lt = t - it.t; if (lt < .2 && it.sc.key !== 's_hook') { C.fillStyle = `rgba(255,255,255,${.5 * (1 - lt / .2)})`; C.fillRect(0, 0, W, H); }
+  const fo = clamp((t - (TOTAL - .6)) / .6, 0, 1); if (fo > 0) { C.fillStyle = `rgba(0,0,0,${fo})`; C.fillRect(0, 0, W, H); }
+}
+window.snapTo = async t => { await window.ready; resetLab(); lastT = -1; for (let tt = 0; tt < t - 1e-6; tt += 1 / FPS) advance(tt); await render(t); };
+window.ready = (async () => {
+  SCN = await (await fetch('shorts_scenes.json')).json();
+  const ac = new AudioContext({ sampleRate: 48000 });
+  for (const s of SCN.scenes) AUD[s.key] = await ac.decodeAudioData(await (await fetch('shorts_audio/' + s.key + '.mp3')).arrayBuffer());
+  ac.close();
+  await prepLab();
+  RING = JSON.parse(L('JSON.stringify(RING)'));
+  buildTimeline(); resetLab();
+  log('준비 완료 · 총 ' + TOTAL.toFixed(1) + '초');
+  return true;
+})().catch(e => { log('오류: ' + e.message); console.error(e); throw e; });
+</script>
+</body></html>
