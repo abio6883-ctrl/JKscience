@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>저항의 연결과 전기 에너지 영상 스튜디오</title>
+<style>
+body{margin:0;background:#111;color:#ddd;font-family:"Malgun Gothic",sans-serif}
+#cv{width:960px;height:540px;display:block;background:#000}
+#bar{padding:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{padding:6px 12px}
+#log{font-size:13px;color:#9f9}
+#lab{position:absolute;left:-4000px;top:0;width:1400px;height:1000px;border:0}
+</style></head><body>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<div id="bar"><input id="tt" type="number" step="0.5" value="0" style="width:80px"><button onclick="snapTo(+tt.value)">그리기</button><span id="log">불러오는 중…</span></div>
+<iframe id="lab" src="/index.html"></iframe>
+<script src="mp4-muxer.js"></script>
+<script>
+'use strict';
+const W = 1920, H = 1080, FPS = 30;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const FONT = '"Noto Sans KR","Malgun Gothic","맑은 고딕",sans-serif';
+const EMO = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+const log = m => document.getElementById('log').textContent = m;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = x => { x = clamp(x, 0, 1); return 1 - Math.pow(1 - x, 3); };
+const back = x => { x = clamp(x, 0, 1); const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+let LW = null; const L = code => LW.eval(code);
+const URL_LAB = 'abio6883-ctrl.github.io/JKscience/resistance-connection-energy';
+const C_SER = '#fb923c', C_PAR = '#34d399', C_Y = '#fde047', C_BLUE = '#60a5fa', C_HEAT = '#f87171';
+
+// ───────── 화면 배치 ─────────
+const PX = 40, PY = 118, PW = 1200, PH = 752;
+const SX = 1262, SW = 620;
+const FIG = {
+  net: { LW: 600, LH: 380 },
+  tap: { LW: 680, LH: 330 },
+  sb: { LW: 520, LH: 250 },
+  house: { LW: 640, LH: 380 }
+};
+function figRect(f) {
+  const [ax, ay, aw, ah] = f.area || [PX + 30, PY + 30, PW - 60, PH - 60];
+  const s = Math.min(aw / f.LW, ah / f.LH), w = f.LW * s, h = f.LH * s;
+  return { x: ax + (aw - w) / 2, y: ay + (ah - h) / 2, w, h, s };
+}
+
+// ───────── 상태 ─────────
+const mkNet = (mode, n) => ({ mode, n, rem: new Set(), showE: true, showI: false, off: [] });
+const NN = mkNet('ser', 1), NA = mkNet('ser', 2), NB = mkNet('par', 2);
+function setNet(mode, n) { NN.mode = mode; NN.n = n; NN.rem = new Set(); NN.off = []; NN.showI = false; }
+const TP = { mode: 'par', on: [true, true, true, true], inside: false };
+const ST = { m: [1, 1, 1, 1], E: 0 };
+let DT = 1 / FPS;
+
+// ───────── 장면 정의 ─────────
+const bulbY = (mode, n, i) => mode === 'ser' ? 114 : [[144], [104, 226], [76, 171, 266]][n - 1][i];
+const bulbX = (mode, n, i) => mode === 'ser' ? (n === 1 ? [300] : n === 2 ? [215, 385] : [170, 300, 430])[i] : 300;
+const tapSwX = i => 150 + i * 140 + 41;
+const DEF = {
+  title: { full: 'title' },
+  question: { full: 'question' },
+  intro: { full: 'intro' },
+  one: { fig: 'net', side: 'net', ev(s) {
+    s.ev(0, () => setNet('ser', 1));
+    s.callF(s.v(.25), 3.6, '⭐ 비교 기준 밝기', 300, 70, C_Y);
+    s.spot(s.v(.5), 3.2, meterRect(0));
+  } },
+  ser1: { fig: 'net', side: 'net', ev(s) {
+    s.ev(s.v(.05), () => setNet('ser', 2), 'click'); s.tapF(s.v(.05), 300, 200);
+    s.callF(s.v(.45), 3.4, '▼ 전구 1개일 때보다 어두워요', 300, 70, '#fdba74');
+    s.spot(s.v(.5), 3.4, meterRect(0));
+  } },
+  ser2: { fig: 'net', side: 'net', ev(s) {
+    s.ev(0, () => setNet('ser', 2));
+    s.spot(s.v(.08), 3, meterRect(2)); s.spot(s.v(.3), 3, meterRect(3));
+    s.ev(s.v(.62), () => setNet('ser', 3), 'click'); s.tapF(s.v(.62), 300, 200);
+    s.callF(s.v(.68), 3.2, '세 개면 더 어두워요', 300, 70, '#fdba74');
+  } },
+  ser3: { fig: 'net', side: 'net', ev(s) {
+    s.ev(0, () => setNet('ser', 2));
+    s.ev(s.v(.2), () => NN.rem.add(0), 'thunk'); s.tapF(s.v(.2), 215, 114);
+    s.callF(s.v(.32), 3.6, '😮 나머지 전구도 꺼졌어요!', 385, 60, '#fca5a5');
+    s.callF(s.v(.66), 3.2, '전류의 길이 하나뿐', 300, 350, '#e2e8f0');
+  } },
+  par1: { fig: 'net', side: 'net', ev(s) {
+    s.ev(0, () => setNet('ser', 1));
+    s.ev(s.v(.05), () => setNet('par', 2), 'click'); s.tapF(s.v(.05), 300, 300);
+    s.callF(s.v(.4), 3.4, '= 전구 1개일 때와 같은 밝기', 300, 60, '#86efac');
+    s.spot(s.v(.62), 3.2, meterRect(1));
+  } },
+  par2: { fig: 'net', side: 'net', ev(s) {
+    s.ev(0, () => { setNet('par', 2); NN.showI = true; });
+    s.callF(s.v(.15), 3, '갈래마다 따로 길이 있어요', 300, 340, '#e2e8f0');
+    s.ev(s.v(.5), () => { setNet('par', 3); NN.showI = true; }, 'click'); s.tapF(s.v(.5), 300, 330);
+    s.spot(s.v(.6), 3.6, meterRect(3));
+  } },
+  par3: { fig: 'net', side: 'net', ev(s) {
+    s.ev(0, () => setNet('par', 2));
+    s.ev(s.v(.25), () => NN.rem.add(0), 'thunk'); s.tapF(s.v(.25), 300, 104);
+    s.callF(s.v(.45), 3.6, '😀 나머지는 켜진 채로!', 300, 355, '#86efac');
+    s.spot(s.v(.6), 3, meterRect(0));
+  } },
+  cmp: { full: 'cmp' },
+  tap1: { fig: 'tap', side: { t: '🔌 멀티탭 속 연결', l: ['콘센트끼리 병렬연결', '하나를 꺼도', '나머지는 그대로 작동'] }, ev(s) {
+    s.ev(0, () => { TP.mode = 'par'; TP.on = [true, true, true, true]; TP.inside = false; });
+    s.ev(s.v(.2), () => { TP.inside = true; }, 'pop'); s.callF(s.v(.24), 3, '🔍 내부 연결 보기', 340, 300, '#e2e8f0');
+    s.ev(s.v(.62), () => { TP.on[1] = false; }, 'switch'); s.tapF(s.v(.62), tapSwX(1), 276);
+    s.callF(s.v(.68), 3.4, '나머지는 그대로!', 430, 40, '#86efac');
+  } },
+  tap2: { fig: 'tap', side: { t: '🏠 가정의 전기 기구', l: ['모두 병렬연결', '각 기구에 같은 전압 220 V', '따로따로 켜고 끌 수 있어요'] }, ev(s) {
+    s.ev(0, () => { TP.mode = 'par'; TP.on = [true, true, true, true]; TP.inside = true; });
+    s.callF(s.v(.35), 3.4, '모두 220 V ✔', 340, 40, '#86efac');
+    s.ev(s.v(.72), () => { TP.on[2] = false; }, 'switch'); s.tapF(s.v(.72), tapSwX(2), 276);
+    s.ev(s.v(.86), () => { TP.on[2] = true; }, 'switch'); s.tapF(s.v(.86), tapSwX(2), 276);
+  } },
+  tap3: { fig: 'tap', side: { t: '😱 만약 직렬연결이라면?', l: ['하나만 꺼도 모두 꺼져요', '각 기구에 220 V보다', '작은 전압이 걸려요'] }, ev(s) {
+    s.ev(0, () => { TP.mode = 'ser'; TP.on = [true, true, true, true]; TP.inside = true; }, 'whoosh');
+    s.callF(s.v(.15), 3, '⚠️ 힘없이 작동해요', 340, 40, '#fdba74');
+    s.ev(s.v(.42), () => { TP.on[2] = false; }, 'off'); s.tapF(s.v(.42), tapSwX(2), 276);
+    s.callF(s.v(.48), 3.6, '모두 꺼졌어요!', 340, 120, '#fca5a5');
+  } },
+  pw1: { full: 'pw1' },
+  pw2: { full: 'pw2' },
+  conv: { full: 'conv' },
+  conv2: { full: 'conv2' },
+  pw3: { full: 'pw3' },
+  pw4: { full: 'pw4' },
+  eff1: { full: 'eff' },
+  eff2: { full: 'eff', done: true },
+  sb: { fig: 'sb', side: 'sb', ev(s) {
+    s.ev(0, () => { L(`SB.mode='watch'`); ST.E = 0; });
+    s.ev(s.v(.12), () => L(`SB.mode='standby'`), 'switch'); s.callF(s.v(.14), 3.4, '리모컨으로 껐는데…', 195, 40, '#e2e8f0');
+    s.callF(s.v(.4), 3.4, '🔴 대기 표시등', 300, 190, '#fca5a5');
+    s.ev(s.v(.76), () => L(`SB.mode='unplug'`), 'thunk'); s.tapF(s.v(.76), 420, 162);
+    s.callF(s.v(.8), 2.6, '플러그 뽑기 → 0', 420, 120, '#86efac');
+  } },
+  save: { fig: 'house', side: { t: '✅ 효율적으로 사용하기', l: ['에너지 효율이 높은 기구', '대기 전력이 작은 기구', '안 쓰는 전등은 끄기', '에어컨은 적정 온도로'] }, ev(s) {
+    const R = (f, x, y, t, c) => { s.ring(s.v(f), 3, x, y); s.callF(s.v(f) + .2, 2.8, t, x, y - 30, c); };
+    R(.05, 268, 176, '효율 높은 LED등으로', '#fde047');
+    R(.25, 598, 286, '플러그 뽑기 (대기 전력)', '#fca5a5');
+    R(.5, 478, 62, '빈 방 전등 끄기', '#e2e8f0');
+    R(.7, 86, 66, '적정 온도 · 창문 닫기', '#93c5fd');
+  } },
+  summary: { full: 'summary' },
+  quiz: { full: 'quiz' },
+  more: { full: 'more' },
+  outro: { full: 'outro' }
+};
+function meterRect(i) { return [SX + 14, PY + 112 + i * 150, SW - 28, 136]; }
+
+// ───────── 타임라인 ─────────
+let SCN = null, ITEMS = [], TOTAL = 0, EV = [], OV = [], AUD = {};
+const CARD = 2.4, PAD0 = 0.3, PAD1 = 0.45;
+function buildTimeline() {
+  let t = 0; ITEMS = []; EV = []; OV = [];
+  let chap = null;
+  for (const sc of SCN.scenes) {
+    if (sc.chapter) { chap = sc.chapter; ITEMS.push({ type: 'card', t, dur: CARD, chap }); EV.push({ t, fn: () => { }, sfx: 'whoosh' }); t += CARD; }
+    const lead = sc.key === 'title' ? 0.9 : PAD0;
+    const vd = AUD[sc.key].duration;
+    const dur = lead + vd + (sc.key === 'outro' ? 2.6 : PAD1);
+    const def = DEF[sc.key] || {};
+    const it = { type: 'scene', t, dur, sc, def, chap, vt: t + lead, vd };
+    ITEMS.push(it);
+    const fr = def.fig ? figRect(FIG[def.fig]) : null;
+    const fx = x => fr.x + x * fr.s, fy = y => fr.y + y * fr.s;
+    const S = {
+      dur, v: f => lead + f * vd,
+      ev: (r, fn, sfx) => EV.push({ t: t + r, fn, sfx }),
+      tapF: (r, x, y) => { OV.push({ type: 'tap', t0: t + r, d: .7, x: fx(x), y: fy(y) }); },
+      callF: (r, d, text, x, y, color) => OV.push({ type: 'call', t0: t + r, d, text, x: fx(x), y: fy(y), color }),
+      spot: (r, d, rect) => OV.push({ type: 'spot', t0: t + r, d, rect }),
+      ring: (r, d, x, y) => { OV.push({ type: 'ring', t0: t + r, d, x: fx(x), y: fy(y), rr: 44 * fr.s }); EV.push({ t: t + r, fn: () => { }, sfx: 'ding' }); }
+    };
+    if (def.ev) def.ev(S);
+    t += dur;
+  }
+  TOTAL = t + 0.4;
+  EV.sort((a, b) => a.t - b.t);
+}
+
+// ───────── 상태 재생 ─────────
+let evI = 0, lastT = -1;
+function resetLab() {
+  setNet('ser', 1); NA.off = []; NB.off = [];
+  TP.mode = 'par'; TP.on = [true, true, true, true]; TP.inside = false;
+  L(`SB.mode='watch'`); ST.E = 0; ST.m = [1, 1, 1, 1];
+  evI = 0;
+}
+function netVals(N) { const st = LW.netState(N), b = st.bright.find(v => v != null) || 0; return { st, v: [st.open ? 0 : b, (st.open && N.mode === 'ser') ? 0 : st.Vb, st.open ? 3 : st.R, st.I] }; }
+function advance(t, it) {
+  if (t < lastT) { resetLab(); lastT = -1; }
+  while (evI < EV.length && EV[evI].t <= t) { try { EV[evI].fn(); } catch (e) { console.error(e); } evI++; }
+  DT = lastT < 0 ? 1 / FPS : clamp(t - lastT, 0, .1);
+  lastT = t;
+  if (it.type !== 'scene') return;
+  if (it.def.fig === 'net') { const tv = netVals(NN).v; for (let k = 0; k < 4; k++) ST.m[k] += (tv[k] - ST.m[k]) * Math.min(1, DT * 6); }
+  if (it.def.fig === 'sb') { const r = { watch: 1, standby: .05, unplug: 0 }[L('SB.mode')]; ST.E += r * DT * 9; }
+}
+
+// ───────── 이미지 ─────────
+const SVGC = new Map();
+async function svgImg(markup, w, h) {
+  if (SVGC.has(markup)) return SVGC.get(markup);
+  let m = markup.replace(/^<svg /, `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" font-family="Malgun Gothic, sans-serif" `);
+  const url = URL.createObjectURL(new Blob([m], { type: 'image/svg+xml' }));
+  const img = new Image();
+  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+  URL.revokeObjectURL(url);
+  if (SVGC.size > 60) SVGC.delete(SVGC.keys().next().value);
+  SVGC.set(markup, img); return img;
+}
+const KEYC = new Map();
+async function keyedSvg(key, make, w, h) { let m = KEYC.get(key); if (!m) { m = make(); KEYC.set(key, m); } return svgImg(m, w, h); }
+async function netImg(N) { return keyedSvg(`net|${N.mode}|${N.n}|${[...N.rem].join(',')}|${N.showI}`, () => LW.netSVG(N), 1200, 760); }
+// 회로 + 움직이는 전자
+async function drawNet(N, r, step = true) {
+  ctx.drawImage(await netImg(N), r.x, r.y, r.w, r.h);
+  if (!N._oc) { N._oc = document.createElement('canvas'); N._oc.width = 1200; N._oc.height = 760; }
+  const c = N._oc.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
+  LW.drawElectrons(N, c, step ? DT : 0, lastT * 1000);
+  ctx.drawImage(N._oc, r.x, r.y, r.w, r.h);
+}
+async function figImage(k) {
+  if (k === 'tap') return keyedSvg(`tap|${TP.mode}|${TP.on.join()}|${TP.inside}`, () => LW.tapSVG(L('TAP_APPS'), TP.on.slice(), TP.mode, TP.inside), 1360, 660);
+  if (k === 'sb') { const m = L('SB.mode'); return keyedSvg('sb|' + m, () => L('sbSVG()'), 1040, 500); }
+  if (k === 'house') return keyedSvg('house', () => L('houseSVG()').replace(/<g class="hs[^"]*" data-k="[^"]*">[\s\S]*?<\/g>/g, ''), 1280, 760);
+}
+
+// ───────── 그리기 도우미 ─────────
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function txt(s, x, y, size, color = '#fff', weight = 900, align = 'left', font = FONT) { ctx.font = `${weight} ${size}px ${font}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y); }
+function stroked(s, x, y, size, color, align = 'left', sw = 12) { ctx.font = `900 ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; if (sw) { ctx.lineWidth = sw; ctx.strokeStyle = '#0b1020'; ctx.strokeText(s, x, y); } ctx.fillStyle = color; ctx.fillText(s, x, y); }
+function emo(s, x, y, size) { ctx.font = `${size}px ${EMO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff'; ctx.fillText(s, x, y); }
+function pop(lt, at, dur = .5) { return back((lt - at) / dur); }
+function popAt(a, cx, cy, fn) { if (a <= 0) return; ctx.save(); ctx.globalAlpha = clamp(a, 0, 1); ctx.translate(cx, cy); const s = clamp(a, 0, 1.15); ctx.scale(s, s); fn(); ctx.restore(); }
+function bg(t) {
+  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0b1636'); g.addColorStop(1, '#1d1240'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const r = ctx.createRadialGradient(260, -80, 50, 260, -80, 1100); r.addColorStop(0, 'rgba(250,204,21,.20)'); r.addColorStop(1, 'rgba(250,204,21,0)'); ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
+  const r2 = ctx.createRadialGradient(1800, 1100, 50, 1800, 1100, 950); r2.addColorStop(0, 'rgba(52,211,153,.18)'); r2.addColorStop(1, 'rgba(52,211,153,0)'); ctx.fillStyle = r2; ctx.fillRect(0, 0, W, H);
+  // 회로 기판 무늬 + 흐르는 빛
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 9; i++) {
+    const y = 140 + i * 110, x0 = (i * 377) % 1600;
+    ctx.strokeStyle = 'rgba(148,163,255,.07)'; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(x0, y); ctx.lineTo(x0 + 60, y + 50); ctx.lineTo(W, y + 50); ctx.stroke();
+    const p = ((t * 160 + i * 400) % (W + 200)) - 100, yy = p < x0 ? y : p < x0 + 60 ? y + (p - x0) * 50 / 60 : y + 50;
+    const gg = ctx.createRadialGradient(p, yy, 0, p, yy, 14); gg.addColorStop(0, 'rgba(253,224,71,.35)'); gg.addColorStop(1, 'rgba(253,224,71,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(p, yy, 14, 0, 7); ctx.fill();
+  }
+}
+function topBar(it, t) {
+  ctx.fillStyle = 'rgba(6,8,28,.78)'; ctx.fillRect(0, 0, W, 92);
+  rr(28, 18, 56, 56, 16); const g = ctx.createLinearGradient(28, 18, 84, 74); g.addColorStop(0, '#facc15'); g.addColorStop(1, '#22c55e'); ctx.fillStyle = g; ctx.fill();
+  emo('💡', 56, 60, 32);
+  txt('저항의 연결과 전기 에너지의 전환', 100, 56, 30, '#fff', 900);
+  txt('중2 과학 · Ⅶ. 전기와 자기', 100, 80, 17, '#a5b4d8', 700);
+  if (it.chap) { ctx.font = `900 26px ${FONT}`; const s = `${it.chap.num}  ${it.chap.title}`; const w = ctx.measureText(s).width + 50; rr(W - 40 - w, 22, w, 50, 25); ctx.fillStyle = '#3f3a0c'; ctx.fill(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.stroke(); txt(s, W - 40 - w / 2, 56, 26, '#fff', 900, 'center'); }
+  ctx.fillStyle = '#1e2448'; ctx.fillRect(0, 92, W, 6); const pg = ctx.createLinearGradient(0, 0, W, 0); pg.addColorStop(0, '#facc15'); pg.addColorStop(1, '#22c55e'); ctx.fillStyle = pg; ctx.fillRect(0, 92, W * clamp(t / TOTAL, 0, 1), 6);
+}
+function subtitle(it, t) {
+  const sc = it.sc; if (!sc) return;
+  const lt = t - it.vt; if (lt < -0.2 || lt > it.vd + 0.3) return;
+  const chunks = it.chunks || (it.chunks = splitChunks(sc.text));
+  const tot = chunks.reduce((a, c) => a + c.length, 0); let acc = 0, cur = chunks[chunks.length - 1];
+  for (const c of chunks) { const end = (acc + c.length) / tot * it.vd; if (lt <= end) { cur = c; break; } acc += c.length; }
+  ctx.font = `800 44px ${FONT}`;
+  const lines = wrap(cur, 1500);
+  const h = lines.length * 58 + 34, w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 80;
+  const y0 = H - 34 - h;
+  rr(W / 2 - w / 2, y0, w, h, 26); ctx.fillStyle = 'rgba(6,8,24,.9)'; ctx.fill(); ctx.strokeStyle = 'rgba(250,204,21,.6)'; ctx.lineWidth = 2; ctx.stroke();
+  lines.forEach((l, i) => { txt(l, W / 2, y0 + 58 + i * 58, 44, '#fff', 800, 'center'); });
+}
+function splitChunks(s) {
+  const parts = s.replace(/(\d)\.(\d)/g, '$1․$2').match(/[^.!?]+[.!?]?/g).map(x => x.trim().replace(/․/g, '.')).filter(Boolean);
+  const out = [];
+  for (const p of parts) {
+    if (p.length <= 44) { out.push(p); continue; }
+    // 긴 문장은 쉼표에서 나눈다
+    const segs = p.split(/(?<=,)\s/); let cur = '';
+    for (const sg of segs) { if ((cur + ' ' + sg).trim().length <= 44) cur = (cur + ' ' + sg).trim(); else { if (cur) out.push(cur); cur = sg; } }
+    if (cur) out.push(cur);
+  }
+  // 아주 짧은 조각은 앞 조각과 합친다
+  const res = [];
+  for (const c of out) { if (res.length && (res[res.length - 1].length + c.length) <= 30) res[res.length - 1] += ' ' + c; else res.push(c); }
+  return res;
+}
+function wrap(s, maxW) {
+  const words = s.split(' '); const lines = []; let cur = '';
+  for (const w of words) { const n = cur ? cur + ' ' + w : w; if (ctx.measureText(n).width > maxW && cur) { lines.push(cur); cur = w; } else cur = n; }
+  if (cur) lines.push(cur); return lines;
+}
+function credit() { txt('Made by Lee Jae Kwang', W - 36, H - 12, 18, 'rgba(200,210,240,.5)', 700, 'right'); }
+function panel(x, y, w, h, fill = 'rgba(16,20,52,.92)', stroke = '#2c3166') { rr(x, y, w, h, 24); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+function whitePanel(x, y, w, h) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; rr(x - 8, y - 8, w + 16, h + 16, 30); ctx.fillStyle = '#0a0d24'; ctx.fill(); ctx.restore(); rr(x, y, w, h, 24); ctx.fillStyle = '#fffdf7'; ctx.fill(); }
+function arrow(x1, y1, x2, y2, col, w = 8) { const a = Math.atan2(y2 - y1, x2 - x1), h = w * 3; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * h * .8, y2 - Math.sin(a) * h * .8); ctx.stroke(); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - Math.cos(a) * h - Math.sin(a) * h * .6, y2 - Math.sin(a) * h + Math.cos(a) * h * .6); ctx.lineTo(x2 - Math.cos(a) * h + Math.sin(a) * h * .6, y2 - Math.sin(a) * h - Math.cos(a) * h * .6); ctx.fill(); }
+// 직접 그린 전구
+function bulbFX(x, y, r, b) {
+  if (b > .01) { const g = ctx.createRadialGradient(x, y, r * .3, x, y, r * (1.3 + 1.6 * b)); g.addColorStop(0, `rgba(255,245,150,${.35 + .6 * b})`); g.addColorStop(1, 'rgba(255,212,59,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * (1.3 + 1.6 * b), 0, 7); ctx.fill(); }
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = b > .01 ? `rgb(255,${Math.round(243 - 10 * b)},${Math.round(200 - 100 * b)})` : '#e9ecef'; ctx.fill(); ctx.lineWidth = r * .08; ctx.strokeStyle = '#9aa6bb'; ctx.stroke();
+  ctx.strokeStyle = b > .01 ? '#f76707' : '#868e96'; ctx.lineWidth = r * .07; ctx.beginPath(); ctx.moveTo(x - r * .4, y + r * .7); ctx.lineTo(x - r * .28, y); for (let k = 0; k < 4; k++) ctx.lineTo(x - r * .28 + (k + .5) * r * .14, y + (k % 2 ? 0 : -r * .22)); ctx.lineTo(x + r * .4, y + r * .7); ctx.stroke();
+  ctx.fillStyle = '#adb5bd'; rr(x - r * .5, y + r * .78, r, r * .5, r * .12); ctx.fill();
+}
+
+// ───────── 실험실 패널 ─────────
+async function drawLabPanel(it, t) {
+  const k = it.def.fig, f = FIG[k], r = figRect(f);
+  whitePanel(PX, PY, PW, PH);
+  if (k === 'net') { await drawNet(NN, r); return; }
+  ctx.drawImage(await figImage(k), r.x, r.y, r.w, r.h);
+}
+
+// ───────── 오른쪽 패널 ─────────
+function meterRow(i, label, val, max, ref, col, word, wcol) {
+  const [x, y, w, h] = meterRect(i);
+  rr(x, y, w, h, 18); ctx.fillStyle = '#1b2050'; ctx.fill(); ctx.strokeStyle = '#2f3675'; ctx.lineWidth = 2; ctx.stroke();
+  txt(label, x + 22, y + 42, 27, '#c7d2fe', 800);
+  txt(word, x + w - 22, y + 42, 26, wcol || '#fff', 900, 'right');
+  const bx = x + 22, bw = w - 44, by = y + 66, bh = 44;
+  rr(bx, by, bw, bh, 22); ctx.fillStyle = '#0f1338'; ctx.fill();
+  const fw = bw * clamp(val / max, 0, 1);
+  if (fw > 2) { const cs = col.match(/#[0-9a-f]{6}/gi) || [col, col], gr = ctx.createLinearGradient(bx, 0, bx + Math.max(fw, 22), 0); gr.addColorStop(0, cs[0]); gr.addColorStop(1, cs[cs.length - 1]); rr(bx, by, Math.max(fw, 22), bh, 22); ctx.fillStyle = gr; ctx.fill(); }
+  if (ref != null) { const rx = bx + bw * ref / max; ctx.setLineDash([8, 6]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(rx, by - 8); ctx.lineTo(rx, by + bh + 8); ctx.stroke(); ctx.setLineDash([]); txt('1개일 때', rx, by + bh + 26, 17, '#a5b4d8', 700, 'center'); }
+}
+function cmpW(v, big, small, same = '전구 1개와 같음') { return Math.abs(v - 1) < .03 ? same : v > 1 ? big : small; }
+function drawSide(it, t) {
+  const side = it.def.side, x = SX, w = SW, lt = t - it.t;
+  panel(x, PY, w, PH);
+  if (side === 'net') {
+    const { st } = netVals(NN), m = ST.m, n = NN.n, ser = NN.mode === 'ser';
+    const head = n === 1 ? '💡 전구 1개' : ser ? `🔗 직렬연결 · 전구 ${n}개` : `🔀 병렬연결 · 전구 ${n}개`;
+    txt(head, x + 30, PY + 74, 38, n === 1 ? C_Y : ser ? C_SER : C_PAR, 900);
+    const open = st.open, rem = NN.rem.size;
+    meterRow(0, '💡 전구 1개의 밝기', m[0], 1, 1, 'linear-gradient(90deg,#ffe066,#f2b705)', open ? '꺼짐' : rem && !ser ? '그대로' : cmpW(st.bright.find(v => v != null) || 0, '더 밝음', '▼ 어두움'), open ? '#fca5a5' : '#fde68a');
+    meterRow(1, '🔋 전구 1개에 걸리는 전압', m[1], 1, 1, 'linear-gradient(90deg,#a5d8ff,#1c7ed6)', open && ser ? '—' : cmpW(st.Vb, '큼', '▼ 작아짐'), '#bfdbfe');
+    meterRow(2, '🧱 회로 전체 저항', m[2], 3, 1, 'linear-gradient(90deg,#ffd8a8,#e8590c)', open ? '끊어짐' : cmpW(st.R, '▲ 커짐', '▼ 작아짐'), '#fed7aa');
+    meterRow(3, '⚡ 회로 전체 전류', m[3], 3, 1, 'linear-gradient(90deg,#b2f2bb,#0ca678)', st.I === 0 ? '0 (흐르지 않음)' : cmpW(st.I, '▲ 커짐', '▼ 작아짐'), st.I === 0 ? '#fca5a5' : '#bbf7d0');
+    return;
+  }
+  if (side === 'sb') {
+    const m = L('SB.mode'), r = { watch: 1, standby: .05, unplug: 0 }[m];
+    txt('🔴 대기 전력', x + 30, PY + 74, 40, C_Y, 900);
+    txt(m === 'watch' ? '📺 시청 중' : m === 'standby' ? '⏻ 리모컨으로 끔 (대기)' : '🔌 플러그를 뽑음', x + 30, PY + 126, 30, '#e2e8f0', 800);
+    meterRow(1, '⚡ 지금 1초 동안 쓰는 전기 에너지', r ? Math.max(r, .05) : 0, 1, null, 'linear-gradient(90deg,#a5d8ff,#1c7ed6)', m === 'watch' ? '많음' : m === 'standby' ? '아주 적지만 0 아님' : '0', m === 'standby' ? '#fca5a5' : '#bfdbfe');
+    meterRow(2, '🔋 지금까지 쓴 전기 에너지', ST.E, 60, null, 'linear-gradient(90deg,#ffd8a8,#e8590c)', m === 'unplug' ? '더 이상 안 늘어요' : '계속 늘어나요', '#fed7aa');
+    txt('플러그 뽑기 · 스위치 멀티탭으로', x + w / 2, PY + 640, 30, '#bbf7d0', 800, 'center');
+    txt('대기 전력을 줄여요', x + w / 2, PY + 690, 30, '#bbf7d0', 800, 'center');
+    return;
+  }
+  if (side && side.t) {
+    const a = ease(lt / .6); ctx.globalAlpha = a;
+    txt(side.t, x + 32, PY + 96, side.t.length > 10 ? 40 : 46, C_Y, 900);
+    ctx.fillStyle = '#facc15'; ctx.fillRect(x + 32, PY + 124, 90 * a, 6);
+    const step = (it.vd * .7) / side.l.length;
+    side.l.forEach((l, i) => { const b = ease((lt - .5 - i * Math.min(1.4, step)) / .5); ctx.globalAlpha = b; rr(x + 28 + (1 - b) * 30, PY + 170 + i * 130, w - 56, 104, 20); ctx.fillStyle = '#22285a'; ctx.fill(); txt(l, x + 56 + (1 - b) * 30, PY + 236 + i * 130, 34, '#eef2ff', 800); });
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ───────── 겹쳐 그리기 ─────────
+function drawOverlays(t) {
+  for (const o of OV) {
+    const lt = t - o.t0; if (lt < 0 || lt > o.d) continue; const k = lt / o.d;
+    if (o.type === 'tap') {
+      const r = 20 + 60 * ease(k); ctx.strokeStyle = `rgba(253,224,71,${1 - k})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, 7); ctx.stroke();
+      hand(o.x + 10, o.y + 14 - 8 * Math.sin(Math.min(1, k * 2) * Math.PI));
+    } else if (o.type === 'call') {
+      const a = Math.min(back(lt / .35), lt > o.d - .3 ? (o.d - lt) / .3 : 1);
+      ctx.font = `900 34px ${FONT}`; const w = ctx.measureText(o.text).width + 44, h = 62;
+      let x = clamp(o.x - w / 2, 20, W - w - 20), y = o.y - h - 30;
+      if (y < 104) y = o.y + 34;
+      ctx.save(); ctx.globalAlpha = clamp(a, 0, 1); ctx.translate(x + w / 2, y + h / 2); ctx.scale(clamp(a, 0, 1.2), clamp(a, 0, 1.2)); ctx.translate(-(x + w / 2), -(y + h / 2));
+      ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 16; rr(x, y, w, h, 18); ctx.fillStyle = o.color; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.beginPath(); const tx = clamp(o.x, x + 24, x + w - 24); if (y < o.y) { ctx.moveTo(tx - 14, y + h - 1); ctx.lineTo(tx + 14, y + h - 1); ctx.lineTo(tx, y + h + 20); } else { ctx.moveTo(tx - 14, y + 1); ctx.lineTo(tx + 14, y + 1); ctx.lineTo(tx, y - 20); } ctx.fill();
+      txt(o.text, x + w / 2, y + 43, 34, '#0b1020', 900, 'center');
+      ctx.restore();
+    } else if (o.type === 'spot') {
+      const a = Math.min(ease(lt / .4), lt > o.d - .4 ? (o.d - lt) / .4 : 1); const [x, y, w, h] = o.rect;
+      ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 6; ctx.setLineDash([18, 10]); ctx.lineDashOffset = -lt * 60; rr(x - 8, y - 8, w + 16, h + 16, 26); ctx.stroke(); ctx.restore(); ctx.setLineDash([]);
+    } else if (o.type === 'ring') {
+      const a = Math.min(back(lt / .4), lt > o.d - .3 ? (o.d - lt) / .3 : 1);
+      ctx.save(); ctx.globalAlpha = clamp(a, 0, 1); ctx.strokeStyle = '#12b886'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(o.x, o.y, o.rr * clamp(a, 0, 1.2), 0, 7); ctx.stroke();
+      ctx.strokeStyle = 'rgba(18,184,134,.4)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(o.x, o.y, o.rr * (1.15 + .1 * Math.sin(lt * 8)), 0, 7); ctx.stroke(); ctx.restore();
+    }
+  }
+}
+function hand(x, y) { ctx.save(); ctx.font = `64px ${EMO}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 10; ctx.fillText('👆', x - 18, y + 58); ctx.restore(); }
+
+// ───────── 전체 화면 장면 ─────────
+function cardScene(it, t) {
+  bg(t); const lt = t - it.t, c = it.chap;
+  const a = ease(lt / .5), out = lt > it.dur - .35 ? (it.dur - lt) / .35 : 1;
+  ctx.save(); ctx.globalAlpha = clamp(out, 0, 1);
+  const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#1e3a8a'); g.addColorStop(1, '#a16207');
+  ctx.fillStyle = g; ctx.fillRect(0, 330, W * a, 420);
+  // 번개 줄
+  ctx.strokeStyle = 'rgba(253,224,71,.55)'; ctx.lineWidth = 5; ctx.beginPath(); for (let i = 0; i <= 24; i++) { const x = i * 80 * a, y = 750 + (i % 2 ? -14 : 14); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+  txt(c.num, 200, 650, 270, 'rgba(255,255,255,.13)', 900);
+  txt('CHAPTER ' + c.num, 300 + (1 - a) * -80, 470, 40, '#fde68a', 900);
+  stroked(c.title, 300 + (1 - back(lt / .6)) * 120, 590, 100, '#fff', 'left', 0);
+  if (c.sub) txt(c.sub, 304, 672, 38, '#bbf7d0', 800);
+  ctx.restore(); topBar(it, t); credit();
+}
+async function fullScene(it, t) {
+  const k = it.def.full, lt = t - it.t, vt = it.vt - it.t, vd = it.vd, V = f => vt + f * vd; bg(t); topBar(it, t);
+  const F = { title: drawTitle, question: drawQuestion, intro: drawIntro, cmp: drawCmp, pw1: drawPw1, pw2: drawPw2, conv: drawConv, conv2: drawConv2, pw3: drawPw3, pw4: drawPw4, eff: drawEff, summary: drawSummary, quiz: drawQuiz, more: drawMore, outro: drawOutro }[k];
+  await F(lt, V, it, t);
+  credit();
+}
+async function drawTitle(lt, V) {
+  // 오른쪽: 실험실 멀티탭 그림, 스위치가 차례로 꺼졌다 켜짐
+  const a = back(lt / .8), ph = Math.floor(Math.max(0, lt - 2.5) / 2.2) % 5;
+  const on = [true, true, true, true]; if (ph >= 1 && ph <= 4) on[ph - 1] = false;
+  ctx.save(); ctx.translate(1350, 500); ctx.rotate(-.035); ctx.scale(a, a); ctx.translate(-1350, -500);
+  whitePanel(890, 250, 920, 500);
+  const img = await keyedSvg('tapT|' + on.join(), () => LW.tapSVG(L('TAP_APPS'), on, 'par', true), 1360, 660);
+  ctx.drawImage(img, 900, 270, 900, 437);
+  ctx.restore();
+  const b = ease((lt - .2) / .7); ctx.globalAlpha = b;
+  txt('중2 과학 · Ⅶ. 전기와 자기', 110, 300, 38, '#fde68a', 800);
+  stroked('저항의 연결과', 104 - (1 - b) * 60, 420, 96, '#fff', 'left', 0);
+  stroked('전기 에너지의 전환', 104 - (1 - b) * 60, 540, 92, C_Y, 'left', 0);
+  ctx.globalAlpha = ease((lt - .9) / .6);
+  rr(110, 600, 560, 78, 39); ctx.fillStyle = '#16a34a'; ctx.fill(); txt('🧪 가상실험실로 직접 실험!', 390, 652, 34, '#fff', 900, 'center');
+  txt('교과서 254~259쪽', 116, 740, 30, '#a5b4d8', 700);
+  ctx.globalAlpha = 1;
+}
+function drawQuestion(lt, V) {
+  txt('🤔 생각 열기', 960, 220, 56, '#fde68a', 900, 'center');
+  const Q = [['🔌', 'Q1. 멀티탭 속 콘센트는', '어떻게 연결되어 있을까?', V(.05), '#1e3a8a'], ['⚡', 'Q2. 전기 기구가 쓰는 전기 에너지는', '어떻게 비교할까?', V(.5), '#14532d']];
+  Q.forEach(([e, l1, l2, at, col], i) => {
+    const y = 300 + i * 270;
+    popAt(pop(lt, at), 960, y + 110, () => {
+      rr(-820, -110, 1640, 220, 40); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.save(); ctx.rotate(Math.sin(lt * 2 + i) * .06); emo(e, -680, 50, 130); ctx.restore();
+      txt(l1, -540, -12, 50, '#fff', 900); stroked(l2, -540, 66, 58, C_Y, 'left', 0);
+    });
+  });
+  ctx.globalAlpha = ease((lt - V(.8)) / .5); txt('영상 속에서 답을 찾아봐요!', 960, 900, 40, '#a7f3d0', 800, 'center'); ctx.globalAlpha = 1;
+}
+async function drawIntro(lt, V) {
+  whitePanel(60, 130, 1800, 730);
+  const ra = { x: 110, y: 170, w: 820, h: 519, s: 1 }, rb = { x: 990, y: 170, w: 820, h: 519 };
+  const a = ease((lt - V(.25)) / .6), b = ease((lt - V(.6)) / .6);
+  ctx.globalAlpha = .25 + .75 * a; await drawNet(NA, ra); ctx.globalAlpha = 1;
+  ctx.globalAlpha = .25 + .75 * b; await drawNet(NB, rb); ctx.globalAlpha = 1;
+  if (a > 0) { ctx.globalAlpha = a; rr(250, 720, 540, 96, 48); ctx.fillStyle = C_SER; ctx.fill(); txt('🔗 직렬연결 — 한 줄로', 520, 784, 42, '#1c1917', 900, 'center'); ctx.globalAlpha = 1; }
+  if (b > 0) { ctx.globalAlpha = b; rr(1110, 720, 600, 96, 48); ctx.fillStyle = C_PAR; ctx.fill(); txt('🔀 병렬연결 — 여러 갈래로', 1410, 784, 42, '#052e16', 900, 'center'); ctx.globalAlpha = 1; }
+  const c = pop(lt, V(.02)); popAt(c, 960, 210, () => { rr(-300, -42, 600, 84, 42); ctx.fillStyle = '#1b1d4a'; ctx.fill(); txt('💡 전구 = 전류를 방해하는 저항', 0, 14, 36, C_Y, 900, 'center'); });
+}
+function drawCmp(lt, V) {
+  panel(60, 130, 1800, 730);
+  txt('📋 한눈에 비교', 960, 214, 54, C_Y, 900, 'center');
+  const rows = [['', '🔗 직렬연결', '🔀 병렬연결'], ['전구 1개의 밝기', '어두워져요 ▼', '같아요 ='], ['회로 전체 저항', '커져요 ▲', '작아져요 ▼'], ['회로 전체 전류', '작아져요 ▼', '커져요 ▲'], ['전구 하나를 빼면', '모두 꺼져요 ✖', '나머지는 켜져요 ✔']];
+  const at = [0, V(.08), V(.2), V(.32), V(.5)];
+  rows.forEach((r, i) => {
+    const a = ease((lt - at[i]) / .45); if (a <= 0) return; ctx.globalAlpha = a;
+    const y = 260 + i * 118, dx = (1 - a) * 40;
+    if (i) { rr(140, y, 1640, 100, 20); ctx.fillStyle = i % 2 ? '#1b2050' : '#20265c'; ctx.fill(); }
+    txt(r[0], 190 + dx, y + 64, 38, '#c7d2fe', 800);
+    txt(r[1], 900 + dx, y + 66, i ? 42 : 46, i ? '#fed7aa' : C_SER, 900, 'center');
+    txt(r[2], 1450 + dx, y + 66, i ? 42 : 46, i ? '#bbf7d0' : C_PAR, 900, 'center');
+    ctx.globalAlpha = 1;
+  });
+}
+function drawPw1(lt, V) {
+  panel(60, 130, 1800, 730);
+  // 전기 에너지
+  const a = pop(lt, V(.02));
+  popAt(a, 560, 380, () => {
+    rr(-420, -180, 840, 360, 36); ctx.fillStyle = '#1e3a8a'; ctx.fill();
+    // 전선 + 흐르는 전자
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(-340, 40); ctx.lineTo(340, 40); ctx.stroke();
+    for (let i = 0; i < 9; i++) { const x = -340 + ((i * 85 + lt * 140) % 680); ctx.beginPath(); ctx.arc(x, 40, 13, 0, 7); ctx.fillStyle = '#dfe9ff'; ctx.fill(); ctx.strokeStyle = '#2f6fdb'; ctx.lineWidth = 3; ctx.stroke(); }
+    txt('⚡ 전기 에너지', 0, -86, 58, C_Y, 900, 'center');
+    txt('전류가 흐를 때 공급하는 에너지', 0, 140, 36, '#e0e7ff', 800, 'center');
+  });
+  const b = pop(lt, V(.42));
+  popAt(b, 1380, 380, () => {
+    rr(-400, -180, 800, 360, 36); ctx.fillStyle = '#14532d'; ctx.fill();
+    txt('🔌 소비 전력', 0, -90, 58, C_Y, 900, 'center');
+    txt('전기 기구가 1초 동안', 0, 0, 40, '#fff', 900, 'center');
+    txt('사용하는 전기 에너지의 양', 0, 60, 40, '#fff', 900, 'center');
+    txt('단위: W (와트)', 0, 140, 36, '#bbf7d0', 800, 'center');
+  });
+  const c = ease((lt - V(.75)) / .5); if (c > 0) {
+    ctx.globalAlpha = c; rr(260, 640, 1400, 120, 60); const g = ctx.createLinearGradient(260, 0, 1660, 0); g.addColorStop(0, '#1d4ed8'); g.addColorStop(1, '#15803d'); ctx.fillStyle = g; ctx.fill();
+    txt('소비 전력 = 전기 에너지 ÷ 시간(초)', 960, 720, 52, '#fff', 900, 'center'); ctx.globalAlpha = 1;
+  }
+}
+async function drawPw2(lt, V) {
+  panel(60, 130, 1800, 730);
+  const iron = L(`APPS.find(a=>a.k==='iron')`);
+  const a = pop(lt, V(.0));
+  const img = await keyedSvg('plate', () => L(`plateSVG(APPS.find(a=>a.k==='iron'))`), 1020, 510);
+  popAt(a, 520, 420, () => { ctx.rotate(-.03); ctx.drawImage(img, -380, -190, 760, 380); });
+  emo('👔', 520, 760, 110);
+  const hl = ease((lt - V(.3)) / .4); if (hl > 0) { ctx.save(); ctx.globalAlpha = hl; ctx.strokeStyle = C_Y; ctx.lineWidth = 7; ctx.setLineDash([16, 10]); ctx.lineDashOffset = -lt * 50; rr(520 - 380 + 760 * 186 / 340 - 8, 420 - 190 + 380 * 112 / 170 - 8, 760 * 142 / 340 + 16, 380 * 44 / 170 + 16, 18); ctx.stroke(); ctx.restore(); ctx.setLineDash([]); }
+  // 1초 타이머 + 에너지 카운터
+  const s0 = V(.55), p = clamp((lt - s0) / 2.2, 0, 1);
+  const cx = 1340, cy = 370;
+  ctx.globalAlpha = ease((lt - V(.45)) / .4);
+  ctx.beginPath(); ctx.arc(cx, cy, 150, 0, 7); ctx.fillStyle = '#1b2050'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = '#2f3675'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, 140, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); ctx.closePath(); ctx.fillStyle = 'rgba(250,204,21,.85)'; ctx.fill();
+  txt('⏱', cx, cy - 10, 70, '#fff', 400, 'center', EMO); txt(p >= 1 ? '1초!' : (p * 1).toFixed(1) + '초', cx, cy + 70, 46, '#fff', 900, 'center');
+  txt('사용한 전기 에너지', cx, 600, 36, '#c7d2fe', 800, 'center');
+  stroked(Math.round(iron.w * p) + ' J', cx, 700, 96, p >= 1 ? C_Y : '#fff', 'center', 0);
+  ctx.globalAlpha = 1;
+  const c = ease((lt - V(.88)) / .4); if (c > 0) { ctx.globalAlpha = c; txt('1 W = 1초 동안 1 J', cx, 800, 40, '#bbf7d0', 900, 'center'); ctx.globalAlpha = 1; }
+}
+function drawConv(lt, V) {
+  panel(60, 130, 1800, 730);
+  txt('⚡ 전기 에너지 → ?', 960, 214, 54, C_Y, 900, 'center');
+  const A = [['💡', '전등', '빛에너지', '#e0a800', V(.38)], ['🌀', '선풍기', '운동 에너지', '#0ca678', V(.52)], ['👔', '전기다리미', '열에너지', '#e03131', V(.66)], ['📺', '텔레비전', '빛 · 소리 에너지', '#7048e8', V(.8)]];
+  A.forEach(([e, n, en, col, at], i) => {
+    const x = 120 + i * 430, b = pop(lt, at - .3); if (b <= 0) return;
+    popAt(b, x + 190, 520, () => {
+      rr(-190, -250, 380, 500, 34); ctx.fillStyle = '#1b2050'; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.stroke();
+      ctx.save(); ctx.translate(0, -120); if (i === 1) ctx.rotate(lt * 6); emo(e, 0, i === 1 ? 40 : 45, 120); ctx.restore();
+      txt(n, 0, 0, 42, '#fff', 900, 'center');
+      const c = ease((lt - at) / .4);
+      ctx.globalAlpha = clamp(b, 0, 1) * c; arrow(0, 30, 0, 100, '#facc15', 8);
+      rr(-160, 120, 320, 90, 22); ctx.fillStyle = col; ctx.fill(); txt(en, 0, 180, en.length > 6 ? 30 : 36, '#fff', 900, 'center');
+    });
+    ctx.globalAlpha = 1;
+  });
+}
+function drawConv2(lt, V) {
+  panel(60, 130, 1800, 730);
+  const p = clamp((lt - V(.2)) / (V(.9) - V(.2)), 0, 1);
+  // 휴대 전화
+  ctx.save(); ctx.translate(620, 500);
+  rr(-150, -280, 300, 540, 40); ctx.fillStyle = '#111827'; ctx.fill(); rr(-130, -250, 260, 470, 20); ctx.fillStyle = '#1e293b'; ctx.fill();
+  rr(-60, -150, 120, 240, 16); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 8; ctx.stroke(); ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-26, -166, 52, 14);
+  const fh = 220 * p; rr(-50, 80 - fh, 100, fh, 10); ctx.fillStyle = p < .3 ? '#f87171' : p < .7 ? '#facc15' : '#4ade80'; ctx.fill();
+  txt(Math.round(p * 100) + '%', 0, 160, 44, '#fff', 900, 'center');
+  ctx.restore();
+  // 케이블과 흘러 들어가는 에너지
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(620, 760); ctx.bezierCurveTo(620, 840, 300, 840, 240, 780); ctx.stroke();
+  for (let i = 0; i < 6; i++) { const u = ((lt * .6 + i / 6) % 1); const x = 240 + (620 - 240) * u, y = 780 + Math.sin(u * Math.PI) * 50; txt('⚡', x, y + 12, 34, '#fff', 400, 'center', EMO); }
+  const b = pop(lt, V(.35)); popAt(b, 1330, 480, () => {
+    rr(-420, -200, 840, 400, 36); ctx.fillStyle = '#1e3a8a'; ctx.fill();
+    txt('⚡ 전기 에너지', 0, -100, 52, C_Y, 900, 'center'); arrow(0, -60, 0, 20, '#facc15', 10);
+    txt('🔋 화학 에너지', 0, 100, 60, '#93c5fd', 900, 'center'); txt('배터리 속에 저장!', 0, 168, 36, '#e0e7ff', 800, 'center');
+  });
+}
+function drawPw3(lt, V) {
+  panel(60, 130, 1800, 730);
+  txt('📊 전기 기구의 소비 전력 (예시 값)', 960, 205, 46, C_Y, 900, 'center');
+  const A = L(`JSON.stringify(APPS.slice().sort((p,q)=>q.w-p.w))`); const apps = JSON.parse(A);
+  const x0 = 520, bw = 1180, max = 1800;
+  apps.forEach((a, i) => {
+    const y = 240 + i * 60, at = V(.02) + i * .22, g = ease((lt - at) / .7); if (g <= 0) return;
+    const heat = a.e.includes('열'), hl = heat && lt > V(.45);
+    ctx.globalAlpha = Math.min(1, g * 2);
+    txt(a.em + ' ' + a.n, x0 - 30, y + 38, 30, hl ? '#fecaca' : '#e0e7ff', 800, 'right');
+    const w = Math.max(10, bw * a.w / max * g);
+    rr(x0, y + 8, w, 42, 12); ctx.fillStyle = heat ? (hl ? '#ef4444' : '#f87171') : '#60a5fa'; ctx.fill();
+    if (hl) { ctx.strokeStyle = C_Y; ctx.lineWidth = 3; ctx.stroke(); }
+    txt(Math.round(a.w * g) + ' W' + (hl ? '  🔥' : ''), x0 + w + 16, y + 40, 28, '#fff', 900);
+    ctx.globalAlpha = 1;
+  });
+  const c = pop(lt, V(.62)); popAt(c, 1300, 640, () => { rr(-440, -70, 880, 140, 30); ctx.fillStyle = '#7f1d1d'; ctx.fill(); ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 3; ctx.stroke(); txt('🔥 열에너지로 바꾸는 기구', 0, -10, 40, '#fff', 900, 'center'); txt('→ 소비 전력이 큰 편!', 0, 46, 40, C_Y, 900, 'center'); });
+}
+function drawPw4(lt, V) {
+  panel(60, 130, 1800, 730);
+  txt('✅ Q2 정답', 960, 214, 54, '#86efac', 900, 'center');
+  const p = clamp((lt - V(.35)) / 2.4, 0, 1);
+  const R = [['💡', '전등(LED등)', 35, '#60a5fa'], ['☕', '전기 주전자', 1800, '#ef4444']];
+  R.forEach(([e, n, w, col], i) => {
+    const y = 300 + i * 170, a = ease((lt - V(.05) - i * .4) / .5); if (a <= 0) return; ctx.globalAlpha = a;
+    emo(e, 200, y + 80, 90); txt(n, 270, y + 50, 38, '#fff', 900); txt(w + ' W', 270, y + 104, 36, C_Y, 900);
+    rr(620, y + 30, 1100, 70, 20); ctx.fillStyle = '#0f1338'; ctx.fill();
+    const bw = Math.max(14, 1100 * w / 1800 * p); rr(620, y + 30, bw, 70, 20); ctx.fillStyle = col; ctx.fill();
+    txt('1초 동안 ' + Math.round(w * p) + ' J', 640 + Math.min(bw, 760), y + 78, 32, '#fff', 900, bw > 400 ? 'right' : 'left');
+    ctx.globalAlpha = 1;
+  });
+  const c = ease((lt - V(.6)) / .5); if (c > 0) { ctx.globalAlpha = c; rr(220, 680, 1480, 120, 60); const g = ctx.createLinearGradient(220, 0, 1700, 0); g.addColorStop(0, '#15803d'); g.addColorStop(1, '#1d4ed8'); ctx.fillStyle = g; ctx.fill(); txt('소비 전력 비교 = 같은 시간 동안 쓰는 전기 에너지 비교', 960, 758, 44, '#fff', 900, 'center'); ctx.globalAlpha = 1; }
+}
+// 에너지 효율: 두 전구에 같은 양의 전기 에너지 공급 (교과서 258쪽)
+const EB = [{ x: 600, name: '가', light: [2, 7] }, { x: 1320, name: '나', light: [0, 1, 3, 4, 5, 6, 8, 9] }];
+function drawEff(lt, V, it) {
+  panel(60, 130, 1800, 730);
+  const done = it.def.done, by = 360, T0 = V(.1), GAP = .7;
+  EB.forEach((b, bi) => {
+    let nl = 0, nh = 0, ns = 0; const parts = [];
+    for (let j = 0; j < 10; j++) {
+      const ts = done ? -99 : T0 + j * GAP, u = lt - ts; if (u < 0) continue; ns++;
+      const lightJ = b.light.includes(j);
+      if (u < .55) parts.push({ ph: 0, x: b.x, y: 640 - (640 - by - 60) * (u / .55) });
+      else { if (lightJ) nl++; else nh++; const k = (u - .55) / 1.1; if (k < 1) { const ang = (lightJ ? -Math.PI / 2 : 0) + (j % 2 ? -1 : 1) * (lightJ ? .4 + (j % 3) * .3 : Math.PI / 2 + .35 * (j % 3)); parts.push({ ph: 1, light: lightJ, x: b.x + Math.cos(ang) * (90 + k * 200), y: by + Math.sin(ang) * (90 + k * 200), a: 1 - Math.max(0, k - .7) / .3 }); } }
+    }
+    bulbFX(b.x, by, 90, nl / 10);
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(b.x, by + 130); ctx.lineTo(b.x, 610); ctx.stroke();
+    rr(b.x - 150, 610, 300, 62, 18); ctx.fillStyle = '#1e3a8a'; ctx.fill(); txt('⚡ 전기 에너지 ' + ns * 10 + '%', b.x, 652, 28, '#fff', 900, 'center');
+    const lx = bi ? b.x + 160 : b.x - 300; rr(lx, 240, 140, 60, 30); ctx.fillStyle = '#facc15'; ctx.fill(); txt('전구 ' + b.name, lx + 70, 282, 34, '#1c1917', 900, 'center');
+    txt(`◆ 빛 ${nl * 10}%`, b.x - 190, 200, 34, '#facc15', 900, 'center'); txt(`▲ 열 ${nh * 10}%`, b.x + 190, 200, 34, '#f87171', 900, 'center');
+    parts.forEach(p => { ctx.save(); ctx.globalAlpha = p.a == null ? 1 : clamp(p.a, 0, 1); ctx.translate(p.x, p.y);
+      if (p.ph === 0) { ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(15, 0); ctx.lineTo(0, 20); ctx.lineTo(-15, 0); ctx.fill(); txt('⚡', 0, 8, 20, '#fff', 400, 'center', EMO); }
+      else if (p.light) { ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(15, 0); ctx.lineTo(0, 20); ctx.lineTo(-15, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      else { ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(17, 15); ctx.lineTo(-17, 15); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      ctx.restore(); });
+    // 막대
+    const bx = b.x - 300, bw = 600, yb = 720; rr(bx, yb, bw, 56, 16); ctx.fillStyle = '#0f1338'; ctx.fill();
+    if (nl) { rr(bx, yb, bw * nl / 10, 56, 16); ctx.fillStyle = '#eab308'; ctx.fill(); if (nl >= 2) txt('빛 ' + nl * 10 + '%', bx + bw * nl / 20, yb + 39, 26, '#1c1917', 900, 'center'); }
+    if (nh) { rr(bx + bw * nl / 10, yb, bw * nh / 10, 56, 16); ctx.fillStyle = '#dc2626'; ctx.fill(); if (nh >= 2) txt('열 ' + nh * 10 + '%', bx + bw * (nl + nh / 2) / 10, yb + 39, 26, '#fff', 900, 'center'); }
+  });
+  if (done) {
+    const c = pop(lt, V(.3)); popAt(c, 960, 430, () => {
+      rr(-255, -150, 510, 300, 34); ctx.fillStyle = '#14532d'; ctx.fill(); ctx.strokeStyle = '#86efac'; ctx.lineWidth = 4; ctx.stroke();
+      txt('⚙️ 에너지 효율', 0, -80, 46, C_Y, 900, 'center');
+      txt('필요한 에너지로', 0, -14, 38, '#fff', 900, 'center'); txt('전환되는 비율', 0, 40, 38, '#fff', 900, 'center');
+      txt('나(80%) > 가(20%)', 0, 110, 40, '#86efac', 900, 'center');
+    });
+    const d = ease((lt - V(.82)) / .4); if (d > 0) { ctx.globalAlpha = d; txt('빛 + 열 = 100% · 에너지는 사라지지 않아요', 960, 830, 34, '#e0e7ff', 800, 'center'); ctx.globalAlpha = 1; }
+  }
+}
+function drawSummary(lt, V) {
+  panel(60, 130, 1800, 730);
+  txt('📝 한눈에 정리', 960, 214, 54, C_Y, 900, 'center');
+  const R = [['🔗', '직렬연결', '전체 저항 ↑ → 전류 ↓ · 하나 끊기면 모두 꺼짐', C_SER, V(.08)], ['🔀', '병렬연결', '각 저항의 전압 그대로 · 가정의 전기 기구', C_PAR, V(.3)], ['🔌', '소비 전력', '1초 동안 쓰는 전기 에너지의 양 (W)', '#facc15', V(.6)]];
+  R.forEach(([e, t1, t2, col, at], i) => {
+    const a = ease((lt - at) / .5); if (a <= 0) return; const y = 270 + i * 180; ctx.globalAlpha = a;
+    rr(150 + (1 - a) * 60, y, 1620, 150, 30); ctx.fillStyle = '#1e2350'; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.stroke();
+    emo(e, 250 + (1 - a) * 60, y + 105, 80); txt(t1, 330 + (1 - a) * 60, y + 96, 54, col, 900); txt(t2, 650 + (1 - a) * 60, y + 94, 40, '#fff', 800);
+    ctx.globalAlpha = 1;
+  });
+}
+function drawQuiz(lt, V) {
+  panel(60, 130, 1800, 730);
+  txt('❓ 퀴즈 — 전기 에너지는 주로 무엇으로?', 960, 214, 50, C_Y, 900, 'center');
+  const Q = [['🔥', '전기난로', '열에너지', '#dc2626', V(.68)], ['💡', '전구', '빛에너지', '#ca8a04', V(.78)], ['📱', '휴대 전화 배터리', '화학 에너지', '#2563eb', V(.88)]];
+  Q.forEach(([e, n, a, col, at], i) => {
+    const x = 220 + i * 520, b = pop(lt, V(.05) + i * .5); if (b <= 0) return;
+    popAt(b, x + 220, 520, () => {
+      const flip = clamp((lt - at) / .4, 0, 1), sx = Math.abs(Math.cos(flip * Math.PI));
+      ctx.scale(Math.max(.02, sx), 1);
+      rr(-220, -270, 440, 540, 36); ctx.fillStyle = flip < .5 ? '#1b2050' : col; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 3; ctx.stroke();
+      emo(e, 0, -60, 140); txt(n, 0, 60, n.length > 6 ? 36 : 44, '#fff', 900, 'center');
+      if (flip < .5) stroked('?', 0, 200, 110, C_Y, 'center', 0); else txt(a, 0, 190, 46, '#fff', 900, 'center');
+    });
+  });
+}
+function drawMore(lt) {
+  txt('가상실험실에서 직접 해 봐요', 960, 230, 56, '#fff', 900, 'center');
+  const cards = [['💡', '전구 빼 보기', '직렬·병렬 회로 비교', '#9a3412'], ['🔌', '멀티탭 스위치', '켜고 끄며 연결 확인', '#047857'], ['📊', '소비 전력 조사', '카드 뉴스 만들기', '#1d4ed8'], ['🏷️', '스티커·퀴즈', '개념 정리 10문제', '#7e22ce']];
+  cards.forEach((c, i) => { const b = back((lt - .4 - i * .9) / .5); if (b <= 0) return; const x = 120 + i * 430, y = 310;
+    ctx.save(); ctx.translate(x + 190, y + 230); ctx.scale(clamp(b, 0, 1.2), clamp(b, 0, 1.2)); ctx.rotate((i % 2 ? 1 : -1) * .03); ctx.translate(-190, -230);
+    rr(0, 0, 380, 460, 34); ctx.fillStyle = c[3]; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 3; ctx.stroke();
+    emo(c[0], 190, 200, 140); txt(c[1], 190, 310, 42, '#fff', 900, 'center'); txt(c[2], 190, 370, 26, 'rgba(255,255,255,.88)', 700, 'center');
+    ctx.restore(); });
+}
+function drawOutro(lt, V, it, t) {
+  const a = back(lt / .7);
+  ctx.save(); ctx.translate(960, 320); ctx.scale(a, a); emo('💡', 0, 60, 160); ctx.restore();
+  stroked('지금 바로 실험해 봐요!', 960, 500, 84, C_Y, 'center', 0);
+  const b = ease((lt - .6) / .6); ctx.globalAlpha = b;
+  rr(160, 560, 1600, 110, 55); ctx.fillStyle = '#121638'; ctx.fill(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.stroke();
+  txt(URL_LAB, 960, 632, 40, '#fef9c3', 800, 'center', 'Consolas, "Malgun Gothic", monospace');
+  ctx.globalAlpha = ease((lt - 1.4) / .6);
+  txt('👇 더보기란 주소를 눌러 보세요', 960, 770, 50, '#a7f3d0', 900, 'center');
+  txt('Made by Lee Jae Kwang', 960, 860, 34, '#c7d2fe', 800, 'center');
+  ctx.globalAlpha = 1;
+  const fo = clamp((t - (TOTAL - 0.9)) / 0.9, 0, 1); if (fo > 0) { ctx.fillStyle = `rgba(0,0,0,${fo})`; ctx.fillRect(0, 0, W, H); }
+}
+
+// ───────── 한 프레임 ─────────
+function itemAt(t) { let it = ITEMS[0]; for (const x of ITEMS) if (x.t <= t) it = x; return it; }
+async function render(t) {
+  const it = itemAt(t);
+  advance(t, it);
+  if (it.type === 'card') { cardScene(it, t); return; }
+  if (it.def.full) { await fullScene(it, t); drawOverlays(t); subtitle(it, t); }
+  else { bg(t); topBar(it, t); await drawLabPanel(it, t); drawSide(it, t); drawOverlays(t); subtitle(it, t); credit(); }
+  const lt = t - it.t; if (lt < .25 && it.sc.key !== 'title') { ctx.fillStyle = `rgba(8,10,30,${1 - lt / .25})`; ctx.fillRect(0, 0, W, H); }
+}
+window.snapTo = async t => {
+  await window.ready; resetLab(); lastT = -1;
+  const it = itemAt(t); const t0 = Math.max(0, it.t - 0.01);
+  while (evI < EV.length && EV[evI].t <= t0) { try { EV[evI].fn(); } catch (e) { } evI++; }
+  lastT = t0;
+  for (let tt = t0; tt < t - 1e-6; tt += 1 / FPS) { const i2 = itemAt(tt); advance(tt, i2); }
+  await render(t);
+};
+window.snap = async (t, name) => { await snapTo(t); const b = await new Promise(r => cv.toBlob(r, 'image/jpeg', .85)); return (await fetch('/save?name=' + encodeURIComponent(name), { method: 'POST', body: b })).text(); };
+// 여러 시점을 한 장의 시트로 저장 (검증용)
+window.sheet = async (times, name) => {
+  const sc = document.createElement('canvas'), cols = 4, rows = Math.ceil(times.length / cols); sc.width = 480 * cols; sc.height = 270 * rows; const g = sc.getContext('2d');
+  for (let i = 0; i < times.length; i++) { await snapTo(times[i]); g.drawImage(cv, (i % cols) * 480, Math.floor(i / cols) * 270, 480, 270); g.fillStyle = '#000'; g.fillRect((i % cols) * 480, Math.floor(i / cols) * 270, 70, 26); g.fillStyle = '#ff0'; g.font = '18px sans-serif'; g.fillText(times[i].toFixed(1), (i % cols) * 480 + 4, Math.floor(i / cols) * 270 + 19); }
+  const b = await new Promise(r => sc.toBlob(r, 'image/jpeg', .82)); return (await fetch('/save?name=' + encodeURIComponent(name), { method: 'POST', body: b })).text();
+};
+
+// ───────── 소리 ─────────
+const SR = 48000;
+function scheduleMusic(oc, out, fxOut, a, b, END) {
+  const sh = t => t - a, inWin = t0 => t0 >= a && t0 < b;
+  const mtr = n => 440 * Math.pow(2, (n - 69) / 12);
+  const rev = oc.createGain(); const dl = oc.createDelay(1); dl.delayTime.value = .27; const fb = oc.createGain(); fb.gain.value = .33; const lpR = oc.createBiquadFilter(); lpR.type = 'lowpass'; lpR.frequency.value = 2400;
+  rev.connect(dl); dl.connect(lpR); lpR.connect(fb); fb.connect(dl); const revG = oc.createGain(); revG.gain.value = .4; lpR.connect(revG); revG.connect(out);
+  function tone(type, f, t0, dur, vol, o2 = out, attack = .005, f1) { if (!inWin(t0)) return null; t0 = sh(t0); const o = oc.createOscillator(), g = oc.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + attack); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g); g.connect(o2); o.start(t0); o.stop(t0 + dur + .05); return g; }
+  function pad(f, t0, dur, vol) { if (!inWin(t0)) return; t0 = sh(t0); const o = oc.createOscillator(), o2 = oc.createOscillator(), g = oc.createGain(), lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500; o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = f; o2.frequency.value = f * 1.004;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + 1); g.gain.setValueAtTime(vol, t0 + dur - .6); g.gain.linearRampToValueAtTime(0.0001, t0 + dur + .5);
+    o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(out); o.start(t0); o2.start(t0); o.stop(t0 + dur + .6); o2.stop(t0 + dur + .6); }
+  const nb = oc.createBuffer(1, SR, SR), nd = nb.getChannelData(0); for (let i = 0; i < SR; i++) nd[i] = Math.random() * 2 - 1;
+  function noise(t0, dur, vol, type, f0, f1, o2 = fxOut, q = 1) { if (!inWin(t0)) return; t0 = sh(t0); const s = oc.createBufferSource(); s.buffer = nb; const bq = oc.createBiquadFilter(); bq.type = type; bq.Q.value = q; bq.frequency.setValueAtTime(f0, t0); bq.frequency.exponentialRampToValueAtTime(f1, t0 + dur); const g = oc.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); s.connect(bq); bq.connect(g); g.connect(o2); s.start(t0, Math.random() * .5); s.stop(t0 + dur + .05); }
+  // 108BPM 밝은 마림바 + 벨: C - Am - F - G
+  const BEAT = 60 / 108;
+  const mar = (n, t0, v) => { const g1 = tone('sine', mtr(n), t0, .45, v, out, .003); if (g1) g1.connect(rev); tone('sine', mtr(n) * 4, t0, .07, v * .25, out, .002); };
+  const CH = [[36, [60, 64, 67, 72]], [45, [57, 60, 64, 69]], [41, [57, 60, 65, 69]], [43, [59, 62, 67, 71]]];
+  const ARP = [0, 2, 1, 3, 2, 1, 3, 2];
+  for (let bar = 0; bar * BEAT * 4 < END; bar++) {
+    const [bass, ch] = CH[bar % 4], t0 = bar * BEAT * 4;
+    if (t0 > b) break;
+    ch.forEach(n => pad(mtr(n - 12), t0, BEAT * 4, .008));
+    tone('sine', mtr(bass), t0, BEAT * 1.8, .07, out, .02); tone('sine', mtr(bass), t0 + BEAT * 2, BEAT * 1.6, .05, out, .02);
+    for (let k = 0; k < 8; k++) { const tt = t0 + k * BEAT / 2 + (k % 2 ? .02 : 0); if (tt > END) break; mar(ch[ARP[k]], tt, k % 2 ? .02 : .03); }
+    if (bar % 4 === 3) { const g1 = tone('triangle', mtr(ch[3] + 12), t0 + BEAT * 3, .8, .012, out, .004); if (g1) g1.connect(rev); }
+    if (bar % 2 === 1) noise(t0 + BEAT * 3.5, .06, .02, 'highpass', 7000, 6000, out);
+  }
+  for (const e of EV) {
+    const t0 = e.t; if (!inWin(t0)) continue; switch (e.sfx) {
+      case 'whoosh': noise(t0, .55, .26, 'bandpass', 400, 3600, fxOut, 1.2); break;
+      case 'pop': tone('sine', 420, t0, .12, .24, fxOut, .003, 1200); break;
+      case 'ding': tone('triangle', 988, t0, .1, .16, fxOut); tone('triangle', 1319, t0 + .07, .18, .14, fxOut); break;
+      case 'click': tone('square', 1800, t0, .03, .06, fxOut, .001); tone('sine', 660, t0 + .03, .2, .14, fxOut, .003, 990); break;
+      case 'switch': tone('square', 2200, t0, .025, .07, fxOut, .001); noise(t0, .04, .1, 'highpass', 4000, 3000, fxOut); break;
+      case 'thunk': tone('sine', 180, t0, .18, .3, fxOut, .002, 70); noise(t0, .08, .12, 'lowpass', 900, 300, fxOut); break;
+      case 'off': [880, 660, 440, 330].forEach((f, i) => tone('triangle', f, t0 + i * .08, .14, .1, fxOut, .004)); break;
+    }
+  }
+}
+async function buildAudio() {
+  const N = Math.ceil(SR * TOTAL), END = TOTAL - 1.2, SEG = 20, TAIL = 4;
+  const mus = [new Float32Array(N), new Float32Array(N)], fx = [new Float32Array(N), new Float32Array(N)];
+  for (let a = 0; a < TOTAL; a += SEG) {
+    const b = Math.min(TOTAL, a + SEG), len = Math.ceil(SR * (b - a + TAIL));
+    const oc = new OfflineAudioContext(4, len, SR);
+    const merger = oc.createChannelMerger(4); merger.connect(oc.destination);
+    const out = oc.createGain(), fxOut = oc.createGain(); out.channelCount = 2; out.channelCountMode = 'explicit'; fxOut.channelCount = 2; fxOut.channelCountMode = 'explicit';
+    const sm = oc.createChannelSplitter(2), sf = oc.createChannelSplitter(2); out.connect(sm); fxOut.connect(sf);
+    sm.connect(merger, 0, 0); sm.connect(merger, 1, 1); sf.connect(merger, 0, 2); sf.connect(merger, 1, 3);
+    scheduleMusic(oc, out, fxOut, a, b, END);
+    const r = await oc.startRendering(), o0 = Math.round(a * SR);
+    const srcs = [[mus, 0, 0], [mus, 1, 1], [fx, 0, 2], [fx, 1, 3]];
+    for (const [dst, c, ch] of srcs) { const s = r.getChannelData(ch), d = dst[c]; for (let i = 0; i < s.length && o0 + i < N; i++) d[o0 + i] += s[i]; }
+    log(`소리 합성 중… ${Math.round(b)}/${Math.round(TOTAL)}초`);
+  }
+  const voice = new Float32Array(N), duck = new Uint8Array(Math.ceil(N / 128) + 1);
+  const MV = 0.26, MD = 0.085;
+  for (const it of ITEMS) if (it.type === 'scene') {
+    const buf = AUD[it.sc.key], s = buf.getChannelData(0), o0 = Math.round(it.vt * SR);
+    for (let i = 0; i < s.length && o0 + i < N; i++) voice[o0 + i] += s[i];
+    const k0 = Math.floor((it.vt - .15) * SR / 128), k1 = Math.ceil((it.vt + buf.duration + .05) * SR / 128);
+    for (let k = Math.max(0, k0); k < Math.min(duck.length, k1); k++) duck[k] = 1;
+  }
+  const gk = new Float32Array(duck.length); let g = MV; const dn = 1 - Math.exp(-128 / (SR * .1)), up = 1 - Math.exp(-128 / (SR * .35));
+  const fadeA = (END - 1.5) * SR / 128, fadeB = TOTAL * SR / 128;
+  for (let k = 0; k < duck.length; k++) { const tgt = duck[k] ? MD : MV; g += (tgt - g) * (tgt < g ? dn : up); let f = 1; if (k > fadeA) f = Math.max(0, 1 - (k - fadeA) / (fadeB - fadeA)); gk[k] = g * f; }
+  const outBuf = new AudioBuffer({ length: N, numberOfChannels: 2, sampleRate: SR });
+  let peak = 0; const L0 = outBuf.getChannelData(0), R0 = outBuf.getChannelData(1);
+  for (let i = 0; i < N; i++) { const gm = gk[i >> 7], v = voice[i] * 1.4; const l = mus[0][i] * gm + fx[0][i] * .42 + v, r = mus[1][i] * gm + fx[1][i] * .42 + v; L0[i] = l; R0[i] = r; const m = Math.max(Math.abs(l), Math.abs(r)); if (m > peak) peak = m; }
+  const sc = peak > .97 ? .97 / peak : 1; if (sc < 1) for (let i = 0; i < N; i++) { L0[i] *= sc; R0[i] *= sc; }
+  log('소리 합성 완료 · 최대 ' + peak.toFixed(2));
+  return outBuf;
+}
+
+// ───────── 자막(srt) · 목차 ─────────
+const ts = s => { const ms = Math.round(s * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, se = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(se).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
+function makeSrt() {
+  let n = 0, out = '';
+  for (const it of ITEMS) if (it.type === 'scene') {
+    const ch = splitChunks(it.sc.text), tot = ch.reduce((a, c) => a + c.length, 0); let acc = 0;
+    for (const c of ch) { const a = it.vt + acc / tot * it.vd, b = it.vt + (acc + c.length) / tot * it.vd; acc += c.length; out += `${++n}\n${ts(a)} --> ${ts(b)}\n${c}\n\n`; }
+  }
+  return out;
+}
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function makeChapters() {
+  const out = [['0:00', '시작 · 생각 열기']];
+  for (const it of ITEMS) if (it.type === 'card') out.push([mmss(it.t), `${it.chap.num} ${it.chap.title}`]);
+  return out.map(x => x.join(' ')).join('\n');
+}
+async function saveText(name, text) { return (await fetch('/save?name=' + encodeURIComponent(name), { method: 'POST', body: new Blob([text], { type: 'text/plain;charset=utf-8' }) })).text(); }
+window.saveMeta = async () => { await window.ready; await saveText('subs.srt', makeSrt()); await saveText('chapters.txt', makeChapters()); return 'ok ' + TOTAL.toFixed(1) + 's\n' + makeChapters(); };
+window.timeline = async () => { await window.ready; return ITEMS.map(i => `${i.t.toFixed(1)} ${i.type === 'card' ? 'CARD ' + i.chap.num : i.sc.key} ${i.dur.toFixed(1)}`).join('\n'); };
+
+// ───────── 썸네일 ─────────
+window.thumb = async () => {
+  await window.ready; resetLab();
+  const tc = document.createElement('canvas'); tc.width = 1280; tc.height = 720; const g = tc.getContext('2d');
+  const bgG = g.createLinearGradient(0, 0, 1280, 720); bgG.addColorStop(0, '#6d28d9'); bgG.addColorStop(.6, '#c026d3'); bgG.addColorStop(1, '#f472b6'); g.fillStyle = bgG; g.fillRect(0, 0, 1280, 720);
+  g.save(); g.translate(930, 400); for (let i = 0; i < 24; i++) { g.rotate(Math.PI * 2 / 24); g.fillStyle = i % 2 ? 'rgba(255,255,255,.09)' : 'rgba(255,255,255,0)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(1200, -140); g.lineTo(1200, 140); g.fill(); } g.restore();
+  // 태블릿 속 실험 화면: 멀티탭(하나 꺼짐) + 병렬 회로
+  const tap = await svgImg(LW.tapSVG(L('TAP_APPS'), [true, false, true, true], 'par', true).replace(/^<svg /, '<svg ').trim(), 1360, 660);
+  const N = mkNet('par', 2); N.rem.add(0); const net = await netImg(N);
+  g.save(); g.translate(930, 420); g.rotate(.07); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 40;
+  g.beginPath(); g.roundRect(-330, -250, 660, 500, 40); g.fillStyle = '#0a0f1e'; g.fill(); g.shadowBlur = 0;
+  g.save(); g.beginPath(); g.roundRect(-305, -225, 610, 450, 18); g.clip(); g.fillStyle = '#fffdf7'; g.fillRect(-305, -225, 610, 450);
+  g.drawImage(tap, -300, -225, 600, 291); g.drawImage(net, -20, 40, 300, 190);
+  g.restore(); g.restore();
+  const T = (s, x, y, size, color, sw = 14) => { g.font = `900 ${size}px ${FONT}`; g.lineJoin = 'round'; g.lineWidth = sw; g.strokeStyle = '#1a0533'; g.strokeText(s, x, y); g.fillStyle = color; g.fillText(s, x, y); };
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  T('멀티탭 하나 끄면', 46, 270, 88, '#fff'); T('다 꺼질까?', 46, 396, 112, '#fde047');
+  g.fillStyle = '#facc15'; g.beginPath(); g.moveTo(0, 0); g.lineTo(620, 0); g.lineTo(570, 78); g.lineTo(0, 78); g.fill(); g.font = `900 38px ${FONT}`; g.fillStyle = '#1c1917'; g.fillText('중2 과학 · 전기와 자기', 30, 52);
+  g.beginPath(); g.roundRect(50, 470, 470, 92, 46); g.fillStyle = '#16a34a'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke();
+  g.font = `900 46px ${FONT}`; g.fillStyle = '#fff'; g.fillText('직접 실험해 봐!', 92, 533);
+  g.font = `120px ${EMO}`; g.fillText('🔌', 1110, 150); g.font = `86px ${EMO}`; g.fillText('👉', 540, 548);
+  g.font = `900 32px ${FONT}`; g.fillStyle = 'rgba(255,255,255,.95)'; g.fillText('저항의 연결 · 소비 전력 가상실험실', 52, 640);
+  await fetch('/save?name=thumbnail.png', { method: 'POST', body: await new Promise(r => tc.toBlob(r, 'image/png')) });
+  const sc = document.createElement('canvas'); sc.width = 320; sc.height = 180; const sg = sc.getContext('2d'); sg.imageSmoothingQuality = 'high'; sg.drawImage(tc, 0, 0, 320, 180);
+  await fetch('/save?name=thumbnail_small.png', { method: 'POST', body: await new Promise(r => sc.toBlob(r, 'image/png')) });
+  ctx.drawImage(tc, 0, 0, W, H); resetLab();
+  return 'thumb saved';
+};
+
+// ───────── 내보내기 ─────────
+const yieldNow = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
+window.exportMp4 = async (name = 'video.mp4') => {
+  await window.ready;
+  const audioBuf = await buildAudio();
+  const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), fastStart: 'in-memory', video: { codec: 'avc', width: W, height: H, frameRate: FPS }, audio: { codec: 'aac', numberOfChannels: 2, sampleRate: 48000 } });
+  let err = null; const fail = e => { err = e; console.error(e); };
+  const venc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: fail });
+  venc.configure({ codec: 'avc1.640028', width: W, height: H, bitrate: 7e6, framerate: FPS });
+  const aenc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: fail });
+  aenc.configure({ codec: 'mp4a.40.2', numberOfChannels: 2, sampleRate: 48000, bitrate: 160e3 });
+  const Lc = audioBuf.getChannelData(0), Rc = audioBuf.getChannelData(1);
+  for (let s = 0; s < Lc.length; s += 1024) { const n = Math.min(1024, Lc.length - s), d = new Float32Array(n * 2); d.set(Lc.subarray(s, s + n), 0); d.set(Rc.subarray(s, s + n), n);
+    const ad = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(s / 48000 * 1e6), data: d }); aenc.encode(ad); ad.close(); }
+  lastT = -1; resetLab();
+  const N = Math.round(TOTAL * FPS), t0 = performance.now();
+  for (let i = 0; i < N; i++) {
+    if (err) throw err;
+    await render(i / FPS);
+    const f = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    venc.encode(f, { keyFrame: i % (FPS * 2) === 0 }); f.close();
+    while (venc.encodeQueueSize > 6) await yieldNow();
+    if (i % 30 === 0) { const el = (performance.now() - t0) / 1000; log(`인코딩 ${i}/${N} · ${el.toFixed(0)}초 경과 · 남은 약 ${((N - i) * el / Math.max(1, i)).toFixed(0)}초`); window.PROG = i / N; }
+  }
+  await venc.flush(); await aenc.flush(); muxer.finalize();
+  const buf = muxer.target.buffer;
+  const res = await (await fetch('/save?name=' + encodeURIComponent(name), { method: 'POST', body: buf })).text();
+  window.PROG = 1; log('저장 완료: ' + name);
+  return res + ' / ' + (buf.byteLength / 1e6).toFixed(1) + 'MB / ' + TOTAL.toFixed(1) + 's';
+};
+
+// ───────── 준비 ─────────
+window.ready = (async () => {
+  SCN = await (await fetch('scenes.json')).json();
+  const ac = new AudioContext({ sampleRate: 48000 });
+  for (const s of SCN.scenes) AUD[s.key] = await ac.decodeAudioData(await (await fetch('audio/' + s.key + '.mp3')).arrayBuffer());
+  ac.close();
+  const fr = document.getElementById('lab');
+  await new Promise(r => { if (fr.contentWindow && fr.contentWindow.document.readyState === 'complete' && fr.contentWindow.location.pathname === '/index.html') r(); else fr.onload = r; });
+  LW = fr.contentWindow;
+  await new Promise(r => setTimeout(r, 400));
+  LW.requestAnimationFrame = () => 0;
+  L(`SND.on=false; toast=function(){}; confetti=function(){}; fireworks=function(){}; floatAt=function(){}; burstAt=function(){}; floatText=function(){};
+     try{localStorage.clear()}catch(e){} 'ok'`);
+  buildTimeline();
+  resetLab();
+  log('준비 완료 · 총 ' + TOTAL.toFixed(1) + '초 · 장면 ' + ITEMS.length);
+  return true;
+})().catch(e => { log('오류: ' + e.message); console.error(e); throw e; });
+</script>
+</body></html>
