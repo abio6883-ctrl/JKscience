@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>전류가 만드는 자기장 가상실험실</title>
+<style>
+
+:root{
+  --color-primary:#3361e8;
+  --color-primary-dark:#1f43b8;
+  --color-secondary:#0fb59b;
+  --color-accent:#ff8a3d;
+  --color-bg:#f1f0ff;
+  --color-surface:#ffffff;
+  --color-text:#1b1d4a;
+  --color-text-light:#5a5f80;
+  --color-success:#12a874;
+  --color-error:#e5484d;
+  --art:#e03131;
+  --ven:#4263eb;
+  --kid:#c2255c;
+  --urine:#f5b700;
+  --filt:#7048e8;
+  --reab:#12b886;
+  --sec:#f76707;
+  --line:#e2e3f3;
+  --radius:20px;
+  --shadow:0 10px 30px rgba(60,40,140,.10);
+  --shadow-s:0 4px 12px rgba(60,40,140,.10);
+  --font:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;font-family:var(--font);color:var(--color-text);}
+body{overflow-x:hidden;background:radial-gradient(1200px 600px at 10% -10%,#dfe8ff 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#d9fbf3 0,transparent 55%),var(--color-bg);min-height:100vh;}
+button{font-family:var(--font);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+#bgBubbles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+#bgBubbles span{position:absolute;bottom:-80px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.95),rgba(120,170,255,.25) 60%,rgba(120,170,255,.05));animation:rise linear infinite;}
+@keyframes rise{to{transform:translateY(-120vh) translateX(30px);}}
+#fx{position:fixed;inset:0;width:100vw !important;height:100vh;pointer-events:none;z-index:9000;background:transparent !important;border-radius:0 !important;}
+#app{position:relative;z-index:1;max-width:980px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:12px 16px 70px;}
+/* 상단 바 */
+.topbar{position:sticky;top:0;z-index:50;margin:0 -16px 14px;padding:10px 16px 8px;background:rgba(238,243,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+.topbar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.brand{font-weight:800;font-size:15px;color:var(--color-primary-dark);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.brand i{font-style:normal;margin-right:4px;}
+.icon-btn{border:none;background:#fff;border-radius:14px;min-width:48px;height:48px;font-size:21px;box-shadow:var(--shadow-s);display:flex;align-items:center;justify-content:center;transition:transform .15s;}
+.icon-btn:active{transform:scale(.92);}
+.step-indicator{display:flex;gap:6px;}
+.step-dot{flex:1;display:flex;flex-direction:column;gap:4px;align-items:center;font-size:12px;color:var(--color-text-light);min-width:0;background:none;border:none;padding:0;min-height:40px;}
+.step-dot i{display:block;width:100%;height:8px;border-radius:5px;background:#d7e0f5;position:relative;overflow:hidden;}
+.step-dot i::after{content:'';position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--color-secondary),#3ad1b8);border-radius:5px;transition:width .5s cubic-bezier(.2,.8,.2,1);}
+.step-dot.done i::after{width:100%;}
+.step-dot.active i::after{width:100%;background:linear-gradient(90deg,var(--color-primary),#6a8cff);}
+.step-dot.active{color:var(--color-primary);font-weight:800;}
+.step-dot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+/* 화면 전환 */
+.screen{display:none;flex:1;flex-direction:column;}
+.screen.active{display:flex;animation:screenIn .5s cubic-bezier(.2,.8,.2,1);}
+.screen.active.back{animation:screenInBack .5s cubic-bezier(.2,.8,.2,1);}
+@keyframes screenIn{from{opacity:0;transform:translateX(40px) scale(.985);}to{opacity:1;transform:none;}}
+@keyframes screenInBack{from{opacity:0;transform:translateX(-40px) scale(.985);}to{opacity:1;transform:none;}}
+.screen.active .rise-in{animation:riseIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms + 80ms);}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:none;}}
+h1{font-size:clamp(28px,5.4vw,42px);margin:6px 0 8px;line-height:1.25;letter-spacing:-.02em;}
+h2{font-size:clamp(21px,3.6vw,27px);margin:0 0 10px;letter-spacing:-.01em;}
+h3{font-size:18px;margin:0 0 8px;}
+p{line-height:1.7;color:var(--color-text-light);margin:6px 0;}
+b,strong{color:var(--color-text);}
+.grad-text{background:linear-gradient(100deg,#2448d8,#3a8bff 45%,#13b8a0);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.card{background:var(--color-surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px;border:1px solid rgba(255,255,255,.7);}
+.btn{position:relative;overflow:hidden;border:none;border-radius:16px;padding:14px 24px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(135deg,#3d6cff,#2448d8);min-height:52px;box-shadow:0 6px 0 #1a37a3,0 10px 20px rgba(36,72,216,.25);transition:transform .12s,box-shadow .12s;}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #1a37a3,0 4px 10px rgba(36,72,216,.2);}
+.btn.secondary{background:#fff;color:var(--color-primary);box-shadow:0 5px 0 #c6d3f5,0 8px 16px rgba(36,72,216,.08);}
+.btn.secondary:active{box-shadow:0 1px 0 #c6d3f5;}
+.btn.mint{background:linear-gradient(135deg,#21c9a9,#0d9e86);box-shadow:0 6px 0 #0a7a67,0 10px 20px rgba(13,158,134,.25);}
+.btn.small{padding:10px 16px;font-size:15px;min-height:48px;border-radius:14px;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:ripple .6s ease-out forwards;pointer-events:none;}
+.btn.secondary .ripple{background:rgba(51,97,232,.2);}
+@keyframes ripple{to{transform:scale(4);opacity:0;}}
+.pulse{animation:pulse 1.8s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 6px 0 #1a37a3,0 0 0 0 rgba(61,108,255,.45);}50%{box-shadow:0 6px 0 #1a37a3,0 0 0 14px rgba(61,108,255,0);}}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:auto;padding-top:20px;}
+.btn-row.center{justify-content:center;}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 10px;}
+.badge{display:inline-block;padding:6px 12px;border-radius:999px;background:#e3eaff;color:var(--color-primary-dark);font-size:13px;font-weight:800;}
+.badge.teal{background:#d8f6ef;color:#0a7f6c;}
+.badge.ext{background:#fff0e2;color:#b35300;font-size:12px;padding:3px 9px;vertical-align:middle;}
+.muted{font-size:13px;color:var(--color-text-light);}
+.row{display:flex;gap:14px;flex-wrap:wrap;}
+.row>*{flex:1 1 300px;min-width:0;}
+.hidden{display:none !important;}
+.gas-o2{color:var(--o2);font-weight:800;}
+.gas-co2{color:var(--co2);font-weight:800;}
+/* 도입 */
+#screen-intro{text-align:center;}
+.unit-tag{display:inline-block;font-size:14px;font-weight:800;color:#0a7f6c;background:#d8f6ef;padding:6px 14px;border-radius:999px;}
+.hero{width:min(260px,62vw);margin:4px auto 0;}
+.hero svg{width:100%;height:auto;display:block;overflow:visible;}
+.hero .lungs{transform-origin:130px 70px;animation:breathe 4s ease-in-out infinite;}
+.hero .dia{animation:diaMove 4s ease-in-out infinite;}
+@keyframes breathe{0%,100%{transform:scale(.94);}50%{transform:scale(1.06);}}
+@keyframes diaMove{0%,100%{transform:translateY(-6px);}50%{transform:translateY(6px);}}
+.hero .puff{animation:puff 4s ease-in-out infinite;transform-origin:130px 10px;}
+@keyframes puff{0%,40%{opacity:0;transform:translateY(-14px) scale(.6);}50%{opacity:1;}90%,100%{opacity:0;transform:translateY(40px) scale(1);}}
+.goal-list{text-align:left;max-width:600px;margin:14px auto;padding:0;list-style:none;}
+.goal-list li{background:var(--color-surface);border-radius:14px;padding:13px 14px 13px 50px;margin-bottom:9px;box-shadow:var(--shadow-s);position:relative;line-height:1.55;}
+.goal-list li::before{content:attr(data-n);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#3d6cff,#2448d8);color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:640px;margin:12px auto;}
+.flow div{background:var(--color-surface);border-radius:14px;padding:8px 2px;font-size:12px;box-shadow:var(--shadow-s);font-weight:700;color:var(--color-text-light);}
+.flow div b{display:block;font-size:22px;margin-bottom:2px;}
+.think{max-width:640px;margin:12px auto;text-align:left;}
+.breath-guide{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:8px 0 12px;}
+.breath-ball{width:96px;height:96px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#ffffff,#8fc6ff 45%,#3361e8);box-shadow:0 10px 30px rgba(51,97,232,.35);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;transform:scale(.7);transition:transform 4s ease-in-out;}
+/* 개념 */
+.core-idea{position:relative;overflow:hidden;background:linear-gradient(130deg,#2448d8,#3a8bff 55%,#13b8a0);color:#fff;border-radius:var(--radius);padding:22px;margin-bottom:16px;box-shadow:0 14px 30px rgba(36,72,216,.28);}
+.core-idea::after{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12);animation:float 6s ease-in-out infinite;}
+@keyframes float{50%{transform:translate(-12px,14px) scale(1.08);}}
+.core-idea .lbl{font-size:13px;font-weight:800;opacity:.92;letter-spacing:.06em;}
+.core-idea p{color:#fff;font-size:18px;margin:6px 0 0;line-height:1.65;position:relative;z-index:1;}
+.core-idea b{color:#fff;background:rgba(255,255,255,.18);padding:0 4px;border-radius:6px;}
+.concept-card>.head{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:52px;}
+.concept-card>.head .num{flex:none;width:38px;height:38px;border-radius:12px;background:#e3eaff;color:var(--color-primary);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.concept-card>.head strong{flex:1;font-size:17px;}
+.concept-card>.head .chev{transition:transform .3s;color:var(--color-text-light);font-size:18px;}
+.concept-card.open>.head .chev{transform:rotate(180deg);}
+.concept-card.seen>.head .num{background:var(--color-secondary);color:#fff;}
+.concept-card .concept-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1);}
+.concept-card.open .concept-body{grid-template-rows:1fr;}
+.concept-card .concept-body>div{overflow:hidden;}
+.concept-card .concept-body>div>*:first-child{margin-top:12px;}
+.analogy{background:#fff7ee;border-left:5px solid var(--color-accent);border-radius:12px;padding:11px 13px;margin:8px 0;font-size:15px;line-height:1.65;}
+.info-panel{background:#f1f5ff;border-radius:14px;padding:12px 14px;min-height:66px;font-size:15px;line-height:1.65;transition:background .3s;}
+.info-panel.flash{animation:flashBg .6s;}
+@keyframes flashBg{0%{background:#dce6ff;}100%{background:#f1f5ff;}}
+.info-panel b{color:var(--color-primary-dark);}
+.diagram-wrap{max-width:560px;margin:0 auto;position:relative;}
+.diagram-wrap svg{width:100%;height:auto;display:block;}
+svg .part{cursor:pointer;transition:filter .2s;}
+svg .part:hover{filter:brightness(1.06);}
+svg .part.sel{filter:drop-shadow(0 0 6px rgba(51,97,232,.9));}
+.tbl-wrap{overflow-x:auto;}
+table.tbl{border-collapse:separate;border-spacing:0;width:100%;font-size:15px;min-width:420px;border-radius:14px;overflow:hidden;border:1px solid var(--line);}
+table.tbl th,table.tbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:10px;text-align:center;vertical-align:middle;line-height:1.45;}
+table.tbl tr>*:last-child{border-right:none;}
+table.tbl tr:last-child>*{border-bottom:none;}
+table.tbl th{background:#eef3ff;}
+table.tbl td.rev{animation:popIn .5s cubic-bezier(.3,1.6,.5,1);background:#effcf8;font-weight:700;color:#0a6d5d;}
+table.tbl td.q{color:#a6b1cc;font-weight:800;}
+@keyframes popIn{0%{transform:scale(.4);opacity:0;}100%{transform:none;opacity:1;}}
+.myth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;}
+.myth{background:var(--color-surface);border-radius:16px;box-shadow:var(--shadow-s);padding:14px;cursor:pointer;min-height:110px;position:relative;}
+.myth .no{color:#b4232a;font-weight:800;margin-bottom:6px;line-height:1.5;}
+.myth .yes{color:#0a6d5d;line-height:1.6;font-size:15px;display:none;}
+.myth .tapme{font-size:13px;color:var(--color-text-light);}
+.myth.open .yes{display:block;animation:riseIn .45s both;}
+.myth.open .tapme{display:none;}
+.myth.open .no{text-decoration:line-through;text-decoration-color:rgba(180,35,42,.5);}
+.area-demo{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+.area-demo canvas{flex:1 1 260px;max-width:340px;}
+.area-demo .area-ctrl{flex:1 1 220px;}
+.meter{height:16px;border-radius:9px;background:#e6ecf8;overflow:hidden;margin:4px 0 10px;}
+.meter>i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#21c9a9,#3361e8);transition:width .4s cubic-bezier(.2,.8,.2,1);}
+/* 탐구 */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:10px;scrollbar-width:thin;}
+.tab{flex:none;border:none;border-radius:14px;padding:10px 15px;font-size:15px;font-weight:800;background:#fff;color:var(--color-text-light);min-height:48px;box-shadow:var(--shadow-s);transition:all .2s;}
+.tab.active{background:linear-gradient(135deg,#3d6cff,#2448d8);color:#fff;transform:translateY(-1px);}
+.tabpane{display:none;}
+.tabpane.active{display:block;animation:riseIn .45s both;}
+.plan-step{display:flex;gap:12px;margin-bottom:12px;}
+.plan-step .k{flex:none;width:86px;font-weight:800;color:var(--color-primary);font-size:15px;padding-top:2px;}
+.plan-step .v{flex:1;line-height:1.65;color:var(--color-text);font-size:15px;min-width:0;}
+.plan-step ol{margin:0;padding-left:20px;}
+textarea,.inp{width:100%;border-radius:14px;border:1.5px solid #d3dcf0;padding:11px;font-family:var(--font);font-size:15px;resize:vertical;background:#fff;color:var(--color-text);transition:border .2s,box-shadow .2s;}
+textarea:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 4px rgba(51,97,232,.15);}
+textarea{min-height:68px;}
+.saved{font-size:12px;color:var(--color-success);height:16px;}
+.ctrl{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.ctrl label{font-weight:800;font-size:15px;display:flex;justify-content:space-between;gap:8px;}
+.ctrl label em{font-style:normal;color:var(--color-primary);}
+input[type=range]{width:100%;height:44px;accent-color:var(--color-primary);}
+.toggle{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{border:2px solid #d3dcf0;background:#fff;border-radius:999px;padding:9px 15px;font-size:15px;font-weight:800;min-height:46px;color:var(--color-text);transition:all .2s;}
+.chip.on{border-color:var(--color-primary);background:#e8eeff;color:var(--color-primary-dark);}
+.chip.warn.on{border-color:var(--color-error);background:#ffeced;color:#a3161b;}
+canvas{display:block;width:100%;border-radius:16px;background:#fff;touch-action:manipulation;}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin:10px 0;}
+.readout div{background:#f1f5ff;border-radius:14px;padding:9px 11px;}
+.readout small{display:block;font-size:12px;color:var(--color-text-light);font-weight:700;}
+.readout b{font-size:21px;font-variant-numeric:tabular-nums;}
+.state-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-weight:800;font-size:15px;background:#eef1f8;color:var(--color-text-light);transition:all .3s;}
+.state-pill.in{background:#e0f1ff;color:#0f62b8;}
+.state-pill.out{background:#f1e9ff;color:#5b2fc4;}
+.model-wrap{max-width:420px;margin:0 auto;position:relative;touch-action:none;}
+.model-wrap svg{width:100%;height:auto;display:block;}
+.hold-btn{width:100%;border:none;border-radius:22px;min-height:84px;font-size:20px;font-weight:800;color:#fff;background:linear-gradient(135deg,#45b3ff,#3361e8);box-shadow:0 8px 0 #2245b5,0 14px 28px rgba(51,97,232,.3);user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .12s,box-shadow .12s,background .3s;}
+.hold-btn.holding{transform:translateY(6px);box-shadow:0 2px 0 #2245b5,0 6px 16px rgba(51,97,232,.3);background:linear-gradient(135deg,#2ec4a6,#0f8f7b);}
+.gauge{position:relative;height:22px;border-radius:12px;background:linear-gradient(90deg,#7a4ff0 0%,#e9e3ff 38%,#eef2f8 50%,#e0f1ff 62%,#45b3ff 100%);margin:6px 0 2px;}
+.gauge i{position:absolute;top:-5px;width:6px;height:32px;border-radius:3px;background:#16204a;left:50%;transform:translateX(-50%);transition:left .12s;}
+.gauge-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-light);font-weight:700;}
+.lock-note{font-size:13px;color:var(--color-text-light);}
+.rec-table td,.rec-table th{font-size:14px;padding:7px;}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--color-text-light);font-weight:700;margin:6px 0;}
+.legend span{display:inline-flex;align-items:center;gap:5px;}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;}
+.legend i.tri{border-radius:2px;transform:rotate(45deg);width:11px;height:11px;}
+/* 스티커 */
+.board-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px;}
+.board-tab{flex:none;border:none;background:#fff;border-radius:14px;padding:9px 13px;min-height:48px;font-weight:800;font-size:14px;color:var(--color-text-light);box-shadow:var(--shadow-s);}
+.board-tab.active{background:linear-gradient(135deg,#ffb238,#ff7a2f);color:#fff;}
+.board-tab.locked{opacity:.55;}
+.board-tab.done::after{content:' ✔';}
+.sticker-status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 10px;}
+.sticker-status .pill{background:#fff;border-radius:999px;padding:7px 13px;font-weight:800;font-size:14px;box-shadow:var(--shadow-s);}
+.sticker-board{position:relative;}
+.sticker-tray{display:flex;flex-wrap:wrap;gap:10px;min-height:76px;background:repeating-linear-gradient(45deg,#fffaf0,#fffaf0 12px,#fff4de 12px,#fff4de 24px);border:2px dashed #f2c98a;}
+.sticker-tray .tray-lbl{width:100%;font-size:13px;font-weight:800;color:#b36b00;}
+.sticker{position:relative;border:none;border-radius:13px;padding:11px 15px;font-size:16px;font-weight:800;min-height:48px;color:#3b2a00;background:linear-gradient(160deg,#fff,#fff3c4);box-shadow:0 3px 0 rgba(0,0,0,.12),0 6px 12px rgba(150,100,0,.12);transform:rotate(var(--tilt,0deg));transition:transform .18s,box-shadow .18s;}
+.sticker::before{content:'';position:absolute;inset:3px;border:1.5px dashed rgba(180,130,0,.35);border-radius:10px;pointer-events:none;}
+.sticker.c1{background:linear-gradient(160deg,#fff,#d6ecff);color:#0d3f78;}
+.sticker.c2{background:linear-gradient(160deg,#fff,#ffdbe2);color:#7c1430;}
+.sticker.c3{background:linear-gradient(160deg,#fff,#dcf8ee);color:#0a5747;}
+.sticker.c4{background:linear-gradient(160deg,#fff,#ece3ff);color:#3c1f8f;}
+.sticker.picked{transform:rotate(0) scale(1.12) translateY(-4px);box-shadow:0 12px 22px rgba(0,0,0,.22);outline:3px solid var(--color-primary);outline-offset:2px;z-index:3;}
+.sticker.wiggle{animation:wiggle .9s ease-in-out infinite;}
+@keyframes wiggle{0%,100%{transform:rotate(-2deg) scale(1.12) translateY(-4px);}50%{transform:rotate(2deg) scale(1.12) translateY(-4px);}}
+.slot{min-height:50px;min-width:86px;border:2.5px dashed #b6c3e2;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:4px;position:relative;background:rgba(255,255,255,.92);transition:border-color .2s,background .2s,transform .2s;}
+.slot .sticker{padding:8px 10px;font-size:15px;min-height:40px;transform:none;}
+.slot.ready{border-color:var(--color-primary);background:#edf2ff;animation:slotGlow 1.2s ease-in-out infinite;}
+@keyframes slotGlow{50%{box-shadow:0 0 0 5px rgba(51,97,232,.18);}}
+.slot.ok{border-style:solid;border-color:var(--color-success);background:#ecfbf5;}
+.slot.ok::after{content:'✔';position:absolute;top:-11px;right:-9px;width:24px;height:24px;border-radius:50%;background:var(--color-success);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;animation:popIn .4s cubic-bezier(.3,1.6,.5,1);z-index:2;}
+.slot.no{border-style:solid;border-color:var(--color-error);background:#fff0f0;animation:shake .45s;}
+.slot.no::after{content:'✖';position:absolute;top:-11px;right:-9px;width:24px;height:24px;border-radius:50%;background:var(--color-error);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;z-index:2;}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}40%{transform:translateX(7px);}60%{transform:translateX(-5px);}80%{transform:translateX(4px);}}
+.slot .hint{font-size:12px;color:var(--color-text-light);line-height:1.3;text-align:center;}
+.slot.abs{position:absolute;transform:translate(-50%,-50%);}
+.slot.abs.no{animation:shakeAbs .45s;}
+@keyframes shakeAbs{0%,100%{transform:translate(-50%,-50%);}25%{transform:translate(calc(-50% - 7px),-50%);}75%{transform:translate(calc(-50% + 7px),-50%);}}
+.svg-board{position:relative;max-width:540px;margin:0 auto;}
+.svg-board svg{width:100%;height:auto;display:block;}
+.stk-msg{min-height:26px;font-size:15px;line-height:1.6;margin-top:8px;}
+.stk-msg .h{display:block;color:#a35a00;}
+.complete-banner{position:relative;text-align:center;padding:16px;border-radius:18px;background:linear-gradient(135deg,#fff7e6,#ffe8f0);margin-top:12px;overflow:hidden;}
+.complete-banner p{color:var(--color-text);font-weight:700;}
+.stamp{position:absolute;right:14px;top:10px;font-size:22px;font-weight:900;color:#e5484d;border:4px solid #e5484d;border-radius:12px;padding:3px 10px;transform:rotate(-14deg);opacity:.9;animation:stamp .6s cubic-bezier(.2,1.8,.4,1);background:rgba(255,255,255,.6);}
+@keyframes stamp{0%{transform:rotate(-14deg) scale(3);opacity:0;}100%{transform:rotate(-14deg) scale(1);opacity:.9;}}
+.gx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;}
+.gx-panel{background:#f7f9ff;border-radius:16px;padding:12px;}
+.gx-panel h4{margin:0 0 8px;font-size:15px;}
+.gx-row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;}
+.gx-box{border-radius:16px;padding:14px 6px;text-align:center;font-weight:800;font-size:15px;color:#fff;min-height:118px;display:flex;align-items:center;justify-content:center;}
+.gx-box.alv{background:radial-gradient(circle at 35% 35%,#ffd0da,#ff8fa6);color:#6b1028;}
+.gx-box.cap{background:linear-gradient(180deg,#ff6b6b,#c92a4a);}
+.gx-box.cell{background:radial-gradient(circle at 40% 40%,#fff0c2,#f5c451);color:#5c3d00;}
+.gx-arrows{display:flex;flex-direction:column;gap:10px;align-items:center;}
+.gx-arrows .arw{font-size:13px;font-weight:900;color:var(--color-text-light);line-height:1;}
+.gx-principle{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;font-weight:800;flex-wrap:wrap;}
+/* 실생활 */
+.life-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;}
+.life-card{background:var(--color-surface);border-radius:18px;box-shadow:var(--shadow);padding:16px;cursor:pointer;transition:transform .2s;position:relative;overflow:hidden;}
+.life-card:active{transform:scale(.98);}
+.life-card .ic{font-size:40px;line-height:1;display:inline-block;transition:transform .4s cubic-bezier(.3,1.6,.5,1);}
+.life-card.open .ic{transform:scale(1.15) rotate(-8deg);}
+.life-card h3{margin:8px 0 6px;}
+.life-card .why{display:none;}
+.life-card.open .why{display:block;animation:riseIn .45s both;}
+.life-card .more{font-size:13px;font-weight:800;color:var(--color-primary);}
+.life-card.open .more{display:none;}
+.link-tag{display:inline-block;margin-top:8px;font-size:13px;font-weight:800;color:#0a7f6c;background:#d8f6ef;border-radius:999px;padding:4px 10px;}
+/* 퀴즈 */
+.quiz-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.quiz-progress{flex:1;height:12px;border-radius:7px;background:#dde5f6;overflow:hidden;}
+.quiz-progress i{display:block;height:100%;background:linear-gradient(90deg,#21c9a9,#3361e8);border-radius:7px;transition:width .5s cubic-bezier(.2,.8,.2,1);width:0;}
+.combo{font-weight:900;color:#ff6a00;min-width:70px;text-align:right;font-size:15px;}
+.combo.bump{animation:bump .5s cubic-bezier(.3,1.8,.5,1);}
+@keyframes bump{0%{transform:scale(1.8);}100%{transform:scale(1);}}
+.q-card{animation:qIn .45s cubic-bezier(.2,.8,.2,1);}
+@keyframes qIn{from{opacity:0;transform:translateX(30px) rotate(1deg);}to{opacity:1;transform:none;}}
+.q-type{display:inline-block;font-size:12px;font-weight:800;background:#e3eaff;color:var(--color-primary-dark);padding:4px 10px;border-radius:999px;margin-bottom:6px;}
+.q-text{font-size:18px;font-weight:800;line-height:1.6;margin:4px 0 12px;}
+.q-fig{margin:6px 0 12px;}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid #d3dcf0;background:#fff;border-radius:16px;padding:13px 14px;font-size:16px;margin-bottom:10px;min-height:54px;line-height:1.5;color:var(--color-text);transition:transform .12s,border-color .2s,background .2s;}
+.opt:active{transform:scale(.98);}
+.opt .n{flex:none;width:28px;height:28px;border-radius:9px;background:#eef2fb;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.opt.correct{border-color:var(--color-success);background:#e9fbf4;animation:correctPop .5s cubic-bezier(.3,1.6,.5,1);}
+.opt.correct .n{background:var(--color-success);color:#fff;}
+.opt.wrong{border-color:var(--color-error);background:#fff0f0;animation:shake .45s;}
+.opt.wrong .n{background:var(--color-error);color:#fff;}
+@keyframes correctPop{0%{transform:scale(1);}40%{transform:scale(1.04);}100%{transform:scale(1);}}
+.feedback{border-radius:16px;padding:13px 15px;margin-top:6px;line-height:1.65;font-size:15px;animation:riseIn .4s both;}
+.feedback.ok{background:#e9fbf4;}
+.feedback.no{background:#fff3e8;}
+.feedback b.big{font-size:17px;}
+/* 결과 */
+.result-hero{text-align:center;}
+.trophy{font-size:84px;line-height:1;display:inline-block;animation:trophy 1s cubic-bezier(.3,1.6,.5,1) both;}
+@keyframes trophy{0%{transform:scale(0) rotate(-30deg);}100%{transform:none;}}
+.score-big{font-size:64px;font-weight:900;line-height:1.1;}
+.stars{font-size:38px;letter-spacing:6px;}
+.stars span{display:inline-block;opacity:.18;filter:grayscale(1);}
+.stars span.on{opacity:1;filter:none;animation:starIn .5s cubic-bezier(.3,1.8,.5,1) both;}
+@keyframes starIn{0%{transform:scale(0) rotate(-90deg);}100%{transform:none;}}
+.check-list label{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.55;cursor:pointer;min-height:48px;}
+.check-list input{width:24px;height:24px;flex:none;accent-color:var(--color-success);margin-top:1px;}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(120px);background:#16204a;color:#fff;padding:12px 20px;border-radius:999px;font-weight:800;z-index:9500;transition:transform .4s cubic-bezier(.3,1.5,.5,1);box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.float-txt{position:fixed;z-index:9600;pointer-events:none;font-weight:900;font-size:22px;animation:floatUp 1.1s ease-out forwards;text-shadow:0 2px 0 #fff,0 0 8px #fff;}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,0) scale(.6);}20%{opacity:1;transform:translate(-50%,-14px) scale(1.15);}100%{opacity:0;transform:translate(-50%,-70px) scale(1);}}
+footer{text-align:center;font-size:12px;color:#8a94b2;padding:24px 0 6px;letter-spacing:.03em;}
+@media (max-width:560px){
+  #app{padding:8px 12px 60px;}
+  .topbar{margin:0 -12px 12px;padding:8px 12px 6px;}
+  .step-dot{font-size:11px;}
+  .card{padding:15px;}
+  .plan-step{flex-direction:column;gap:4px;}
+  .plan-step .k{width:auto;}
+  .flow div{font-size:11px;}
+  .slot{min-width:76px;min-height:44px;}
+  .slot .sticker{font-size:13px;padding:6px 7px;min-height:34px;}
+  .sticker{font-size:15px;padding:10px 12px;}
+  .q-text{font-size:17px;}
+  .gx-box{min-height:104px;font-size:14px;}
+}
+
+/* ====== 전기 단원 전용 ====== */
+:root{--pos:#e03131;--neg:#2f6fdb;--volt:#f2a900;--metal:#a9b4c2;--color-bg:#f3f1ff;}
+body{background:radial-gradient(1100px 600px at 5% -10%,#e4ddff 0,transparent 60%),radial-gradient(900px 500px at 110% 5%,#fff1c9 0,transparent 55%),var(--color-bg);}
+.topbar{background:rgba(243,241,255,.86);}
+#bgBubbles span{border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(242,169,0,.28) 60%,rgba(242,169,0,.04));}
+.grad-text{background:linear-gradient(100deg,#3b2fc9,#6a4cff 45%,#e89a00);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.core-idea{background:linear-gradient(130deg,#2a2c8f,#5a43e6 52%,#e39b00);box-shadow:0 14px 30px rgba(70,50,200,.28);}
+.unit-tag{color:#3d27a8;background:#e6e0ff;}
+.hero{width:min(360px,84vw);}
+.hero .fur{animation:furRub .7s ease-in-out infinite alternate;}
+@keyframes furRub{from{transform:translateX(-46px);}to{transform:translateX(46px);}}
+.hero .ehop{animation:ehop 2.8s ease-in-out infinite;}
+@keyframes ehop{0%,20%{opacity:0;transform:translateY(-34px);}35%{opacity:1;}60%,100%{opacity:1;transform:none;}}
+.hero .bit{animation:bitJump 2.8s ease-in-out infinite;}
+@keyframes bitJump{0%,45%{transform:none;}70%,88%{transform:translateY(-52px) rotate(25deg);}100%{transform:none;}}
+.hero .spark{animation:spark 1.4s steps(2) infinite;}
+@keyframes spark{0%{opacity:0;}50%{opacity:1;}}
+.pm{font-weight:900;}
+.pos{color:var(--pos);font-weight:900;} .neg{color:var(--neg);font-weight:900;}
+/* 생각 열기 */
+.hair-box{max-width:360px;margin:6px auto;}
+.hair-box svg{width:100%;height:auto;display:block;}
+.strand{transition:transform .6s cubic-bezier(.3,1.5,.5,1);transform-box:view-box;}
+/* 그림 */
+.fig{max-width:620px;margin:0 auto;}
+.fig svg{width:100%;height:auto;display:block;}
+.spin{animation:spin 9s linear infinite;transform-origin:120px 120px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.hop{animation:hop .7s cubic-bezier(.2,1.2,.4,1) both;}
+@keyframes hop{from{transform:translate(var(--dx),var(--dy)) scale(1.4);opacity:.3;}to{transform:none;opacity:1;}}
+.rubbing{animation:rubGo .5s ease-in-out;}
+@keyframes rubGo{0%,100%{transform:none;}25%{transform:translate(40px,-6px);}50%{transform:translate(10px,0);}75%{transform:translate(44px,6px);}}
+.part{cursor:pointer;}
+.part.sel{filter:drop-shadow(0 0 6px rgba(242,169,0,.95));}
+.rig{max-width:760px;margin:0 auto;position:relative;}
+.rig svg{width:100%;height:auto;display:block;background:linear-gradient(#f7f6ff,#fff);border-radius:16px;}
+.rig canvas{background:linear-gradient(#f7f6ff,#fff);}
+.status-line{font-weight:800;font-size:15px;margin:8px 0;min-height:26px;}
+.qa{background:#fbf8ff;border-radius:14px;padding:12px;margin-top:10px;}
+.qa h4{margin:0 0 6px;font-size:15px;}
+.rec-tbl td,.rec-tbl th{font-size:14px;padding:8px 6px;}
+.rec-tbl td.new{animation:popIn .5s cubic-bezier(.3,1.6,.5,1);background:#fff7e0;}
+.rec-tbl td.empty{color:#b5bad0;}
+.pred{background:#f7f5ff;border-radius:14px;padding:12px;margin:10px 0;}
+.pred .pq{font-weight:800;font-size:15px;margin:8px 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.pred .mark{font-size:18px;}
+.mission{background:linear-gradient(135deg,#fff8e1,#f3eeff);border-radius:14px;padding:12px;margin-top:10px;}
+.legend2{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:800;color:var(--color-text-light);margin:6px 0;}
+.legend2 span{display:inline-flex;align-items:center;gap:5px;}
+.force-meter{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:800;}
+.force-meter .meter{flex:1;margin:0;height:20px;border-radius:12px;}
+.force-meter .meter>i{background:linear-gradient(90deg,#ffd43b,#f2a900 50%,#e8590c);border-radius:12px;}
+/* 스티커 판 */
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-items:start;}
+.sc{background:#f8f7fd;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;}
+.sc svg{width:100%;height:auto;display:block;background:#fff;border-radius:12px;}
+.sc-slots{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;font-size:14px;font-weight:800;color:var(--color-text-light);}
+.sc-slots .slot{min-width:0;}
+.res-tbl td{font-size:15px;}
+.res-tbl td .slot{margin:0 auto;max-width:200px;}
+.slot-num{font-size:15px;font-weight:900;color:#9aa6c4;}
+.board-tab .lk{margin-right:3px;}
+.slot .sticker{white-space:nowrap;}
+.complete-banner{padding-top:40px;}
+.stamp{font-size:18px;top:8px;}
+.trap-note{font-size:13px;color:#a35a00;font-weight:700;}
+.ion-key{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-weight:900;font-size:15px;line-height:1;}
+.ion-key.p{background:#ffe1e1;color:var(--pos);border:2px solid var(--pos);}
+.ion-key.n{background:#dfe9ff;color:var(--neg);border:2px solid var(--neg);}
+@media (max-width:560px){
+  .rec-tbl td,.rec-tbl th{font-size:12px;padding:6px 3px;}
+  .sc-slots{font-size:12px;}
+}
+/* ====== 전류·전압·저항 전용 ====== */
+:root{--cur:#e8590c;--ele:#2f6fdb;--volt:#f2a900;--res:#7048e8;--wire:#c9a227;--color-bg:#f2f6ff;}
+body{background:radial-gradient(1100px 600px at 5% -10%,#dbe6ff 0,transparent 60%),radial-gradient(900px 500px at 110% 5%,#fff0c4 0,transparent 55%),var(--color-bg);}
+.topbar{background:rgba(242,246,255,.86);}
+#bgBubbles span{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(47,111,219,.25) 60%,rgba(47,111,219,.04));}
+.grad-text{background:linear-gradient(100deg,#1e40af,#2f6fdb 45%,#e8590c);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.core-idea{background:linear-gradient(130deg,#1e3a8a,#2f6fdb 52%,#f08c00);}
+.unit-tag{color:#1e40af;background:#dfe8ff;font-size:13px;line-height:1.5;}
+.hero{width:min(380px,86vw);}
+.hero .glow{animation:glow 1.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box;}
+@keyframes glow{0%,100%{opacity:.55;transform:scale(.92);}50%{opacity:1;transform:scale(1.08);}}
+.flowdash{stroke-dasharray:2 22;animation:flowdash 1.2s linear infinite;}
+@keyframes flowdash{to{stroke-dashoffset:-24;}}
+.flowdash.rev{animation-direction:reverse;}
+.think-box{max-width:420px;margin:6px auto;}
+.think-box svg{width:100%;height:auto;display:block;}
+.safety{background:#fff4e6;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.7;color:#7a3e00;margin-top:6px;}
+.volt-row{display:flex;gap:8px;align-items:center;}
+.volt-row input{flex:1;}
+.volt-row .btn{min-width:52px;padding:8px 12px;}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;}
+.steps .st{flex:1 1 120px;background:#eef2fb;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:800;color:var(--color-text-light);line-height:1.35;border:2px solid transparent;}
+.steps .st b{display:block;font-size:12px;color:#8a94b2;}
+.steps .st.now{background:#fff8e1;border-color:#f2a900;color:#7a4b00;animation:slotGlow 1.4s ease-in-out infinite;}
+.steps .st.done{background:#e6f8f1;color:#0a6d5d;}
+.steps .st.done b::after{content:' ✔';}
+.card-in{background:#f7f9ff;border-radius:16px;padding:12px;margin:8px 0;}
+.tablet{background:#1d2333;border-radius:22px;padding:10px 10px 12px;margin:12px auto;max-width:640px;box-shadow:0 10px 24px rgba(20,30,60,.25);}
+.tablet-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#dfe6ff;font-weight:800;font-size:14px;padding:2px 6px 8px;flex-wrap:wrap;}
+.tablet svg{width:100%;height:auto;display:block;background:#fff;border-radius:14px;}
+.small-chip{min-height:38px;padding:6px 12px;font-size:13px;}
+.wire-c{stroke-dasharray:1000;stroke-dashoffset:1000;}
+.wire-c.on{animation:drawWire .8s ease-out forwards;}
+@keyframes drawWire{to{stroke-dashoffset:0;}}
+.flow-e{stroke-dasharray:3 15;animation:flowE var(--sp,1.5s) linear infinite;}
+@keyframes flowE{to{stroke-dashoffset:-36;}}
+.knob{transition:transform .35s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:center;}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.match-col{display:flex;flex-direction:column;gap:8px;}
+.mt{border:2px solid #d3dcf0;background:#fff;border-radius:14px;min-height:48px;font-size:15px;font-weight:800;color:var(--color-text);padding:8px;transition:all .2s;}
+.mt.sel{border-color:var(--color-primary);background:#e8eeff;transform:scale(1.03);}
+.mt.done{border-style:solid;color:#fff;}
+.mt.done::after{content:' ✔';}
+.mt.no{animation:shake .45s;border-color:var(--color-error);}
+.mt.p0{background:#e8590c;border-color:#e8590c;}.mt.p1{background:#2f6fdb;border-color:#2f6fdb;}.mt.p2{background:#0ca678;border-color:#0ca678;}
+.mt.p3{background:#7048e8;border-color:#7048e8;}.mt.p4{background:#d6336c;border-color:#d6336c;}.mt.p5{background:#5c7cfa;border-color:#5c7cfa;}
+.tri-box{max-width:280px;margin:6px auto;}
+.tri-box svg{width:100%;height:auto;display:block;}
+.tri-part{cursor:pointer;}
+.calc-out{background:linear-gradient(135deg,#fff8e1,#eef3ff);border-radius:16px;padding:14px;font-size:17px;font-weight:800;line-height:1.7;text-align:center;}
+.calc-out .big{font-size:30px;color:var(--color-primary-dark);font-variant-numeric:tabular-nums;}
+.ms{background:#f8f9ff;border-radius:16px;padding:12px;margin-bottom:10px;border:2px solid transparent;}
+.ms.solved{border-color:var(--color-success);background:#effcf6;}
+.ms .ms-q{font-weight:800;line-height:1.6;margin-bottom:8px;}
+.ms .ms-fig{max-width:320px;margin:4px auto 8px;}
+.ms .ms-fig svg{width:100%;height:auto;display:block;background:#fff;border-radius:12px;}
+.ms .ms-exp{font-size:15px;line-height:1.6;margin-top:6px;}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+.bin{border:2.5px dashed #b6c3e2;background:#fff;border-radius:16px;min-height:120px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;color:var(--color-text);}
+.bin span{font-size:12px;color:var(--color-text-light);}
+.bin.ready{border-color:var(--color-primary);background:#edf2ff;animation:slotGlow 1.2s ease-in-out infinite;}
+.bin-in{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px;}
+.bin-in i{font-style:normal;background:#e6f8f1;color:#0a6d5d;border-radius:10px;padding:4px 8px;font-size:13px;font-weight:800;}
+.bin.no{animation:shake .45s;border-color:var(--color-error);}
+.semi{margin-top:12px;}
+.state-pill.on{background:#e6f8f1;color:#0a6d5d;}
+.cls-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;}
+.cls-bin{background:#f8f7fd;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:stretch;}
+.cls-bin h4{margin:0;font-size:15px;text-align:center;}
+.cls-bin p{margin:0;font-size:12px;text-align:center;}
+.res-tbl .slot .sticker{white-space:normal;line-height:1.3;}
+.res-tbl td .slot{max-width:240px;}
+.mini-graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;}
+.mini-graphs svg{width:100%;height:auto;display:block;background:#fff;border-radius:10px;}
+.hot{animation:hot 1s ease-in-out infinite;}
+@keyframes hot{50%{filter:drop-shadow(0 0 8px #ff6b00);}}
+@media (max-width:560px){
+  .match .mt{font-size:13px;padding:6px;}
+  .calc-out .big{font-size:24px;}
+  .bins{gap:8px;}
+}
+
+
+/* ===== 저항의 연결 · 전기 에너지 단원 전용 ===== */
+:root{--ser:#e8590c;--par:#0ca678;--elec:#2f6fdb;--lite:#f2b705;--heat:#e03131;}
+.hero.hero-wide{width:min(560px,92vw);}
+.net-wrap{position:relative;width:100%;}
+.net-wrap svg{display:block;width:100%;height:auto;}
+.net-wrap canvas,.rig .net-wrap canvas{position:absolute;left:0;top:0;width:100%;pointer-events:none;background:transparent !important;border-radius:0;}
+.net-wrap{background:linear-gradient(#f7f6ff,#fff);border-radius:16px;}
+.bulb-hit{cursor:pointer;}
+.bulb-hit:hover .glass{stroke:#3361e8;}
+.bulb-hit:active{opacity:.8;}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 14px;margin:10px 0;}
+.mtr{background:#f6f7fd;border-radius:12px;padding:8px 12px;}
+.mtr .lb{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:800;color:var(--color-text-light);}
+.mtr .lb b{color:var(--color-text);}
+.mtr .bar{height:16px;border-radius:9px;background:#e3e8f4;overflow:hidden;margin-top:5px;position:relative;}
+.mtr .bar i{display:block;height:100%;border-radius:9px;transition:width .55s cubic-bezier(.2,.9,.3,1);}
+.mtr .bar .ref{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dashed #5a5f80;opacity:.6;}
+.steps-box{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px;}
+.steps-box .st{font-size:13px;font-weight:800;padding:6px 10px;border-radius:999px;background:#eef1f8;color:#5a5f80;}
+.steps-box .st.ok{background:#e3f8ef;color:#0b7a52;}
+.compare-box{background:#fffaf0;border:2px solid #ffe2b3;border-radius:14px;padding:12px;margin:12px 0;}
+.cmp-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:6px 0;font-weight:800;font-size:15px;text-align:center;}
+.cmp-row .chip{min-width:52px;font-size:20px;padding:6px 10px;}
+.qa-box{background:#f5f8ff;border-radius:14px;padding:12px;margin-top:12px;}
+.qa-box textarea,.think textarea{width:100%;min-height:64px;border:2px solid #d3dcf0;border-radius:12px;padding:10px;font-family:var(--font);font-size:15px;resize:vertical;}
+.mark{font-weight:900;font-size:14px;margin-left:6px;}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin:10px 0;}
+.app{border:2px solid #dfe5f3;background:#fff;border-radius:16px;padding:10px 6px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:14px;color:var(--color-text);transition:transform .15s,border-color .2s,box-shadow .2s;position:relative;}
+.app .em{font-size:38px;line-height:1;}
+.app.sel{border-color:var(--color-primary);box-shadow:0 6px 16px rgba(51,97,232,.2);transform:translateY(-2px);}
+.app.done::after{content:'✔';position:absolute;top:4px;right:8px;color:var(--color-success);font-weight:900;}
+.card.inner{background:#fbfcff;border:2px solid #e3e8f6;box-shadow:none;margin:8px 0;}
+.plate{max-width:340px;margin:0 auto;}
+.e1s{margin:8px 0;}
+.pchart .pr{display:grid;grid-template-columns:118px 1fr 74px;gap:8px;align-items:center;margin:5px 0;font-weight:800;font-size:14px;}
+.pchart .pb{height:22px;border-radius:8px;background:#e7ecf7;overflow:hidden;}
+.pchart .pb i{display:block;height:100%;border-radius:8px;transition:width .7s cubic-bezier(.2,.9,.3,1);}
+.pchart .v{text-align:right;}
+.eff-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0;}
+.eff-bar{background:#f6f7fd;border-radius:12px;padding:10px 12px;}
+.eff-bar .stack{display:flex;height:26px;border-radius:9px;overflow:hidden;background:#e3e8f4;margin-top:6px;}
+.eff-bar .stack i{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:900;transition:width .5s;}
+.found-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px;}
+.found-list .fd{background:#effaf5;border-left:5px solid var(--color-success);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.5;}
+.hs{cursor:pointer;}
+.hs .ring{fill:transparent;stroke:transparent;stroke-width:4;}
+.hs.found .ring{stroke:#12a874;stroke-dasharray:none;fill:rgba(18,168,116,.12);}
+.hs.miss .ring{animation:hsMiss .5s;}
+@keyframes hsMiss{50%{stroke:#e5484d;}}
+.inp{border:2px solid #d3dcf0;border-radius:12px;padding:10px 12px;font-size:16px;font-family:var(--font);font-weight:700;min-height:46px;width:100%;}
+.fan-spin{transform-box:fill-box;transform-origin:center;animation:fanSpin .8s linear infinite;}
+.fan-slow{animation-duration:3.2s;}
+@keyframes fanSpin{to{transform:rotate(360deg);}}
+.tv-on{animation:tvFlick 1.6s ease-in-out infinite;}
+@keyframes tvFlick{0%,100%{fill:#74c0fc;}50%{fill:#b197fc;}}
+.chg{animation:chgBlink 1s steps(2) infinite;}
+@keyframes chgBlink{50%{opacity:.25;}}
+.app-on{filter:drop-shadow(0 0 8px rgba(255,212,59,.9));}
+.conv{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0;}
+.conv .src{background:#e7efff;color:#1f43b8;border-radius:14px;padding:10px 14px;font-weight:900;}
+.conv .outs{display:flex;flex-direction:column;gap:6px;}
+.conv .o{border-radius:12px;padding:7px 12px;font-weight:900;font-size:14px;background:#f1f3f5;color:#adb5bd;transition:all .3s;}
+.conv .o.on{color:#fff;transform:scale(1.04);}
+.conv .ar{font-size:26px;color:#5a5f80;}
+.ladder-sw{cursor:pointer;}
+.mini-net{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;}
+.mini-net .cap2{text-align:center;font-weight:900;margin-top:2px;}
+@media (max-width:560px){
+  .pchart .pr{grid-template-columns:92px 1fr 62px;font-size:13px;}
+  .cmp-row{font-size:13px;}
+}
+
+/* ===== 전류가 만드는 자기장 단원 전용 ===== */
+:root{--color-primary:#3b5bdb;--color-primary-dark:#2541b2;--color-secondary:#0ca678;--color-accent:#e8590c;--color-bg:#f1f3ff;--magN:#e03131;--magS:#2f6fdb;--copper:#b5651d;}
+body{background:radial-gradient(1100px 600px at 5% -10%,#dde4ff 0,transparent 60%),radial-gradient(900px 500px at 110% 5%,#ffe3cf 0,transparent 55%),var(--color-bg);}
+#bgBubbles span{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(232,89,12,.22) 60%,rgba(232,89,12,.04));}
+.m-rig{background:#fff;border:2px solid var(--line);border-radius:18px;padding:8px;margin:8px 0;touch-action:manipulation;}
+.m-rig svg{display:block;width:100%;height:auto;}
+.m-rig.sq{max-width:520px;margin-left:auto;margin-right:auto;}
+.m-rig.wide{max-width:860px;margin-left:auto;margin-right:auto;}
+.hero.m-hero{max-width:420px;margin-left:auto;margin-right:auto;}
+.hero.m-hero svg{width:100%;height:auto;display:block;}
+.cmp,.sw-hit,.place-hit{cursor:pointer;}
+.m-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;}
+.m-row>label.l{font-weight:800;min-width:96px;}
+.m-range{flex:1;min-width:170px;accent-color:var(--color-accent);height:40px;}
+.m-val{font-weight:900;color:var(--color-accent);min-width:96px;}
+.m-steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;}
+.m-steps .st{flex:1;min-width:130px;padding:8px 10px;border-radius:12px;background:#eef1f8;color:#5a5f80;font-weight:800;font-size:14px;border:2px solid transparent;}
+.m-steps .st.now{background:#fff4e6;color:#b35300;border-color:#ffa94d;animation:pulseS 1.4s infinite;}
+.m-steps .st.done{background:#e6fcf5;color:#087f5b;}
+.m-steps .st.done::after{content:' ✔';}
+@keyframes pulseS{50%{box-shadow:0 0 0 5px rgba(255,169,77,.25);}}
+.m-cap{background:#f8f9ff;border-left:5px solid var(--color-primary);border-radius:10px;padding:10px 14px;margin:8px 0;font-weight:600;line-height:1.6;}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;}
+.chain .ch{padding:10px 12px;border-radius:12px;background:#fff;border:2px solid var(--line);font-weight:800;opacity:.28;transform:scale(.92);transition:all .35s cubic-bezier(.3,1.5,.5,1);}
+.chain .ch.show{opacity:1;transform:none;border-color:var(--color-primary);background:#eef2ff;}
+.chain .ar{font-weight:900;color:#ced4da;font-size:20px;transition:color .3s;}
+.chain .ar.show{color:var(--color-accent);}
+.m-res-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.m-res-grid .cell{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px;text-align:center;display:flex;flex-direction:column;align-items:center;}
+.m-res-grid .cell b{font-size:17px;}
+.m-res-grid svg{width:100%;max-width:230px;height:auto;display:block;}
+.m-res-grid .slot{margin:6px auto 2px;min-width:150px;}
+.rel-board{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;text-align:center;}
+.rel-board .center{grid-column:1/3;background:linear-gradient(135deg,#3b5bdb,#7048e8);color:#fff;border-radius:14px;padding:12px;font-weight:900;font-size:19px;}
+.rel-board .col{background:#f8f9ff;border:2px dashed #c5cdf0;border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.rel-board .col h4{margin:0;}
+.rel-board .arrow{font-size:28px;color:var(--color-accent);font-weight:900;line-height:1;}
+.rel-board .slot{min-width:150px;}
+.fill-list{display:flex;flex-direction:column;gap:10px;}
+.fill-list .fr{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#f8f9ff;border-radius:12px;padding:10px 12px;}
+.fill-list .fr .q{flex:1;min-width:210px;font-weight:700;}
+.fill-list .fr .slot{min-width:120px;}
+.cls3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.cls3 .bin3{background:#f8f9ff;border:2px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.cls3 .bin3 h4{margin:0;font-size:15px;text-align:center;}
+.cls3 .slot{min-width:130px;width:100%;}
+.clip{transition:transform .55s cubic-bezier(.3,1.4,.5,1);}
+.m-draw{stroke-dasharray:1500;stroke-dashoffset:1500;animation:mDraw 1.2s ease forwards;}
+@keyframes mDraw{to{stroke-dashoffset:0;}}
+.hotcoil{animation:hotC 1s ease-in-out infinite;}
+@keyframes hotC{50%{opacity:.45;}}
+.angle-read{font-size:22px;font-weight:900;text-align:center;margin:6px 0;}
+.angle-read b{color:var(--color-accent);font-size:30px;}
+.pad-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:6px 0;}
+.pad-mark{font-weight:900;}
+.m-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.m-two .m-rig{margin:0;}
+.cap2{text-align:center;font-weight:800;margin:4px 0 0;}
+.m-note{font-size:14px;color:var(--color-text-light);}
+.dirpill{display:inline-block;padding:2px 10px;border-radius:999px;background:#fff0e2;color:#b35300;font-weight:900;}
+.heat-warn{background:#fff5f5;border:2px solid #ffa8a8;color:#c92a2a;border-radius:12px;padding:8px 12px;font-weight:800;margin:6px 0;}
+@media (max-width:560px){
+  .cls3{grid-template-columns:1fr;}
+  .m-res-grid{gap:6px;}
+  .m-res-grid .slot{min-width:0;width:100%;}
+  .rel-board .center{font-size:16px;}
+  .rel-board .slot{min-width:0;width:100%;}
+  .m-two{grid-template-columns:1fr;}
+  .m-row>label.l{min-width:0;width:100%;}
+}
+
+#wGraph{max-width:640px;margin-left:auto;margin-right:auto;}
+
+</style>
+</head>
+<body>
+<div id="bgBubbles" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="brand"><i>🧲</i>전류가 만드는 자기장 가상실험실</div>
+      <button class="icon-btn" id="soundBtn" aria-label="효과음 켜기/끄기" title="효과음">🔊</button>
+    </div>
+    <nav class="step-indicator" id="stepIndicator" aria-label="학습 단계"></nav>
+  </div>
+
+  <!-- 1. 도입 -->
+  <section class="screen" id="screen-intro">
+    <div class="rise-in" style="--i:0"><span class="unit-tag">중2 · Ⅶ. 전기와 자기 · 2. 자기 · 1. 전류가 만드는 자기장</span></div>
+    <div class="hero m-hero rise-in" style="--i:1" id="heroBox"></div>
+    <p class="cap2 rise-in m-note" style="--i:1" id="heroCap">스위치가 열려 있어요 — 나침반은 모두 북쪽을 가리켜요</p>
+    <h1 class="rise-in" style="--i:2"><span class="grad-text">전류가 만드는 자기장</span></h1>
+    <p class="rise-in" style="--i:3">나침반 옆에서 전선에 전류를 흘리면 북쪽을 가리키던 바늘이 휙 돌아가요. 전류가 흐르는 <b>코일</b> 주위에 나침반을 늘어놓고 스위치를 닫아 보면 어떤 모습이 나타날까? 전류의 <b>방향</b>과 <b>세기</b>를 바꾸면? 직접 회로를 연결하고 나침반 바늘을 관찰하며 알아보자.</p>
+    <div class="badges rise-in" style="--i:4">
+      <span class="badge">교과서 262~265쪽</span>
+      <span class="badge">지도서 406~409쪽</span>
+      <span class="badge teal">성취기준 [9과14-04]</span>
+    </div>
+    <p class="muted rise-in" style="--i:4">[9과14-04] 자기장 안에 놓인 전류가 흐르는 코일이 받는 힘의 특성을 추리하고, 전동기 등 일상생활에서 활용한 예를 찾을 수 있다. — 이번 시간은 그 첫걸음인 <b>전류가 흐르는 코일 주위의 자기장</b>을 관찰해요.</p>
+    <ul class="goal-list rise-in" style="--i:5">
+      <li data-n="1">자기력과 자기장의 뜻을 알고, 나침반으로 자기장의 방향을 찾을 수 있다.</li>
+      <li data-n="2">전류가 흐르는 코일 주위의 자기장을 관찰하고 설명할 수 있다.</li>
+      <li data-n="3">전류의 방향과 세기에 따라 자기장의 방향과 세기가 변하는 것을 설명할 수 있다.</li>
+    </ul>
+    <div class="flow rise-in" style="--i:6">
+      <div><b>🚪</b>도입</div><div><b>💡</b>개념</div><div><b>🧪</b>탐구</div><div><b>🏷️</b>스티커</div><div><b>🏠</b>실생활</div><div><b>✅</b>확인</div>
+    </div>
+    <div class="card think rise-in" style="--i:7">
+      <h3>💭 생각 열기 — "전선을 가까이 하니 나침반 바늘이 움직이네."</h3>
+      <p style="margin-top:0">나침반 위로 전선이 지나가요. 버튼을 눌러 전선에 전류를 흘려 보세요.</p>
+      <div class="m-rig sq" id="thinkBox"></div>
+      <div class="btn-row center"><button class="btn small" id="thinkBtn">⚡ 전선에 전류 흘리기</button></div>
+      <div class="status-line" id="thinkMsg" style="text-align:center">전류가 흐르지 않아요. 나침반 바늘의 N극(빨강)은 북쪽을 가리켜요.</div>
+      <div class="pq">Q. 전선 주위에서 나침반 바늘이 움직이는 까닭은 무엇일까? <span class="badge">교과서 264쪽</span></div>
+      <textarea data-save="think1" id="note-think1" placeholder="내 생각을 적어 보세요."></textarea><div class="saved" id="saved-think1"></div>
+      <div class="btn-row"><button class="btn small secondary" data-ans="thinkAns">예시 답안 보기</button></div>
+      <div class="info-panel hidden" id="thinkAns">전선에 전류가 흐르면 전선 주위에 <b>자기장</b>이 생기기 때문이다. (1820년 외르스테드도 강의 중에 이 현상을 발견했어요.)</div>
+    </div>
+    <div class="btn-row center rise-in" style="--i:8">
+      <button class="btn secondary hidden" id="resumeBtn">↻ 이어서 하기</button>
+      <button class="btn" id="startBtn">시작하기 →</button>
+    </div>
+  </section>
+
+  <!-- 2. 개념 -->
+  <section class="screen" id="screen-concept">
+    <h2>💡 핵심 아이디어와 개념</h2>
+    <div class="core-idea rise-in" style="--i:0">
+      <div class="lbl">KEY IDEA · 핵심 아이디어</div>
+      <p><b>자기력</b>이 작용하는 공간을 <b>자기장</b>이라 하고, 자기장의 방향은 <b>나침반 바늘의 N극이 가리키는 방향</b>이다. 자석뿐 아니라 <b>전류가 흐르는 코일 주위에도 자기장이 생기며</b>, 전류의 <b>방향</b>이 바뀌면 자기장의 방향이 반대로 바뀌고 전류의 <b>세기</b>가 변하면 자기장의 세기도 변한다.</p>
+    </div>
+    <div id="conceptCards"></div>
+    <h3 style="margin-top:8px">🔍 오개념 바로잡기 <span class="muted">— 카드를 눌러 확인해요</span></h3>
+    <div class="myth-grid" id="mythGrid"></div>
+    <div class="btn-row">
+      <button class="btn secondary" data-go="0">← 이전</button>
+      <button class="btn" data-go="2" style="margin-left:auto">탐구하러 가기 →</button>
+    </div>
+  </section>
+
+  <!-- 3. 탐구 -->
+  <section class="screen" id="screen-experiment">
+    <h2>🧪 탐구하기</h2>
+    <div class="tabs" id="expTabs" role="tablist">
+      <button class="tab active" data-tab="plan">📝 탐구 계획서</button>
+      <button class="tab" data-tab="lab">① 코일 주위 자기장 관찰</button>
+      <button class="tab" data-tab="draw">② 결과 그림 그리기</button>
+      <button class="tab" data-tab="map">③ 나침반으로 자기장 지도</button>
+      <button class="tab" data-tab="wire">④ 바늘을 크게 움직이려면?</button>
+    </div>
+
+    <div class="tabpane active" id="tab-plan">
+      <div class="card">
+        <h3>📝 탐구 계획서 — 전류가 흐르는 코일 주위에는 어떤 자기장이 생길까?</h3>
+        <div class="plan-step"><div class="k">문제 인식</div><div class="v">코일에 전류가 흐를 때 코일 주위에 놓은 나침반 바늘의 N극은 어느 방향을 가리킬까? 전류의 <b>방향</b>이나 <b>세기</b>를 바꾸면 나침반 바늘은 어떻게 달라질까?</div></div>
+        <div class="plan-step"><div class="k">가설</div><div class="v"><textarea data-save="hypo" id="note-hypo" placeholder="예) 코일에 전류가 흐르면 코일 주위에 자기장이 생겨 나침반 바늘이 … 전류의 방향을 바꾸면 …"></textarea><div class="saved" id="saved-hypo"></div></div></div>
+        <div class="plan-step"><div class="k">변인</div><div class="v"><b>조작 변인</b>: 전류의 방향, 전류의 세기<br><b>통제 변인</b>: 코일(감은 수·모양), 나침반의 위치<br><b>종속 변인</b>: 나침반 바늘의 N극이 가리키는 방향</div></div>
+        <div class="plan-step"><div class="k">준비물</div><div class="v">전원 장치, 에나멜선, 나침반, 받침대, 집게 달린 전선, 스위치, 시멘트 저항(1 Ω), 면장갑</div></div>
+        <div class="plan-step"><div class="k">실험 과정</div><div class="v"><ol>
+          <li><b>① 코일 주위 자기장 관찰</b> <span class="badge">교과서 264~265쪽 탐구</span>: 코일·스위치·저항을 전원 장치에 연결하고(과정 1), 스위치를 닫아 나침반 바늘을 관찰한다(과정 2). 전류의 방향만 바꾸고(과정 3), 전류의 세기를 바꾸며(과정 4) 관찰한다.</li>
+          <li><b>② 결과 그림 그리기</b> <span class="badge">교과서 265쪽 결과 및 정리</span>: 과정 2~4에서 관찰한 나침반 바늘의 모습을 그리고, 알게 된 점을 정리한다.</li>
+          <li><b>③ 나침반으로 자기장 지도</b> <span class="badge">교과서 그림 Ⅶ-12</span>: 나침반을 여러 개 놓아 바늘이 배열된 모양으로 자기장의 모습을 찾는다.</li>
+          <li><b>④ 바늘을 크게 움직이려면?</b> <span class="badge">스스로 확인하기 3</span>: 전선 위 나침반에서 바늘을 더 크게 움직이는 방법을 찾는다.</li></ol></div></div>
+        <div class="plan-step"><div class="k">예상 결과</div><div class="v"><textarea data-save="expect" id="note-expect" placeholder="예) 스위치를 닫으면 나침반 바늘이 (   ). 전류의 방향을 바꾸면 N극이 가리키는 방향이 (   )."></textarea><div class="saved" id="saved-expect"></div></div></div>
+        <div class="safety"><b>⚠️ 안전</b> · 전류가 흐르면 코일이 뜨거워지므로 실험하는 동안 코일을 만지지 않아요. · 관찰한 뒤에는 곧바로 스위치를 열어 두어요. · 나침반끼리는 적당한 거리를 두어 바늘이 서로 영향을 미치지 않게 해요.</div>
+        <div class="btn-row" style="padding-top:6px"><button class="btn" data-tabgo="lab">① 실험 시작 →</button></div>
+      </div>
+    </div>
+
+    <div class="tabpane" id="tab-lab">
+      <div class="card">
+        <h3>① 전류가 흐르는 코일 주위의 자기장 관찰하기 <span class="badge">교과서 264~265쪽 탐구</span></h3>
+        <p>위에서 내려다본 실험 장치예요. 코일은 받침대에 세워져 있고, 둘레에 나침반 8개가 놓여 있어요. <b>단계 버튼</b>을 따라가거나 장치의 <b>스위치를 직접 눌러</b> 보세요.</p>
+        <div class="pred" id="lPred"></div>
+        <div class="m-steps" id="lSteps"></div>
+        <div class="m-cap" id="lCap"></div>
+        <div class="btn-row"><button class="btn small" id="lNext">다음 단계 ▶</button><button class="btn small secondary" id="lAuto">⏩ 자동 재생</button><button class="btn small secondary" id="lReset">↺ 처음부터</button></div>
+        <div class="m-rig wide" id="lRig"></div>
+        <div class="m-row"><button class="btn small" id="lSw">🔘 스위치 닫기</button><button class="btn small secondary" id="lRev">🔄 전류의 방향 바꾸기</button><span class="dirpill" id="lDir">전류 ↑</span></div>
+        <div class="m-row"><label class="l" for="lLv">⚡ 전류의 세기</label><input type="range" class="m-range" id="lLv" min="1" max="5" step="1" value="4"><span class="m-val" id="lLvTxt">세게</span></div>
+        <div class="legend2"><span><b style="color:#e03131">▲N</b> 바늘의 N극(빨강)</span><span><b style="color:#2f6fdb">▼S</b> 바늘의 S극(파랑)</span><span style="color:#e8590c">⋯ 주황 점선: 전류의 방향</span><span>⬆ 위쪽이 북쪽</span></div>
+        <div class="heat-warn hidden" id="lHeat">🔥 코일이 뜨거워졌어요! 관찰이 끝나면 곧바로 스위치를 열어요. (실제 실험에서도 코일을 만지지 않아요)</div>
+        <div class="status-line" id="lMsg"></div>
+        <h4>📋 관찰 기록표 <span class="muted">(스위치를 닫고 관찰하면 자동으로 채워져요)</span></h4>
+        <div class="tbl-wrap"><table class="tbl rec-tbl" id="lTable"></table></div>
+        <div class="qa-box">
+          <div class="pq">✍️ 관찰 기록 — 과정 2~4에서 본 것을 내 말로 적어 보세요.</div>
+          <textarea data-save="lObs" id="note-lObs" placeholder="스위치를 닫았더니 …  전류의 방향을 바꾸었더니 …  전류를 약하게 했더니 …"></textarea><div class="saved" id="saved-lObs"></div>
+        </div>
+        <div class="analogy">🧭 <b>탐구 길잡이</b> — 전류가 <b>충분히 세면</b> 전류의 세기를 더 바꾸어도 바늘의 방향은 거의 변하지 않아요. 전류가 약해 전류에 의한 자기장이 지구 자기장보다 충분히 크지 않으면 바늘이 <b>비스듬한 방향</b>을 가리켜요. 세기를 '아주 약하게'까지 낮춰 보세요!</div>
+        <div class="btn-row" style="padding-top:6px"><button class="btn" data-tabgo="draw">② 결과 그리러 가기 →</button></div>
+      </div>
+    </div>
+
+    <div class="tabpane" id="tab-draw">
+      <div class="card">
+        <h3>② 과정 2~4에서 관찰한 결과를 그림으로 그려 보자 <span class="badge">교과서 265쪽 결과 및 정리 1</span></h3>
+        <p>그릴 과정을 고른 뒤 <b>나침반을 누를 때마다 바늘이 45°씩</b> 돌아가요. N극(빨강)이 가리키는 방향을 맞춰 보세요.</p>
+        <div class="m-row"><label class="l">그릴 과정</label><div class="toggle" id="dCase"></div></div>
+        <div class="m-cap" id="dCap"></div>
+        <div class="m-rig sq" id="dPad"></div>
+        <div class="pad-tools"><button class="btn small secondary" id="dReset">↺ 모두 북쪽으로</button><button class="btn small" id="dCheck">실험 결과와 비교하기 ✔</button><span class="pad-mark" id="dMark"></span></div>
+        <div class="qa-box">
+          <div class="pq">📖 2. 코일에 전류가 흐를 때 나침반 바늘의 N극이 가리키는 방향으로 알 수 있는 것을 설명해 보자.</div>
+          <textarea data-save="dq2" id="note-dq2" placeholder="코일에 전류가 흐르면 …"></textarea><div class="saved" id="saved-dq2"></div>
+          <div class="pq" style="margin-top:10px">📖 3. 전류의 방향을 바꾸었을 때 나침반 바늘이 가리키는 방향의 변화로 알 수 있는 것을 설명해 보자.</div>
+          <textarea data-save="dq3" id="note-dq3" placeholder="전류의 방향이 바뀌면 …"></textarea><div class="saved" id="saved-dq3"></div>
+          <div class="pq" style="margin-top:10px">📖 4. 전류의 세기를 변화시켰을 때 나침반 바늘이 가리키는 방향의 변화로 알 수 있는 것을 설명해 보자.</div>
+          <textarea data-save="dq4" id="note-dq4" placeholder="전류의 세기가 변하면 …"></textarea><div class="saved" id="saved-dq4"></div>
+          <div class="btn-row" style="padding-top:4px"><button class="btn small secondary" data-ans="dAnsBox">예시 답안 보기</button></div>
+          <div class="info-panel hidden" id="dAnsBox"><b>2.</b> 코일에 전류가 흐르면 코일 주변에 <b>자기장</b>이 생긴다.<br><b>3.</b> 전류의 방향이 바뀌면 <b>자기장의 방향도 반대로</b> 바뀐다.<br><b>4.</b> 전류의 세기가 변하면 <b>자기장의 세기도</b> 변한다.</div>
+        </div>
+        <div class="btn-row" style="padding-top:6px"><button class="btn" data-tabgo="map">③ 자기장 지도로 →</button></div>
+      </div>
+    </div>
+
+    <div class="tabpane" id="tab-map">
+      <div class="card">
+        <h3>③ 나침반을 여러 개 놓아 자기장의 모습 찾기 <span class="badge">교과서 그림 Ⅶ-12</span></h3>
+        <p>판의 빈 곳을 <b>눌러 나침반을 놓아</b> 보세요. 나침반 바늘이 <b>배열된 모양</b>을 보면 자기장의 모습을 알 수 있어요. 자석 주위와도 비교해 봐요.</p>
+        <div class="m-row"><label class="l">무엇 주위?</label><div class="toggle" id="mSrc"><button class="chip on" data-v="coil">🌀 전류가 흐르는 코일</button><button class="chip" data-v="magnet">🧲 막대자석</button></div></div>
+        <div class="m-row" id="mCoilCtl"><label class="l">전류</label><div class="toggle" id="mOn"><button class="chip on" data-v="1">흐른다</button><button class="chip" data-v="0">흐르지 않는다</button></div><button class="btn small secondary" id="mRev">🔄 방향 바꾸기</button><span class="dirpill" id="mDir">전류 ↑</span></div>
+        <div class="m-row"><label class="l">놓기</label><button class="btn small" id="mFill">🧭 나침반 가득 놓기</button><button class="btn small secondary" id="mClear">🧹 모두 치우기</button><button class="chip on" id="mEarth">🌏 지구 자기장 고려</button><span class="m-note" id="mCount"></span></div>
+        <div class="m-rig sq" id="mRig"></div>
+        <div class="status-line" id="mMsg"></div>
+        <div class="qa-box">
+          <div class="pq">🔎 관찰 질문 1 — 코일 <b>바로 왼쪽</b>과 <b>바로 오른쪽</b>에 놓은 나침반의 N극은 어느 쪽을 가리키나요? 코일 <b>위쪽 끝·아래쪽 끝</b> 근처는요?</div>
+          <textarea data-save="mq1" id="note-mq1" placeholder="왼쪽·오른쪽: …  위·아래 끝 근처: …"></textarea><div class="saved" id="saved-mq1"></div>
+          <div class="pq" style="margin-top:10px">🔎 관찰 질문 2 — 전류가 흐르는 코일 주위의 나침반 바늘은 모두 같은 방향을 가리키나요? <span class="badge">스스로 확인하기 2</span></div>
+          <textarea data-save="mq2" id="note-mq2" placeholder="놓인 위치에 따라 …"></textarea><div class="saved" id="saved-mq2"></div>
+          <div class="btn-row" style="padding-top:4px"><button class="btn small secondary" data-ans="mAnsBox">예시 답안 보기</button></div>
+          <div class="info-panel hidden" id="mAnsBox"><b>1.</b> (전류 ↑일 때) 코일 왼쪽·오른쪽(코일을 가로지르는 줄 위) 나침반의 N극은 모두 <b>왼쪽</b>을, 코일 위쪽·아래쪽 끝 바깥의 나침반 N극은 <b>오른쪽</b>을 가리킨다. 전선이 판을 뚫고 지나가는 두 점 둘레에서는 바늘이 그 점을 빙 둘러싸듯 배열된다.<br><b>2.</b> 아니다(×). 나침반이 놓인 <b>위치에 따라</b> N극이 가리키는 방향이 다르다. 그 위치의 자기장 방향이 서로 다르기 때문이다.</div>
+        </div>
+        <div class="analogy">💡 지도서 유의점처럼 이 실험실에서는 자기력선을 그리지 않고, <b>나침반 바늘이 배열된 모양</b>으로 자기장의 모습을 알아봐요. 코일 둘레의 바늘 배열이 막대자석 주위와 닮은 점도 찾아보세요. <span class="badge ext">확장</span></div>
+        <div class="btn-row" style="padding-top:6px"><button class="btn" data-tabgo="wire">④ 응용 실험으로 →</button></div>
+      </div>
+    </div>
+
+    <div class="tabpane" id="tab-wire">
+      <div class="card">
+        <h3>④ 나침반 바늘을 크게 움직이려면? <span class="badge">교과서 265쪽 스스로 확인하기 3</span></h3>
+        <p>남북 방향으로 놓인 전선 바로 아래에 나침반이 있어요. 조건을 바꾸며 <b>바늘이 돌아간 각도</b>를 비교하고 <b>📌 기록하기</b>로 그래프에 남겨 보세요.</p>
+        <div class="pred" id="wPred"></div>
+        <div class="m-two"><div class="m-rig" id="wTop"></div><div class="m-rig" id="wSide"></div></div>
+        <div class="angle-read" id="wRead"></div>
+        <div class="m-row"><label class="l" for="wLv">⚡ 전류의 세기</label><input type="range" class="m-range" id="wLv" min="0" max="5" step="1" value="0"><span class="m-val" id="wLvTxt">꺼짐</span></div>
+        <div class="m-row"><label class="l">전류의 방향</label><div class="toggle" id="wDir"><button class="chip on" data-v="1">북쪽으로 ↑</button><button class="chip" data-v="-1">남쪽으로 ↓</button></div></div>
+        <div class="m-row"><label class="l">전선과 나침반 거리</label><div class="toggle" id="wDist"><button class="chip on" data-v="1">가깝게</button><button class="chip" data-v="2">중간</button><button class="chip" data-v="3">멀게</button></div></div>
+        <div class="m-row"><label class="l">전선 묶음 <span class="badge ext">확장</span></label><div class="toggle" id="wN"><button class="chip on" data-v="1">1가닥</button><button class="chip" data-v="3">3번 감기</button></div></div>
+        <div class="btn-row"><button class="btn small" id="wRec">📌 기록하기</button><button class="btn small secondary" id="wClr">🗑 기록 지우기</button></div>
+        <div class="m-rig" id="wGraph"></div>
+        <p class="m-note">※ 각도는 바늘이 북쪽에서 돌아간 정도를 나타낸 <b>가상 값</b>이에요. 지구 자기장이 바늘을 북쪽으로 당기고 있어서 각도는 90°보다 작아요.</p>
+        <div class="tbl-wrap"><table class="tbl rec-tbl" id="wTable"></table></div>
+        <div class="qa-box">
+          <div class="pq">📖 스스로 확인하기 3 (탐구 능력) — 전류가 흐르는 전선에 의해 나침반 바늘이 움직일 때, 나침반 바늘을 크게 움직일 수 있는 방법을 설명해 보자.</div>
+          <textarea data-save="wAns" id="note-wAns" placeholder="실험 결과를 근거로 써 보세요."></textarea><div class="saved" id="saved-wAns"></div>
+          <div class="btn-row" style="padding-top:4px"><button class="btn small secondary" data-ans="wAnsBox">예시 답안 보기</button></div>
+          <div class="info-panel hidden" id="wAnsBox"><b>전류의 세기를 크게 한다.</b> 전류가 셀수록 전선 주위의 자기장이 세져서 바늘이 크게 움직인다.<br><span class="muted">(더 해 보기: 나침반을 전선에 더 가깝게 두거나, 전선을 여러 번 감아 코일로 만들면 자기장이 더 세져요. — 지도서 활동 도움)</span></div>
+        </div>
+        <div class="btn-row" style="padding-top:6px"><button class="btn" data-go="3" style="margin-left:auto">스티커로 정리하기 →</button></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn secondary" data-go="1">← 개념</button>
+      <button class="btn" data-go="3" style="margin-left:auto">스티커로 정리하기 →</button>
+    </div>
+  </section>
+
+  <!-- 4. 스티커 -->
+  <section class="screen" id="screen-sticker">
+    <h2>🏷️ 스티커 붙이기: 전류가 만드는 자기장 정리판</h2>
+    <p>스티커를 골라 알맞은 빈칸을 눌러 붙이세요. 다 붙였으면 <b>확인하기</b>! 어디에도 붙지 않는 <b>함정 스티커</b>도 숨어 있어요.</p>
+    <div class="board-tabs" id="boardTabs"></div>
+    <div class="sticker-status"><span class="pill">🏷️ 붙인 스티커 <span id="stkCount">0 / 0</span></span><span class="pill">🔁 시도 <span id="stkTry">0</span>회</span></div>
+    <div class="card"><h3 id="boardTitle"></h3><p class="muted" id="boardDesc"></p><div class="sticker-board" id="stkBoard"></div><div class="stk-msg" id="stkMsg"></div><div id="stkDone"></div></div>
+    <div class="card sticker-tray" id="stkTray"></div>
+    <div class="btn-row">
+      <button class="btn secondary" data-go="2">← 이전</button>
+      <button class="btn secondary" id="stkReset">↺ 이 판 처음부터</button>
+      <button class="btn" id="stkCheck">확인하기 ✔</button>
+      <button class="btn mint hidden" id="stkNext">다음 판 →</button>
+      <button class="btn mint hidden" id="stkToLife" data-go="4">실생활로 →</button>
+    </div>
+  </section>
+
+  <!-- 5. 실생활 -->
+  <section class="screen" id="screen-life">
+    <h2>🏠 생활 속 전류가 만드는 자기장</h2>
+    <p>카드를 눌러 <b>왜 그럴까?</b>를 확인하세요.</p>
+    <div class="life-grid" id="lifeGrid"></div>
+    <div class="btn-row">
+      <button class="btn secondary" data-go="3">← 이전</button>
+      <button class="btn" id="toQuiz" style="margin-left:auto">개념 확인 10문제 →</button>
+    </div>
+  </section>
+
+  <!-- 6. 퀴즈 -->
+  <section class="screen" id="screen-quiz">
+    <div class="quiz-top"><b id="qNum">1 / 10</b><div class="quiz-progress"><i id="qBar"></i></div><span class="combo" id="combo"></span></div>
+    <div class="card q-card" id="qCard"></div>
+    <div class="btn-row">
+      <button class="btn secondary" data-go="4">← 실생활</button>
+      <button class="btn hidden" id="qNext" style="margin-left:auto">다음 문제 →</button>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section class="screen" id="screen-result">
+    <div class="card result-hero">
+      <div class="trophy" id="trophy">🏆</div>
+      <div class="stars" id="stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+      <div class="score-big"><span class="grad-text" id="scoreBig">0</span><span style="font-size:28px;color:var(--color-text-light)"> / 10</span></div>
+      <p id="resultMsg" style="font-size:17px;color:var(--color-text);font-weight:700"></p>
+      <p class="muted" id="resultTime"></p>
+    </div>
+    <div class="card" id="wrongBox"></div>
+    <div class="card check-list">
+      <h3>✅ 학습목표 자가 점검 — 이제 나는</h3>
+      <label><input type="checkbox" data-save-check="c1"> 자기력과 자기장의 뜻을 말하고, 나침반 바늘의 N극이 가리키는 방향이 자기장의 방향임을 설명할 수 있다.</label>
+      <label><input type="checkbox" data-save-check="c2"> 전류가 흐르는 코일 주위에 자기장이 생기고, 나침반이 놓인 위치에 따라 바늘의 방향이 다름을 설명할 수 있다.</label>
+      <label><input type="checkbox" data-save-check="c3"> 전류의 방향이 바뀌면 자기장의 방향이 반대로 바뀜을 설명할 수 있다.</label>
+      <label><input type="checkbox" data-save-check="c4"> 전류의 세기가 변하면 자기장의 세기가 변하고, 나침반 바늘을 크게 움직이려면 전류의 세기를 크게 하면 됨을 설명할 수 있다.</label>
+    </div>
+    <p class="muted" style="text-align:center">📸 이 화면을 캡처해서 선생님께 제출하세요.</p>
+    <div class="btn-row center">
+      <button class="btn secondary hidden" id="retryWrong">틀린 문제 다시 풀기</button>
+      <button class="btn secondary" id="retryAll">처음부터 다시 풀기</button>
+      <button class="btn" data-go="0">처음 화면으로</button>
+    </div>
+  </section>
+
+  <footer>Made by Lee Jae Kwang</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+
+'use strict';
+/* ============ 저장 ============ */
+const LSP='vlab-mfc-';
+function lsGet(k,d){try{const v=localStorage.getItem(LSP+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(LSP+k,JSON.stringify(v));}catch(e){}}
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const REDUCED=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}})();
+
+/* ============ 효과음 (Web Audio로 직접 합성, 외부 파일 없음) ============ */
+const SND={ctx:null,on:lsGet('sound',true),master:null,buf:null};
+function audio(){
+  if(!SND.on) return null;
+  try{
+    if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+      SND.ctx=new C(); SND.master=SND.ctx.createGain(); SND.master.gain.value=.55; SND.master.connect(SND.ctx.destination);}
+    if(SND.ctx.state==='suspended') SND.ctx.resume();
+    return SND.ctx;
+  }catch(e){return null;}
+}
+function tone(f,dur,o={}){
+  const c=audio(); if(!c) return;
+  const t=c.currentTime+(o.when||0), vol=o.vol||.25;
+  const os=c.createOscillator(), g=c.createGain();
+  os.type=o.type||'sine'; os.frequency.setValueAtTime(f,t);
+  if(o.to) os.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+(o.attack||.006)); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  os.connect(g); g.connect(SND.master); os.start(t); os.stop(t+dur+.05);
+}
+function noise(dur,o={}){
+  const c=audio(); if(!c) return;
+  if(!SND.buf){SND.buf=c.createBuffer(1,Math.floor(c.sampleRate*1.5),c.sampleRate); const d=SND.buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;}
+  const t=c.currentTime+(o.when||0);
+  const s=c.createBufferSource(); s.buffer=SND.buf; s.loop=true;
+  const fl=c.createBiquadFilter(); fl.type=o.type||'bandpass'; fl.Q.value=o.q||1;
+  fl.frequency.setValueAtTime(o.f1||800,t); fl.frequency.exponentialRampToValueAtTime(o.f2||2000,t+dur);
+  const g=c.createGain(), a=o.attack!=null?o.attack:dur*.4;
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(o.vol||.15,t+a); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(fl); fl.connect(g); g.connect(SND.master); s.start(t); s.stop(t+dur+.05);
+}
+function sfx(n){
+  try{switch(n){
+    case 'tap': tone(660,.07,{type:'triangle',vol:.14}); break;
+    case 'tick': tone(1250,.035,{type:'square',vol:.04}); break;
+    case 'pick': tone(520,.1,{vol:.22,to:900}); break;
+    case 'stick': tone(320,.09,{type:'square',vol:.07,to:150}); noise(.09,{vol:.16,f1:2200,f2:600,attack:.004}); break;
+    case 'peel': noise(.18,{vol:.12,f1:900,f2:3500,attack:.01}); break;
+    case 'correct': tone(784,.12,{type:'triangle',vol:.28}); tone(1047,.24,{type:'triangle',vol:.28,when:.1}); break;
+    case 'wrong': tone(230,.28,{type:'sawtooth',vol:.1,to:130}); break;
+    case 'combo': [523,659,784,1047].forEach((f,i)=>tone(f,.15,{type:'triangle',vol:.24,when:i*.07})); noise(.5,{vol:.08,f1:4000,f2:9000,type:'highpass',when:.2,attack:.01}); break;
+    case 'fanfare': [[523,0,.15],[659,.12,.15],[784,.24,.15],[1047,.36,.2],[784,.58,.14],[1047,.7,.6]].forEach(a=>tone(a[0],a[2],{type:'triangle',vol:.27,when:a[1]})); noise(1,{vol:.1,f1:3000,f2:9000,type:'highpass',when:.36,attack:.02}); break;
+    case 'pop': tone(380+Math.random()*320,.07,{vol:.22,to:1300}); break;
+    case 'whoosh': noise(.32,{vol:.09,f1:400,f2:2600,q:.7}); break;
+    case 'inhale': noise(1.3,{vol:.09,f1:450,f2:1500,q:.5}); break;
+    case 'exhale': noise(1.5,{vol:.09,f1:1400,f2:380,q:.5}); break;
+    case 'stamp': tone(110,.2,{type:'square',vol:.13,to:55}); noise(.16,{vol:.22,f1:900,f2:200,attack:.003}); break;
+    case 'burst': noise(.55,{vol:.16,f1:4000,f2:9500,type:'highpass',attack:.004}); tone(900,.14,{vol:.12,to:1900}); break;
+    case 'unlock': tone(660,.1,{type:'triangle',vol:.22}); tone(990,.28,{type:'triangle',vol:.22,when:.09}); break;
+    case 'drip': tone(1400,.09,{vol:.2,to:420}); tone(700,.05,{vol:.08,when:.08}); break;
+    case 'flush': noise(1.3,{vol:.2,f1:300,f2:1800,type:'lowpass',q:.6,attack:.15}); noise(.9,{vol:.08,f1:2500,f2:600,when:.4}); break;
+    case 'flow': noise(.7,{vol:.1,f1:250,f2:700,type:'lowpass',q:.8}); break;
+    case 'filter': noise(.6,{vol:.1,f1:3000,f2:1200,q:2}); [0,.12,.24].forEach(w=>tone(900+w*600,.06,{vol:.08,when:w})); break;
+    case 'absorb': [523,659,784].forEach((f,i)=>tone(f,.14,{type:'sine',vol:.16,when:i*.08,to:f*1.25})); break;
+    case 'secrete': [784,622,494].forEach((f,i)=>tone(f,.14,{type:'triangle',vol:.14,when:i*.08,to:f*.8})); break;
+    case 'zoom': tone(300,.45,{vol:.14,to:1500}); noise(.4,{vol:.06,f1:600,f2:5000}); break;
+    case 'sparkle': [1319,1568,2093].forEach((f,i)=>tone(f,.12,{type:'sine',vol:.12,when:i*.06})); break;
+    case 'heat': for(let i=0;i<8;i++) tone(250+Math.random()*350,.08,{vol:.12,to:700+Math.random()*500,when:i*.13}); break;
+    case 'pen': tone(1800,.02,{type:'triangle',vol:.03}); break;
+    case 'bubble': tone(300,.12,{vol:.18,to:700}); break;
+    case 'scrape': noise(.45,{vol:.16,f1:700,f2:1600,q:3,attack:.02}); noise(.3,{vol:.08,f1:2400,f2:1200,q:4,when:.12}); break;
+    case 'slide': noise(.8,{vol:.1,f1:1800,f2:500,type:'bandpass',q:.8,attack:.03}); break;
+    case 'thud': tone(95,.18,{type:'square',vol:.12,to:50}); noise(.12,{vol:.18,f1:500,f2:150,attack:.003}); break;
+    case 'slip': tone(900,.5,{type:'triangle',vol:.16,to:180}); noise(.4,{vol:.1,f1:3000,f2:800,when:.05}); break;
+    case 'step': tone(160,.07,{type:'square',vol:.07,to:90}); noise(.06,{vol:.12,f1:900,f2:400,attack:.003}); break;
+    case 'rub': noise(.32,{vol:.15,f1:1500,f2:3800,q:1.4,attack:.03}); noise(.2,{vol:.07,f1:3000,f2:1200,q:2,when:.14}); break;
+    case 'zap': noise(.14,{vol:.24,f1:7000,f2:2600,type:'highpass',attack:.002}); tone(2200,.07,{type:'square',vol:.05,to:500}); break;
+    case 'crackle': for(let i=0;i<6;i++) noise(.035,{vol:.2,f1:6000,f2:3500,type:'highpass',attack:.002,when:i*.06+Math.random()*.04}); break;
+    case 'hum': tone(120,.45,{type:'sawtooth',vol:.035,to:200}); break;
+    case 'repel': tone(480,.28,{type:'triangle',vol:.18,to:980}); break;
+    case 'attract': tone(980,.28,{type:'triangle',vol:.18,to:420}); break;
+    case 'roll': noise(1.1,{vol:.13,f1:180,f2:520,type:'lowpass',q:1.2,attack:.12}); break;
+    case 'foil': [1568,2093,2637].forEach((f,i)=>tone(f,.12,{vol:.08,when:i*.05})); break;
+    case 'electron': tone(1300,.06,{type:'sine',vol:.09,to:2000}); break;
+    case 'switch': tone(190,.05,{type:'square',vol:.09,to:120}); noise(.05,{vol:.18,f1:3000,f2:1200,attack:.002}); break;
+    case 'bulb': tone(660,.3,{type:'sine',vol:.13,to:1320}); tone(1980,.25,{type:'sine',vol:.05,when:.08}); break;
+    case 'buzz': tone(110,.35,{type:'sawtooth',vol:.03,to:118}); break;
+    case 'knob': tone(1500,.03,{type:'square',vol:.035}); break;
+    case 'beep': tone(1760,.07,{type:'square',vol:.05}); break;
+    case 'water': noise(.9,{vol:.12,f1:250,f2:900,type:'lowpass',q:.7,attack:.1}); break;
+    case 'connect': tone(600,.06,{type:'triangle',vol:.16}); tone(900,.09,{type:'triangle',vol:.16,when:.06}); break;
+    case 'thunk': tone(150,.12,{type:'triangle',vol:.14,to:90}); break;
+    case 'device': [880,1175,1568].forEach((f,i)=>tone(f,.1,{type:'sine',vol:.13,when:i*.07})); break;
+    case 'needle': tone(1900,.03,{type:'square',vol:.03}); tone(700,.16,{type:'triangle',vol:.09,to:1250,when:.02}); tone(1250,.1,{type:'sine',vol:.05,to:900,when:.16}); break;
+    case 'creak': tone(140,.5,{type:'sawtooth',vol:.05,to:260}); break;
+  }}catch(e){}
+}
+
+/* ============ 애니메이션 루프 & 폭죽(컨페티) ============ */
+const TASKS=[]; let loopOn=false, lastT=0;
+function addTask(fn){TASKS.push(fn);}
+function kick(){ if(!loopOn){loopOn=true; lastT=performance.now(); requestAnimationFrame(loop);} }
+function loop(t){
+  const dt=clamp((t-lastT)/1000,0.001,0.05); lastT=t; let any=false;
+  for(const f of TASKS){ try{ if(f(dt,t)) any=true; }catch(e){ console.error(e); } }
+  const fxAny=fxStep();
+  if(any||fxAny) requestAnimationFrame(loop); else loopOn=false;
+}
+const FX={cv:null,ctx:null,parts:[],dpr:1,dirty:false};
+const FXCOL=['#ff4d6d','#ffb238','#3361e8','#21c9a9','#7a4ff0','#45b3ff','#ffd43b','#ff8a3d'];
+function fxResize(){ if(!FX.cv) return; FX.dpr=Math.min(2,window.devicePixelRatio||1); FX.cv.width=Math.round(innerWidth*FX.dpr); FX.cv.height=Math.round(innerHeight*FX.dpr); }
+function confetti(x,y,o={}){
+  let n=o.count||40; if(REDUCED) n=Math.ceil(n/4);
+  const sp=o.speed||9, cols=o.colors||FXCOL, shapes=o.shapes||['r','c','s','b'];
+  for(let i=0;i<n;i++){
+    const a=(o.angle!=null?o.angle:-Math.PI/2)+(Math.random()-.5)*(o.spread!=null?o.spread:Math.PI*2);
+    const v=sp*(.4+Math.random()*.8);
+    FX.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:o.g!=null?o.g:.28,rot:Math.random()*6,vr:(Math.random()-.5)*.45,
+      s:(o.size||8)*(.6+Math.random()*.8),shape:shapes[i%shapes.length],col:cols[i%cols.length],life:1,dec:o.decay||(.009+Math.random()*.008),drag:o.drag||.985});
+  }
+  kick();
+}
+function burstAt(el,o={}){ if(!el) return; const r=el.getBoundingClientRect(); confetti(r.left+r.width/2,r.top+r.height/2,o); }
+function fireworks(){
+  sfx('burst'); const W=innerWidth,H=innerHeight;
+  for(let k=0;k<5;k++) setTimeout(()=>{ confetti(W*(.15+Math.random()*.7),H*(.18+Math.random()*.35),{count:60,speed:11,g:.17}); sfx('pop'); },k*260);
+  setTimeout(()=>{ const n=REDUCED?15:90; for(let i=0;i<n;i++) FX.parts.push({x:Math.random()*W,y:-20-Math.random()*240,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,g:.05,rot:Math.random()*6,vr:(Math.random()-.5)*.3,s:6+Math.random()*7,shape:['r','b','s'][i%3],col:FXCOL[i%FXCOL.length],life:1,dec:.004,drag:.995}); kick(); },300);
+}
+function starPath(c,r){ c.beginPath(); for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2, rr=i%2?r*.45:r; c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);} c.closePath(); c.fill(); }
+function fxStep(){
+  const P=FX.parts, c=FX.ctx; if(!c) return false;
+  if(!P.length){ if(FX.dirty){ c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,FX.cv.width,FX.cv.height); FX.dirty=false; } return false; }
+  FX.dirty=true; c.setTransform(FX.dpr,0,0,FX.dpr,0,0); c.clearRect(0,0,innerWidth,innerHeight);
+  for(let i=P.length-1;i>=0;i--){
+    const p=P[i]; p.vx*=p.drag; p.vy=p.vy*p.drag+p.g; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life-=p.dec;
+    if(p.life<=0||p.y>innerHeight+40){P.splice(i,1);continue;}
+    c.save(); c.globalAlpha=Math.min(1,p.life*1.6); c.translate(p.x,p.y); c.rotate(p.rot); c.fillStyle=p.col; const s=p.s;
+    if(p.shape==='c'){c.beginPath();c.arc(0,0,s/2,0,7);c.fill();}
+    else if(p.shape==='s') starPath(c,s*.7);
+    else if(p.shape==='b') c.fillRect(-s/2,-s/5,s,(s/2.5)*Math.abs(Math.cos(p.rot*2))+1);
+    else c.fillRect(-s/2,-s/2,s,s*.62);
+    c.restore();
+  }
+  return true;
+}
+function floatText(x,y,txt,color){
+  const d=document.createElement('div'); d.className='float-txt'; d.textContent=txt; d.style.left=x+'px'; d.style.top=y+'px'; d.style.color=color||'#12a874';
+  document.body.appendChild(d); setTimeout(()=>d.remove(),1200);
+}
+function floatAt(el,txt,color){ if(!el) return; const r=el.getBoundingClientRect(); floatText(r.left+r.width/2,r.top,txt,color); }
+let toastTimer=null;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2300); }
+
+/* ============ 캔버스 도우미 ============ */
+function prepCanvas(cv){
+  const w=cv.clientWidth; if(!w) return null;
+  const H=+cv.getAttribute('height'); const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv._w!==w||cv._dpr!==dpr){ cv.style.height=H+'px'; cv.width=Math.round(w*dpr); cv.height=Math.round(H*dpr); cv._w=w; cv._dpr=dpr; cv._H=H; }
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H:cv._H};
+}
+function visible(el){ return !!(el && el.offsetParent!==null); }
+
+/* ============ 화면 이동 ============ */
+const SCREENS=['screen-intro','screen-concept','screen-experiment','screen-sticker','screen-life','screen-quiz','screen-result'];
+const STEP_NAMES=['도입','개념','탐구','스티커','실생활','개념 확인'];
+let cur=-1; const enterHooks={};
+function renderSteps(){
+  const box=$('stepIndicator');
+  if(!box.children.length){
+    STEP_NAMES.forEach((n,k)=>{ const b=document.createElement('button'); b.className='step-dot'; b.innerHTML='<i></i><span>'+n+'</span>'; b.setAttribute('aria-label',(k+1)+'단계 '+n);
+      b.addEventListener('click',()=>{ sfx('tap'); goTo(k===5?(qz&&qz.done?6:5):k); }); box.appendChild(b); });
+  }
+  const pos=Math.min(cur,6);
+  [...box.children].forEach((b,k)=>{ b.classList.toggle('active',k===pos||(pos===6&&k===5)); b.classList.toggle('done',k<pos); });
+}
+function goTo(i){
+  if(i===cur) return;
+  const back=i<cur, prev=cur;
+  SCREENS.forEach((id,k)=>{ const el=$(id); el.classList.toggle('active',k===i); el.classList.toggle('back',k===i&&back); });
+  cur=i; renderSteps(); window.scrollTo(0,0);
+  if(prev>=0) sfx('whoosh');
+  if(i<=5) lsSet('progress',i);
+  if(enterHooks[i]) enterHooks[i]();
+  kick();
+}
+
+
+</script>
+<script>
+'use strict';
+/* ============ 공통 그림 도우미 ============ */
+const C_POS='#e03131', C_NEG='#2f6fdb', C_F='#7b2ff7';
+let SVGID=0;
+const r1=v=>Math.round(v*10)/10;
+function arw(x1,y1,x2,y2,c,w,dash){
+  w=w||6; const a=Math.atan2(y2-y1,x2-x1), L=Math.hypot(x2-x1,y2-y1); if(L<3) return '';
+  const h=Math.min(w*3,L*.7), hx=x2-Math.cos(a)*h, hy=y2-Math.sin(a)*h, px=Math.sin(a)*h*.6, py=-Math.cos(a)*h*.6;
+  return `<g><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#fff" stroke-width="${w+5}" stroke-linecap="round" opacity=".85"/><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${dash?' stroke-dasharray="11 8"':''}/><polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${(hx+px).toFixed(1)},${(hy+py).toFixed(1)} ${(hx-px).toFixed(1)},${(hy-py).toFixed(1)}" fill="${c}" stroke="#fff" stroke-width="1.5"/></g>`;
+}
+function txt(x,y,t,o){ o=o||{}; return `<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.s||17}" font-weight="900" fill="${o.c||'#1b1d4a'}" stroke="#fff" stroke-width="${o.halo==null?4:o.halo}" paint-order="stroke">${t}</text>`; }
+/* 전하 기호: s>0 (+) 빨강 원, s<0 (−) 파랑 원 — 색과 기호를 함께 */
+function chg(x,y,s,r,attr){ r=r||9; const p=s>0; x=r1(x); y=r1(y);
+  return `<g${attr||''}><circle cx="${x}" cy="${y}" r="${r}" fill="${p?'#ffe1e1':'#dfe9ff'}" stroke="${p?C_POS:C_NEG}" stroke-width="${r>7?2:1.5}"/><text x="${x}" y="${r1(y+r*.47)}" text-anchor="middle" font-size="${r1(r*1.45)}" font-weight="900" fill="${p?C_POS:C_NEG}">${p?'+':'−'}</text></g>`; }
+function prepRatio(cv,LW,LH){ const w=cv.clientWidth; if(!w) return null; const h=w*LH/LW, dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv._w!==w||cv._dpr!==dpr){ cv.style.height=h+'px'; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv._w=w; cv._dpr=dpr; }
+  const ctx=cv.getContext('2d'); const k=w/LW*dpr; ctx.setTransform(k,0,0,k,0,0); return ctx; }
+function cChg(c,x,y,s,r,al){ c.save(); c.globalAlpha=al==null?1:al; c.beginPath(); c.arc(x,y,r,0,7); c.fillStyle=s>0?'#ffe1e1':'#dfe9ff'; c.fill(); c.lineWidth=r>8?2.4:1.8; c.strokeStyle=s>0?C_POS:C_NEG; c.stroke();
+  c.fillStyle=s>0?C_POS:C_NEG; c.font=`900 ${Math.round(r*1.5)}px sans-serif`; c.textAlign='center'; c.textBaseline='middle'; c.fillText(s>0?'+':'−',x,y+r*.08); c.restore(); }
+function cTxt(c,t,x,y,sz,col,al){ c.save(); c.font=`900 ${sz}px 'Noto Sans KR',sans-serif`; c.textAlign=al||'center'; c.textBaseline='middle'; c.lineWidth=5; c.strokeStyle='#fff'; c.strokeText(t,x,y); c.fillStyle=col||'#1b1d4a'; c.fillText(t,x,y); c.restore(); }
+const C_CUR='#e8590c';
+const f1=v=>(Math.round(v*10)/10).toFixed(1);
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+const fmt=v=>{ const r=Math.round(v*100)/100; return (Math.abs(r-Math.round(r))<1e-9)?String(Math.round(r)):String(r); };
+function polyLen(P){ let L=0; for(let i=1;i<P.length;i++) L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); return L; }
+function polyAt(P,s){
+  for(let i=1;i<P.length;i++){ const ax=P[i-1][0],ay=P[i-1][1],bx=P[i][0],by=P[i][1],l=Math.hypot(bx-ax,by-ay);
+    if(s<=l||i===P.length-1){ const t=l?clamp(s/l,0,1):0, dx=(bx-ax)/(l||1), dy=(by-ay)/(l||1); return {x:ax+(bx-ax)*t,y:ay+(by-ay)*t,dx,dy,nx:-dy,ny:dx}; }
+    s-=l; }
+}
+function polySub(P,s0,s1){ const out=[]; let acc=0; const a=polyAt(P,s0); out.push([a.x,a.y]);
+  for(let i=1;i<P.length;i++){ acc+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); if(acc>s0&&acc<s1) out.push(P[i]); }
+  const b=polyAt(P,s1); out.push([b.x,b.y]); return out; }
+function cPath(c,pts){ c.beginPath(); pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); }
+function cArrow(c,x1,y1,x2,y2,col,w){ w=w||6; const a=Math.atan2(y2-y1,x2-x1), h=w*3;
+  c.save(); c.lineCap='round'; c.strokeStyle='#fff'; c.lineWidth=w+5; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2-Math.cos(a)*h,y2-Math.sin(a)*h); c.stroke();
+  c.strokeStyle=col; c.lineWidth=w; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2-Math.cos(a)*h,y2-Math.sin(a)*h); c.stroke();
+  c.fillStyle=col; c.beginPath(); c.moveTo(x2,y2); c.lineTo(x2-Math.cos(a)*h+Math.sin(a)*h*.65,y2-Math.sin(a)*h-Math.cos(a)*h*.65); c.lineTo(x2-Math.cos(a)*h-Math.sin(a)*h*.65,y2-Math.sin(a)*h+Math.cos(a)*h*.65); c.closePath(); c.fill(); c.restore(); }
+function cRound(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+
+/* 전지(세로) SVG: x 중심, y1 위, y2 아래, top=(+)가 위인지 */
+function battV(x,y1,y2,plusTop,o){ o=o||{}; const w=o.w||48, h=y2-y1, u='bt'+(++SVGID);
+  const band=plusTop?`<rect x="${x-w/2}" y="${y1}" width="${w}" height="${h*.32}" rx="6" fill="#f08c00"/>`:`<rect x="${x-w/2}" y="${y2-h*.32}" width="${w}" height="${h*.32}" rx="6" fill="#f08c00"/>`;
+  const nub=plusTop?`<rect x="${x-10}" y="${y1-9}" width="20" height="10" rx="3" fill="#868e96"/>`:`<rect x="${x-10}" y="${y2-1}" width="20" height="10" rx="3" fill="#868e96"/>`;
+  const lab=o.nolabel?'':(txt(x-w/2-22,(plusTop?y1:y2)+12,'(+)',{s:o.fs||20,c:C_POS})+txt(x-w/2-22,(plusTop?y2:y1)+12,'(−)',{s:o.fs||20,c:C_NEG}));
+  return `<g>${nub}<rect x="${x-w/2}" y="${y1}" width="${w}" height="${h}" rx="7" fill="#343a40"/>${band}<rect x="${x-w/2+6}" y="${y1+4}" width="6" height="${h-8}" rx="3" fill="#fff" opacity=".18"/>${lab}</g>`; }
+function bulbSVG(cx,cy,r,lit,lvl){ lvl=lvl==null?1:lvl; const u='bl'+(++SVGID);
+  return `<g>${lit?`<defs><radialGradient id="${u}"><stop offset="0" stop-color="#fff3a0" stop-opacity="${.95*Math.min(1,.45+lvl*.25)}"/><stop offset="1" stop-color="#ffd43b" stop-opacity="0"/></radialGradient></defs><circle class="glow" cx="${cx}" cy="${cy}" r="${r*(1.5+lvl*.6)}" fill="url(#${u})"/>`:''}
+  <circle cx="${cx}" cy="${cy}" r="${r}" fill="${lit?'#fff7c2':'#f1f3f5'}" fill-opacity=".9" stroke="#9aa6bb" stroke-width="3"/>
+  <path d="M${cx-r*.45},${cy+r*.75} L${cx-r*.3},${cy-r*.1} l${r*.15},-${r*.25} l${r*.15},${r*.25} l${r*.15},-${r*.25} l${r*.15},${r*.25} L${cx+r*.45},${cy+r*.75}" fill="none" stroke="${lit?'#f76707':'#868e96'}" stroke-width="${lit?4:3}" stroke-linejoin="round"/>
+  <rect x="${cx-r*.55}" y="${cy+r*.78}" width="${r*1.1}" height="${r*.5}" rx="4" fill="#adb5bd"/></g>`; }
+
+/* 기본 전기 회로 그림 (600×380): 전지 왼쪽 세로, 전구 위, 스위치 아래 */
+const CIRP='M90,141 V60 H272 M328,60 H510 V320 H332 M268,320 H90 V230';
+function circSVG(o){ o=o||{}; const top=!o.flip, open=!!o.open, u='ci'+(++SVGID);
+  let s=`<svg viewBox="0 0 600 380" role="img" aria-label="전기 회로">`;
+  s+=`<path d="${CIRP}" fill="none" stroke="#5c6475" stroke-width="7" stroke-linejoin="round"/>`;
+  s+=`<circle cx="268" cy="320" r="7" fill="#495057"/><circle cx="332" cy="320" r="7" fill="#495057"/>`;
+  s+=open?`<line x1="268" y1="320" x2="322" y2="288" stroke="#495057" stroke-width="8" stroke-linecap="round"/>`:`<line x1="268" y1="320" x2="332" y2="320" stroke="#495057" stroke-width="8" stroke-linecap="round"/>`;
+  s+=bulbSVG(300,52,30,!!o.lit,o.lvl);
+  s+=battV(90,150,230,top,{nolabel:o.nolabel});
+  if(o.flowE&&!open){ const dirRev=!top; s+=`<path d="${CIRP}" fill="none" stroke="${C_NEG}" stroke-width="7" class="flowdash${dirRev?'':' rev'}" stroke-linecap="round"/>`; }
+  const ar=(x1,y1,x2,y2,c)=>arw(x1,y1,x2,y2,c,6);
+  if(o.arrowsI&&!open){ const d=top?1:-1; s+=d>0?ar(380,28,460,28,C_CUR)+ar(540,150,540,230,C_CUR)+ar(230,350,150,350,C_CUR):ar(460,28,380,28,C_CUR)+ar(540,230,540,150,C_CUR)+ar(150,350,230,350,C_CUR); }
+  if(o.arrowsE&&!open){ const d=top?1:-1; s+=d>0?ar(460,92,380,92,C_NEG)+ar(480,230,480,150,C_NEG)+ar(150,290,230,290,C_NEG):ar(380,92,460,92,C_NEG)+ar(480,150,480,230,C_NEG)+ar(230,290,150,290,C_NEG); }
+  (o.marks||[]).forEach(m=>{ s+=arw(m.x1,m.y1,m.x2,m.y2,m.c||'#495057',6)+txt(m.lx,m.ly,m.label,{s:22,c:m.c||'#1b1d4a'}); });
+  (o.texts||[]).forEach(t=>{ s+=txt(t[0],t[1],t[2],{s:t[3]||22,c:t[4]}); });
+  return s+`</svg>`; }
+
+/* 그래프 SVG (520×330) */
+function graphSVG(o){ const W=o.W||520,H=o.H||330, x0=o.x0||74, x1=W-24, yb=H-52, yt=26;
+  const X=v=>x0+(x1-x0)*v/o.xmax, Y=v=>yb-(yb-yt)*v/o.ymax, fs=o.fs||17;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||'그래프'}">`;
+  (o.xticks||[]).forEach(v=>{ s+=`<line x1="${X(v)}" y1="${yt}" x2="${X(v)}" y2="${yb}" stroke="#e7ebf3" stroke-width="1.5"/>`+(o.noTickLbl?'':`<text x="${X(v)}" y="${yb+22}" text-anchor="middle" font-size="${fs}" fill="#5a5f80" font-weight="700">${v}</text>`); });
+  (o.yticks||[]).forEach(v=>{ s+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="#e7ebf3" stroke-width="1.5"/>`+(o.noTickLbl?'':`<text x="${x0-8}" y="${Y(v)+6}" text-anchor="end" font-size="${fs}" fill="#5a5f80" font-weight="700">${o.ytf?o.ytf(v):v}</text>`); });
+  s+=`<line x1="${x0}" y1="${yb}" x2="${x1+6}" y2="${yb}" stroke="#343a40" stroke-width="2.5"/><line x1="${x0}" y1="${yb}" x2="${x0}" y2="${yt-8}" stroke="#343a40" stroke-width="2.5"/>`;
+  s+=`<text x="${x0-10}" y="${yb+22}" text-anchor="end" font-size="${fs}" fill="#5a5f80" font-weight="700">0</text>`;
+  s+=`<text x="${x1}" y="${H-6}" text-anchor="end" font-size="${fs+1}" font-weight="900" fill="#1b1d4a">${o.xlabel}</text><text x="${x0+8}" y="${yt-6}" font-size="${fs+1}" font-weight="900" fill="#1b1d4a">${o.ylabel}</text>`;
+  if(o.curve){ let d=''; const c=o.curve; for(let i=0;i<=60;i++){ const xv=c.from+(c.to-c.from)*i/60, yv=c.fn(xv); if(yv>o.ymax*1.02) continue; d+=(d?'L':'M')+X(xv).toFixed(1)+','+Y(yv).toFixed(1); } s+=`<path d="${d}" fill="none" stroke="${c.color}" stroke-width="${c.w||3}" ${c.dash?'stroke-dasharray="8 7"':''} stroke-linecap="round"/>`; }
+  (o.series||[]).forEach(se=>{ const pts=se.pts.slice().sort((a,b)=>a[0]-b[0]);
+    if(se.line&&pts.length){ const pp=se.origin?[[0,0]].concat(pts):pts; if(pp.length>1) s+=`<polyline points="${pp.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${se.color}" stroke-width="${se.w||3.5}" ${se.dash?'stroke-dasharray="9 7"':''} stroke-linecap="round" stroke-linejoin="round" opacity="${se.op||1}"/>`; }
+    if(!se.noDots) pts.forEach(p=>{ const x=X(p[0]),y=Y(p[1]); s+=se.shape==='sq'?`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="2" fill="${se.color}" stroke="#fff" stroke-width="2" opacity="${se.op||1}"/>`:`<circle cx="${x}" cy="${y}" r="7.5" fill="${se.color}" stroke="#fff" stroke-width="2" opacity="${se.op||1}"/>`; });
+    if(se.label&&pts.length){ const p=pts[pts.length-1]; s+=txt(X(p[0])+(se.lx||8),Y(p[1])+(se.ly||-10),se.label,{s:se.ls||20,c:se.color,a:se.la||'start'}); } });
+  if(o.marker){ const [mx,my]=o.marker; s+=`<line x1="${X(mx)}" y1="${yb}" x2="${X(mx)}" y2="${Y(my)}" stroke="#adb5bd" stroke-dasharray="4 4" stroke-width="2"/><line x1="${x0}" y1="${Y(my)}" x2="${X(mx)}" y2="${Y(my)}" stroke="#adb5bd" stroke-dasharray="4 4" stroke-width="2"/><circle cx="${X(mx)}" cy="${Y(my)}" r="11" fill="none" stroke="${o.markerColor||'#1b1d4a'}" stroke-width="3"/>`; }
+  if(o.legend){ let lx=x0+96; o.legend.forEach(l=>{ s+=(l[2]==='sq'?`<rect x="${lx}" y="${yt+4}" width="14" height="14" rx="2" fill="${l[1]}"/>`:`<circle cx="${lx+7}" cy="${yt+11}" r="7" fill="${l[1]}"/>`)+`<text x="${lx+20}" y="${yt+17}" font-size="${fs-1}" font-weight="800" fill="#343a40">${l[0]}</text>`; lx+=l[0].length*15+44; }); }
+  (o.extra||[]).forEach(e=>{ s+=e(X,Y); });
+  return s+`</svg>`; }
+
+
+function meter(label,val,max,ref,color,word){ const w=clamp(val/max*100,0,100), rf=ref!=null?`<span class="ref" style="left:${clamp(ref/max*100,0,100)}%"></span>`:'';
+  return `<div class="mtr"><div class="lb"><span>${label}</span><b>${word}</b></div><div class="bar"><i style="width:${w}%;background:${color}"></i>${rf}</div></div>`; }
+/* ============ 자기장 계산 (가상 모델) ============
+   판을 위에서 본 좌표(px, y 아래쪽). 1단위 = 150px.
+   코일: 판 중심에 남북 방향으로 세워진 고리. 판을 뚫고 지나가는 두 점(위·아래)에서
+   전류가 판에 수직으로 흐른다고 보고, 두 직선 전류의 자기장(세기 ∝ 1/거리)을 더한다.
+   전류 +방향(그림에서 위쪽 화살표) = 아래쪽 점에서 판 위로 올라와 위쪽 점으로 들어감.
+   나침반 바늘 = (코일 또는 자석의 자기장) + (지구 자기장, 북쪽 1) 의 방향. */
+const CX=230, CY=230, UNIT=150, CA=88;
+const LV=[0,0.6,1.5,3,6,10];
+const LVN=['꺼짐','아주 약하게','약하게','보통','세게','아주 세게'];
+const RING=[0,45,90,135,180,225,270,315].map(a=>{ const r=a*Math.PI/180; return [Math.round(CX+150*Math.sin(r)),Math.round(CY-150*Math.cos(r))]; });
+function coilField(x,y){ const a=CA/UNIT; let bx=0,by=0,dx=x,dy=y+a,r2=Math.max(dx*dx+dy*dy,.03); bx+=-dy/r2; by+=dx/r2;
+  dy=y-a; r2=Math.max(dx*dx+dy*dy,.03); bx+=dy/r2; by+=-dx/r2; return [bx,by]; }
+function magField(x,y){ const m=100/UNIT; let bx=0,by=0,dx=x-m,dy=y,r=Math.max(Math.hypot(dx,dy),.12); bx+=dx/r**3; by+=dy/r**3;
+  dx=x+m; r=Math.max(Math.hypot(dx,dy),.12); bx-=dx/r**3; by-=dy/r**3; return [bx*.9,by*.9]; }
+function fieldAt(st,px,py){ const x=(px-CX)/UNIT, y=-(py-CY)/UNIT; let bx=0,by=0;
+  if(st.src==='coil'&&st.on&&st.lv>0){ const k=st.dir*LV[st.lv]*(st.turns||10)/10, f=coilField(x,y); bx+=f[0]*k; by+=f[1]*k; }
+  if(st.src==='magnet'){ const f=magField(x,y), s=st.flip?-1:1; bx+=f[0]*s; by+=f[1]*s; }
+  return [bx,by]; }
+function degAt(st,px,py){ const f=fieldAt(st,px,py), X=f[0], Y=f[1]+(st.earth===false?0:1); if(Math.hypot(X,Y)<1e-9) return null; return Math.atan2(X,Y)*180/Math.PI; }
+const angW=d=>((d%360)+540)%360-180;
+const DIRW=['↑ 위쪽(북)','↗ 오른쪽 위','→ 오른쪽','↘ 오른쪽 아래','↓ 아래쪽','↙ 왼쪽 아래','← 왼쪽','↖ 왼쪽 위'];
+const DIRA=['↑','↗','→','↘','↓','↙','←','↖'];
+function dirIdx(deg){ return Math.round((((deg%360)+360)%360)/45)%8; }
+
+/* ============ 나침반 바늘 엔진 (용수철처럼 흔들리다 멈춤) ============ */
+const NDL=[];
+function regNeedle(host,g,ns,fn){ NDL.push({host,g,ns,fn}); g.setAttribute('transform','rotate('+ns.th.toFixed(2)+')'); }
+function purgeNeedles(host){ for(let i=NDL.length-1;i>=0;i--) if(NDL[i].host===host||!NDL[i].g.isConnected) NDL.splice(i,1); }
+addTask(dt=>{ let any=false;
+  for(const n of NDL){ if(!n.g.isConnected||!visible(n.host)) continue; const tg=n.fn(); if(tg==null) continue; const s=n.ns;
+    const d=angW(tg-s.th); if(Math.abs(d)<.08&&Math.abs(s.w)<.3) continue; any=true;
+    if(REDUCED){ s.th+=d; s.w=0; } else { s.w+=(d*55-s.w*6.2)*dt; s.th+=s.w*dt; }
+    n.g.setAttribute('transform','rotate('+s.th.toFixed(2)+')'); }
+  return any; });
+
+/* ============ 그림: 나침반 · 코일 · 판 ============ */
+function compassG(x,y,r,deg,attrs){ const big=r>=24;
+  let t=''; for(let k=0;k<8;k++){ const a=k*Math.PI/4, r0=r-4, r1=k%2?r-8:r-10; t+=`<line x1="${(Math.sin(a)*r0).toFixed(1)}" y1="${(-Math.cos(a)*r0).toFixed(1)}" x2="${(Math.sin(a)*r1).toFixed(1)}" y2="${(-Math.cos(a)*r1).toFixed(1)}" stroke="#c3cad8" stroke-width="${k%2?1.4:2.2}"/>`; }
+  return `<g class="cmp" transform="translate(${x} ${y})" ${attrs||''}><circle r="${r+2}" fill="#000" opacity=".07" cx="1.5" cy="2.5"/><circle r="${r}" fill="#fff" stroke="#9aa6bb" stroke-width="${big?3:2}"/><circle r="${r-4}" fill="#f8fafc"/>${t}
+  <g class="ndl" transform="rotate(${(deg||0).toFixed(1)})"><path d="M0,${-(r-6)} L${(r*.21).toFixed(1)},0 L${(-r*.21).toFixed(1)},0Z" fill="#e03131"/><path d="M0,${r-6} L${(r*.21).toFixed(1)},0 L${(-r*.21).toFixed(1)},0Z" fill="#2f6fdb"/>${big?`<text x="0" y="${(-(r*.42)).toFixed(1)}" text-anchor="middle" font-size="${Math.round(r*.32)}" font-weight="900" fill="#fff">N</text>`:''}<circle r="${Math.max(2.5,r*.1).toFixed(1)}" fill="#495057"/></g></g>`; }
+function coilG(o){ const on=o.on, d=o.dir, hot=o.hot; let s='';
+  s+=`<path d="M40,40 L${CX},${CY-CA}" stroke="#b7c0d1" stroke-width="3" stroke-dasharray="5 6" fill="none"/><path d="M420,420 L${CX},${CY+CA}" stroke="#b7c0d1" stroke-width="3" stroke-dasharray="5 6" fill="none"/>`;
+  if(on){ const sp=(1.9/(.6+o.lv*.35)).toFixed(2); s+=`<path d="M40,40 L${CX},${CY-CA}" stroke="#e8590c" stroke-width="4" fill="none" class="flowdash${d>0?' rev':''}" style="animation-duration:${sp}s"/><path d="M420,420 L${CX},${CY+CA}" stroke="#e8590c" stroke-width="4" fill="none" class="flowdash${d>0?'':' rev'}" style="animation-duration:${sp}s"/>`; }
+  const col=hot?'#e8590c':'#b5651d';
+  if(hot) s+=`<ellipse cx="${CX}" cy="${CY}" rx="34" ry="${CA+18}" fill="#ff8787" opacity=".35" class="hotcoil"/>`;
+  for(let k=0;k<4;k++) s+=`<ellipse cx="${CX-4+k*2.6}" cy="${CY}" rx="13" ry="${CA}" fill="none" stroke="${col}" stroke-width="3.4" opacity="${(.6+k*.12).toFixed(2)}"/>`;
+  s+=`<circle cx="${CX}" cy="${CY-CA}" r="7" fill="#495057" stroke="#fff" stroke-width="2"/><circle cx="${CX}" cy="${CY+CA}" r="7" fill="#495057" stroke="#fff" stroke-width="2"/>`;
+  if(!o.nolabel) s+=`<line x1="${CX-16}" y1="${CY+8}" x2="${CX-46}" y2="${CY+8}" stroke="#868e96" stroke-width="2"/>`+txt(CX-70,CY+14,'코일',{s:20});
+  if(on&&o.arrow!==false) s+=d>0?arw(CX+30,CY+44,CX+30,CY-46,'#e8590c',6)+txt(CX+62,CY+6,'전류',{s:18,c:'#e8590c'}):arw(CX+30,CY-44,CX+30,CY+46,'#e8590c',6)+txt(CX+62,CY+6,'전류',{s:18,c:'#e8590c'});
+  return s; }
+function magnetG(flip){ const N=flip?'S':'N', S=flip?'N':'S', cN=flip?'#2f6fdb':'#e03131', cS=flip?'#e03131':'#2f6fdb';
+  return `<g><rect x="${CX-100}" y="${CY-24}" width="100" height="48" rx="6" fill="${cS}"/><rect x="${CX}" y="${CY-24}" width="100" height="48" rx="6" fill="${cN}"/><rect x="${CX-100}" y="${CY-24}" width="200" height="48" rx="6" fill="none" stroke="#1b1d4a" stroke-opacity=".35" stroke-width="2"/>`+txt(CX-50,CY+11,S,{s:28,c:'#fff',halo:0})+txt(CX+50,CY+11,N,{s:28,c:'#fff',halo:0})+`</g>`; }
+function boardInner(o){
+  let s=`<rect x="8" y="8" width="444" height="444" rx="24" fill="#eef5ff" stroke="#b8c7e0" stroke-width="3"/><rect x="18" y="18" width="424" height="424" rx="18" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>`;
+  [[24,24],[436,24],[24,436],[436,436]].forEach(p=>{ s+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#ced4da"/>`; });
+  if(o.coil!==false){ s+=`<circle cx="40" cy="40" r="11" fill="#1c7ed6" stroke="#fff" stroke-width="3"/><circle cx="420" cy="420" r="11" fill="#e03131" stroke="#fff" stroke-width="3"/>`; s+=coilG(o); }
+  if(o.magnet) s+=magnetG(o.flip);
+  if(o.north!==false) s+=`<g transform="translate(418 58)">${arw(0,22,0,-22,'#495057',4)}${txt(0,42,'북',{s:15,c:'#495057'})}</g>`;
+  if(o.place) s+=`<rect class="place-hit" x="8" y="8" width="444" height="444" rx="24" fill="transparent"/>`;
+  (o.comps||[]).forEach((p,i)=>{ s+=compassG(p[0],p[1],o.r||30,o.deg?o.deg[i]:0,`data-ci="${i}"`); });
+  (o.labels||[]).forEach(l=>{ s+=txt(l[0],l[1],l[2],{s:l[3]||22,c:l[4]||'#1b1d4a'}); });
+  return s; }
+/* 정지 그림(스티커·퀴즈용) */
+function staticBoard(st,o){ o=o||{}; const comps=o.comps||RING; const deg=comps.map(p=>{ const d=degAt(st,p[0],p[1]); return d==null?0:d; });
+  return `<svg viewBox="0 0 460 460" role="img" aria-label="${o.aria||'코일 주위 나침반'}">${boardInner({on:st.on,dir:st.dir,lv:st.lv,coil:st.src!=='magnet'&&o.coil!==false,magnet:st.src==='magnet',comps,deg,r:o.r||30,labels:o.labels,nolabel:o.nolabel,north:o.north})}</svg>`; }
+/* 움직이는 판 */
+function makeBoard(host,o){ const B=Object.assign({src:'coil',on:false,dir:1,lv:4,turns:10,earth:true,flip:false,comps:RING.map(p=>p.slice()),r:30,ns:[]},o);
+  B.host=typeof host==='string'?$(host):host;
+  B.render=function(){ B.comps.forEach((p,i)=>{ if(!B.ns[i]){ const d=degAt(B,p[0],p[1]); B.ns[i]={th:B.startNorth?0:(d==null?0:d),w:0}; } });
+    const inner=boardInner({on:B.on&&B.src==='coil',dir:B.dir,lv:B.lv,coil:B.src==='coil',magnet:B.src==='magnet',flip:B.flip,comps:B.comps,r:B.r,deg:B.ns.map(n=>n.th),hot:B.hot,place:B.place,nolabel:B.nolabel,arrow:B.arrow});
+    B.host.innerHTML=B.wrap?B.wrap(inner,B):`<svg viewBox="0 0 460 460" role="img" aria-label="${B.aria||'전류가 흐르는 코일 주위의 나침반'}">${inner}</svg>`;
+    purgeNeedles(B.host);
+    B.host.querySelectorAll('.cmp').forEach(g=>{ const i=+g.dataset.ci, p=B.comps[i]; regNeedle(B.host,g.querySelector('.ndl'),B.ns[i],()=>B.frozen?null:degAt(B,p[0],p[1])); });
+    if(B.after) B.after(B); kick(); setTimeout(kick,40); };
+  B.set=function(p){ Object.assign(B,p); B.render(); };
+  B.render(); return B; }
+function svgPt(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const m=svg.getScreenCTM(); if(!m) return null; return pt.matrixTransform(m.inverse()); }
+
+/* ============ 직선 전선 + 나침반 (생각 열기 · 개념 2 · 탐구 ④) ============ */
+function wireDeg(on,dir,I,n,d){ if(!on||!I) return 0; const k=.18*I*n/d; return Math.atan2(-k*dir,1)*180/Math.PI; }
+function wireTopSVG(o){ const on=o.on, d=o.dir||1, sp=on?(1.9/(.6+(o.I||3)*.35)).toFixed(2):1;
+  let s=`<svg viewBox="0 0 360 300" role="img" aria-label="전선 아래에 놓인 나침반(위에서 본 모습)"><rect x="6" y="6" width="348" height="288" rx="20" fill="#f5f8ff" stroke="#d0d9ea" stroke-width="2.5"/>`;
+  s+=compassG(180,150,92,0,'data-w="1"');
+  const wo=o.far?.42:.62;
+  s+=`<rect x="170" y="10" width="20" height="280" rx="8" fill="#b5651d" opacity="${wo}"/><rect x="176" y="10" width="5" height="280" rx="2" fill="#fff" opacity=".35"/>`;
+  if(on) s+=`<line x1="180" y1="12" x2="180" y2="288" stroke="#e8590c" stroke-width="5" class="flowdash${d>0?' rev':''}" style="animation-duration:${sp}s"/>`+(d>0?arw(232,210,232,90,'#e8590c',6):arw(232,90,232,210,'#e8590c',6))+txt(262,156,'전류',{s:18,c:'#e8590c'});
+  s+=txt(118,284,'전선 (나침반 위)',{s:15,c:'#7a5a3a'});
+  s+=`<g transform="translate(36 52)">${arw(0,22,0,-22,'#495057',4)}${txt(0,42,'북',{s:15,c:'#495057'})}</g>`;
+  if(o.badge) s+=txt(300,40,o.badge,{s:18,c:'#3b5bdb'});
+  return s+`</svg>`; }
+function wireSideSVG(o){ const d=o.dist||1, y=[0,150,110,70][d];
+  let s=`<svg viewBox="0 0 360 300" role="img" aria-label="옆에서 본 모습: 전선과 나침반 사이의 거리"><rect x="6" y="6" width="348" height="288" rx="20" fill="#fbfbff" stroke="#d0d9ea" stroke-width="2.5"/>`;
+  s+=`<rect x="30" y="236" width="300" height="20" rx="6" fill="#dee2e6"/><rect x="120" y="206" width="120" height="30" rx="10" fill="#fff" stroke="#9aa6bb" stroke-width="3"/><rect x="132" y="214" width="96" height="8" rx="4" fill="#e03131"/>`+txt(180,276,'나침반 (책상 위)',{s:15,c:'#5a5f80'});
+  for(let k=0;k<(o.n||1);k++) s+=`<circle cx="${180-(o.n>1?16:0)+k*16}" cy="${y}" r="10" fill="#b5651d" stroke="#fff" stroke-width="2"/>`;
+  s+=`<line x1="180" y1="${y+16}" x2="180" y2="200" stroke="#868e96" stroke-width="2" stroke-dasharray="5 5"/>`+txt(232,(y+206)/2+6,['','가깝게','중간','멀게'][d],{s:18,c:'#3b5bdb'});
+  s+=txt(180,y-20,'전선의 단면',{s:15,c:'#7a5a3a'});
+  return s+`</svg>`; }
+
+/* ============ 도입 ============ */
+let HERO=null, heroT=0, heroPh=-1;
+const HERO_PH=[[0,1.8,'스위치가 열려 있어요 — 나침반은 모두 북쪽을 가리켜요'],[1,3.4,'스위치를 닫으면 — 코일 주위 나침반이 저마다 다른 방향으로!'],[0,1.6,'스위치를 열면 — 다시 북쪽으로'],[-1,3.4,'전류의 방향을 바꾸면 — 바늘이 모두 반대 방향으로!']];
+function heroTask(dt){ if(!HERO||!visible(HERO.host)) return false; heroT+=dt; let tot=0,ph=0; const T=HERO_PH.reduce((a,p)=>a+p[1],0), t=heroT%T;
+  for(let i=0;i<HERO_PH.length;i++){ if(t<tot+HERO_PH[i][1]){ ph=i; break; } tot+=HERO_PH[i][1]; }
+  if(ph!==heroPh){ heroPh=ph; const p=HERO_PH[ph]; HERO.set({on:p[0]!==0,dir:p[0]||HERO.dir}); $('heroCap').textContent=p[2]; }
+  return true; }
+const THINK={on:false};
+function thinkDraw(){ const box=$('thinkBox'); box.innerHTML=wireTopSVG({on:THINK.on,dir:1,I:5});
+  purgeNeedles(box); THINK.ns=THINK.ns||{th:0,w:0}; regNeedle(box,box.querySelector('.ndl'),THINK.ns,()=>wireDeg(THINK.on,1,5,1,1)); kick(); }
+
+/* ============ 개념 ============ */
+const CONCEPTS=[
+ {t:'자석 주위의 자기장 — 나침반은 자기장 탐지기',html:`<p>나침반에 자석을 가까이 하면 북쪽을 가리키던 바늘이 움직여요. 자석의 성질을 띠는 물체 사이에 작용하는 힘이 <b>자기력</b>, 자기력이 작용하는 공간이 <b>자기장</b>이에요. 자석을 움직여 보세요.</p>
+  <div class="m-rig" id="k1Fig"></div>
+  <div class="m-row"><label class="l" for="k1X">🧲 자석 위치</label><input type="range" class="m-range" id="k1X" min="0" max="100" value="10"><button class="btn small secondary" id="k1Flip">🔄 자석 뒤집기</button></div>
+  <div class="info-panel" id="k1Info">자석이 멀리 있으면 바늘은 <b>지구 자기장</b> 때문에 북쪽을 가리켜요.</div>
+  <div class="analogy">🧭 <b>비유</b> — 나침반 바늘은 눈에 보이지 않는 자기장을 알려 주는 <b>탐지기</b>예요. <b>N극(빨강)이 가리키는 방향 = 그 자리의 자기장 방향</b>.</div>`},
+ {t:'외르스테드의 발견 — 전류 주위에도 자기장이 생겨요',html:`<p>1820년 외르스테드는 강의 중에 전류가 흐르는 전선 근처의 나침반 바늘이 움직이는 것을 발견했어요. 자석이 없는데 바늘이 움직였다면, <b>전류가 자기장을 만든 것</b>이에요.</p>
+  <div class="m-rig sq" id="k2Fig"></div>
+  <div class="btn-row center"><button class="btn small" id="k2Btn">⚡ 전류 흘리기</button></div>
+  <div class="chain" id="k2Chain"><span class="ch">⚡ 전선에 전류가 흐른다</span><span class="ar">➜</span><span class="ch">🌀 전선 주위에 자기장이 생긴다</span><span class="ar">➜</span><span class="ch">🧲 나침반 바늘에 자기력이 작용</span><span class="ar">➜</span><span class="ch">🧭 바늘이 돌아간다</span></div>
+  <div class="info-panel">⚠️ 전선과 나침반 사이에 작용하는 힘은 <b>전기력이 아니라 자기력</b>이에요.</div>`},
+ {t:'전류가 흐르는 코일 주위의 자기장',html:`<p>에나멜선을 여러 번 감은 <b>코일</b>에 전류를 흘리고 둘레의 나침반을 보세요. <b>나침반을 누르면</b> 그 자리의 자기장 방향을 알려 줘요.</p>
+  <div class="m-rig sq" id="k3Fig"></div>
+  <div class="btn-row center"><button class="btn small" id="k3Btn">🔘 스위치 닫기</button></div>
+  <div class="info-panel" id="k3Info">스위치를 닫기 전에는 바늘이 모두 북쪽을 가리켜요.</div>`},
+ {t:'전류의 방향이 바뀌면 → 자기장의 방향이 반대로',html:`<p>전원 장치의 집게를 바꾸어 연결하면 전류의 방향이 반대가 돼요. 바늘 8개를 모두 지켜보세요.</p>
+  <div class="m-rig sq" id="k4Fig"></div>
+  <div class="btn-row center"><button class="btn small" id="k4Btn">🔄 전류의 방향 바꾸기</button></div>
+  <div class="chain" id="k4Chain"><span class="ch">🔄 전류의 방향이 바뀐다</span><span class="ar">➜</span><span class="ch">🌀 자기장의 방향이 반대로 바뀐다</span><span class="ar">➜</span><span class="ch">🧭 N극이 모두 반대쪽을 가리킨다</span></div>
+  <div class="info-panel">자기장의 <b>세기</b>는 그대로이고 <b>방향만</b> 반대로 바뀌어요.</div>`},
+ {t:'전류의 세기가 변하면 → 자기장의 세기가 변해요',html:`<p>나침반 바늘은 <b>지구 자기장</b>(북쪽)과 <b>전류가 만든 자기장</b>을 함께 받아요. 전류가 셀수록 전류가 만든 자기장이 세져서 바늘이 그 방향을 더 똑바로 가리켜요.</p>
+  <div class="m-rig sq" id="k5Fig"></div>
+  <div class="m-row"><label class="l" for="k5Lv">⚡ 전류의 세기</label><input type="range" class="m-range" id="k5Lv" min="1" max="5" value="1"><span class="m-val" id="k5Txt"></span></div>
+  <div class="m-row"><button class="chip on" id="k5Earth">🌏 지구 자기장 고려</button></div>
+  <div class="meters" id="k5M"></div>
+  <div class="info-panel" id="k5Info"></div>`},
+ {t:'전자석 — 전류가 흐를 때만 자석이 돼요 (초등 연계)',html:`<p>철못에 에나멜선을 감고 전류를 흘리면 철못이 자석처럼 클립을 끌어당겨요. 이것이 <b>전자석</b>이에요. 전류가 만드는 자기장을 이용한 장치예요.</p>
+  <div class="m-rig" id="k6Fig"></div>
+  <div class="m-row"><button class="btn small" id="k6Btn">🔘 스위치 닫기</button><div class="toggle" id="k6Lv"><button class="chip on" data-v="1">전류 약하게</button><button class="chip" data-v="2">전류 세게</button></div><div class="toggle" id="k6N"><button class="chip on" data-v="1">조금 감기</button><button class="chip" data-v="2">많이 감기</button></div></div>
+  <div class="info-panel" id="k6Info">스위치를 닫아 보세요.</div>
+  <p class="m-note">감은 수에 따른 변화는 <span class="badge ext">확장</span> — 지도서 배경지식: 전류가 셀수록, 감은 수가 많을수록 자기장이 세져요. 클립 수는 가상 값이에요.</p>`}
+];
+const MYTHS=[
+ ['나침반 바늘의 N극은 언제나 북쪽만 가리킨다.','주위에 다른 자기장이 없을 때 지구 자기장 때문에 북쪽을 가리켜요. 자석이나 <b>전류가 흐르는 전선</b> 근처에서는 그 자기장 쪽으로 돌아가요.'],
+ ['전류가 흐르는 코일 주위의 나침반 바늘은 모두 같은 방향을 가리킨다.','나침반이 놓인 <b>위치마다 자기장의 방향이 달라서</b> 바늘이 가리키는 방향도 달라요. (스스로 확인하기 2: ×)'],
+ ['전류의 방향을 반대로 바꾸면 자기장이 약해진다.','전류의 방향이 바뀌면 자기장의 <b>방향</b>이 반대로 바뀌어요. 세기는 그대로예요. (중단원 정리 1 (2): ×)'],
+ ['전선이 나침반 바늘을 움직이는 힘은 전기력이다.','전류가 만든 자기장 때문에 바늘에 작용하는 힘은 <b>자기력</b>이에요.'],
+ ['코일만 있으면 전류가 흐르지 않아도 자기장이 생긴다.','코일에 <b>전류가 흐를 때</b> 자기장이 생겨요. 스위치를 열면 바늘은 다시 북쪽을 가리켜요.'],
+ ['전류를 세게 하면 나침반 바늘이 반대쪽으로 돈다.','방향은 그대로이고, 자기장이 <b>세져서</b> 바늘이 전류가 만든 자기장 방향을 더 똑바로 가리켜요. 방향을 바꾸는 것은 전류의 <b>방향</b>이에요.'],
+ ['자기장은 자석에만 생긴다.','<b>전류가 흐르는 전선과 코일 주위</b>에도 자기장이 생겨요. 전자석과 전동기가 이 성질을 이용해요.'],
+ ['나침반을 많이 놓을수록 정확하니 바짝 붙여 놓는다.','나침반 바늘도 작은 자석이라 서로 영향을 줘요. 나침반끼리는 <b>적당한 거리</b>를 두어요.']
+];
+let K3=null,K4=null,K5=null; const K1={x:10,flip:false,ns:{th:0,w:0}}; const K2={on:false,ns:{th:0,w:0}}; const K6={on:false,lv:1,n:1};
+function k1Poles(){ const mx=60+K1.x*2.6; const nx=mx+70, sx=mx-70; return K1.flip?{n:sx,s:nx,mx}:{n:nx,s:sx,mx}; }
+function k1Deg(){ const P=k1Poles(), cx=470, cy=130; let bx=0,by=0; const f=(px,q)=>{ const dx=(cx-px)/UNIT, dy=0, r=Math.max(Math.abs(dx),.1); bx+=q*dx/r**3; }; f(P.n,1); f(P.s,-1); return Math.atan2(bx*.9,1)*180/Math.PI; }
+function k1Draw(){ const P=k1Poles(), mx=P.mx, nLeft=K1.flip; const box=$('k1Fig');
+  let s=`<svg viewBox="0 0 600 260" role="img" aria-label="나침반과 막대자석"><rect x="6" y="6" width="588" height="248" rx="18" fill="#f5f8ff" stroke="#d0d9ea" stroke-width="2.5"/>`;
+  s+=`<g transform="translate(${mx.toFixed(1)} 130)"><rect x="-90" y="-26" width="90" height="52" rx="6" fill="${nLeft?'#e03131':'#2f6fdb'}"/><rect x="0" y="-26" width="90" height="52" rx="6" fill="${nLeft?'#2f6fdb':'#e03131'}"/>`+txt(-45,11,nLeft?'N':'S',{s:28,c:'#fff',halo:0})+txt(45,11,nLeft?'S':'N',{s:28,c:'#fff',halo:0})+`</g>`;
+  s+=compassG(470,130,70,K1.ns.th,'');
+  s+=`<g transform="translate(560 70)">${arw(0,22,0,-22,'#495057',4)}${txt(0,42,'북',{s:15,c:'#495057'})}</g></svg>`;
+  box.innerHTML=s; purgeNeedles(box); regNeedle(box,box.querySelector('.ndl'),K1.ns,k1Deg); kick();
+  const d=Math.abs(k1Deg()), ip=$('k1Info');
+  ip.innerHTML=d<12?'자석이 멀리 있으면 자기력이 약해 바늘은 <b>지구 자기장</b> 때문에 거의 북쪽을 가리켜요.':`자석의 <b>${K1.flip?'S':'N'}극</b>이 가까워질수록 바늘에 작용하는 자기력이 세져서 바늘이 크게 돌아가요. 바늘의 N극이 가리키는 쪽이 이 자리의 <b>자기장 방향</b>이에요.${K1.flip?' (N극은 자석의 S극 쪽으로 끌려요)':' (N극은 자석의 N극에서 멀어지는 쪽을 가리켜요)'}`; }
+function k2Draw(){ const box=$('k2Fig'); box.innerHTML=wireTopSVG({on:K2.on,dir:1,I:5}); purgeNeedles(box); regNeedle(box,box.querySelector('.ndl'),K2.ns,()=>wireDeg(K2.on,1,5,1,1)); kick(); }
+function chainShow(id,on){ const els=[...$(id).children]; els.forEach(e=>e.classList.remove('show')); if(!on) return; els.forEach((e,i)=>setTimeout(()=>{ e.classList.add('show'); if(e.classList.contains('ch')) sfx('pop'); },REDUCED?0:i*260)); }
+function k5Update(){ const lv=K5.lv; $('k5Txt').textContent=LVN[lv]; const coil=LV[lv]*.88;
+  $('k5M').innerHTML=meter('🌀 전류가 만든 자기장의 세기',LV[lv],10,null,'#e8590c',LVN[lv])+meter('🌏 지구 자기장의 세기',K5.earth?1:0,10,null,'#868e96',K5.earth?'일정':'무시');
+  const d=degAt(K5,RING[6][0],RING[6][1]), tilt=Math.round(Math.abs(angW(d+90)));
+  $('k5Info').innerHTML=!K5.earth?'지구 자기장을 <b>무시</b>하면 전류의 세기를 바꾸어도 바늘의 <b>방향은 그대로</b>예요. 세기를 바꾸어도 방향이 같다면 세기 변화는 어떻게 알 수 있을까요? 실제 실험실에는 지구 자기장이 있어서 바늘의 기울기로 세기 변화를 알 수 있어요.':
+    lv<=2?`전류가 약하면 전류가 만든 자기장이 지구 자기장보다 <b>충분히 크지 않아</b> 바늘이 북쪽 쪽으로 <b>비스듬히</b> 기울어요. (코일 왼쪽 나침반이 약 ${tilt}° 기울어짐)`:`전류가 셀수록 <b>자기장이 세져서</b> 바늘이 전류가 만든 자기장 방향을 거의 그대로 가리켜요. (코일 왼쪽 나침반 기울기 약 ${tilt}°)`; }
+function k6Draw(){ const n=K6.on?(K6.lv===2?4:2)*(K6.n===2?2:1):0, box=$('k6Fig');
+  let s=`<svg viewBox="0 0 600 290" role="img" aria-label="전자석과 클립"><rect x="6" y="6" width="588" height="278" rx="18" fill="#f8f9ff" stroke="#d0d9ea" stroke-width="2.5"/>`;
+  s+=`<path d="M200,92 V40 H60 V160 M60,200 V250 H160 M220,250 H400 V92" fill="none" stroke="#5c6475" stroke-width="5" stroke-linejoin="round"/>`;
+  s+=battV(60,160,200,true,{w:40,fs:16});
+  s+=`<circle cx="160" cy="250" r="6" fill="#495057"/><circle cx="220" cy="250" r="6" fill="#495057"/><line class="sw-hit" x1="160" y1="250" x2="${K6.on?220:212}" y2="${K6.on?250:218}" stroke="#495057" stroke-width="8" stroke-linecap="round"/><rect class="sw-hit" x="140" y="210" width="100" height="60" fill="transparent"/>`+txt(190,282,'스위치',{s:14,c:'#5a5f80'});
+  if(K6.on) s+=`<path d="M200,92 V40 H60 V160 M60,200 V250 H160 M220,250 H400 V92" fill="none" stroke="#e8590c" stroke-width="5" class="flowdash"/>`;
+  s+=`<rect x="150" y="98" width="320" height="20" rx="6" fill="#adb5bd"/><path d="M470,98 l28,10 l-28,10z" fill="#868e96"/><rect x="140" y="92" width="16" height="32" rx="4" fill="#868e96"/>`;
+  const turns=K6.n===2?18:9; for(let k=0;k<turns;k++){ const x=200+k*(200/(turns-1)); s+=`<ellipse cx="${x.toFixed(1)}" cy="108" rx="5" ry="17" fill="none" stroke="${K6.on?'#d9480f':'#b5651d'}" stroke-width="3.2"/>`; }
+  s+=txt(300,82,'철못 + 코일',{s:16,c:'#5a5f80'});
+  for(let k=0;k<8;k++){ const x=230+k*28, att=k<n, ty=att?-(118-(124+(k%2)*6)+100):0;
+    s+=`<g class="clip" style="transform:translate(0px,${att?(-104+(k%2)*8):0}px)"><path d="M${x},230 v-14 a6,6 0 0 1 12,0 v18 a4,4 0 0 1 -8,0 v-14" fill="none" stroke="#6c7a91" stroke-width="3" stroke-linecap="round"/></g>`; }
+  s+=txt(340,272,'클립',{s:14,c:'#5a5f80'});
+  box.innerHTML=s+`</svg>`; box.querySelectorAll('.sw-hit').forEach(e=>e.addEventListener('click',()=>k6Toggle()));
+  $('k6Info').innerHTML=K6.on?`철못이 <b>자석</b>이 되어 클립 <b>${n}개</b>를 끌어당겨요. ${K6.lv===2||K6.n===2?'전류가 셀수록, 감은 수가 많을수록 자기장이 세져 더 많이 붙어요.':'전류를 세게 하거나 더 많이 감아 보세요.'}`:'스위치를 열면 전류가 흐르지 않아 철못이 자석의 성질을 잃고 클립이 떨어져요. 전자석은 <b>전류가 흐를 때만</b> 자석이 돼요.'; }
+function k6Toggle(){ K6.on=!K6.on; sfx(K6.on?'attract':'thud'); $('k6Btn').textContent=K6.on?'🔘 스위치 열기':'🔘 스위치 닫기'; k6Draw(); }
+function k3Info(i){ const p=RING[i], d=degAt(K3,p[0],p[1]); const ip=$('k3Info');
+  ip.innerHTML=!K3.on?'스위치가 열려 있어 코일에 전류가 흐르지 않아요. 바늘은 지구 자기장 때문에 모두 <b>북쪽(↑)</b>을 가리켜요.':`이 나침반의 N극은 <b>${DIRW[dirIdx(d)]}</b>을 가리켜요 → 이 자리의 자기장 방향은 <b>${DIRA[dirIdx(d)]}</b>쪽이에요. 다른 나침반도 눌러 보세요. 놓인 <b>위치마다 방향이 달라요</b>!`; flash(ip); }
+function buildConcepts(){
+  const box=$('conceptCards'); const seen=lsGet('seen',{});
+  box.innerHTML=CONCEPTS.map((c,i)=>`<div class="card concept-card rise-in${seen[i]?' seen':''}" style="--i:${i+1}" data-i="${i}">
+    <div class="head" role="button" tabindex="0"><span class="num">${i+1}</span><strong>${c.t}</strong><span class="chev">▾</span></div>
+    <div class="concept-body"><div>${c.html}</div></div></div>`).join('');
+  box.querySelectorAll('.concept-card>.head').forEach(h=>h.addEventListener('click',()=>{
+    const card=h.parentElement, i=+card.dataset.i, open=!card.classList.contains('open');
+    card.classList.toggle('open',open); sfx(open?'pop':'tap');
+    if(open){ card.classList.add('seen'); const s=lsGet('seen',{}); s[i]=1; lsSet('seen',s); setTimeout(kick,60); setTimeout(kick,500); }
+  }));
+  $('mythGrid').innerHTML=MYTHS.map((m,i)=>`<div class="myth rise-in" style="--i:${i+5}"><div class="no">❌ ${m[0]}</div><div class="tapme">👆 눌러서 바로잡기</div><div class="yes">✅ ${m[1]}</div></div>`).join('');
+  $('mythGrid').querySelectorAll('.myth').forEach(m=>m.addEventListener('click',()=>{ if(!m.classList.contains('open')){ m.classList.add('open'); sfx('correct'); burstAt(m,{count:14,speed:6,size:6}); } }));
+  // 1
+  k1Draw(); $('k1X').addEventListener('input',e=>{ K1.x=+e.target.value; k1Draw(); }); $('k1Flip').addEventListener('click',()=>{ K1.flip=!K1.flip; sfx('repel'); k1Draw(); });
+  // 2
+  k2Draw(); $('k2Btn').addEventListener('click',()=>{ K2.on=!K2.on; sfx(K2.on?'zap':'thunk'); if(K2.on) setTimeout(()=>sfx('needle'),150); $('k2Btn').textContent=K2.on?'⏻ 전류 끊기':'⚡ 전류 흘리기'; k2Draw(); chainShow('k2Chain',K2.on); });
+  // 3
+  K3=makeBoard('k3Fig',{on:false,lv:4}); $('k3Fig').addEventListener('click',e=>{ const g=e.target.closest('.cmp'); if(!g) return; sfx('sparkle'); const i=+g.dataset.ci; k3Info(i); g.animate([{transform:g.getAttribute('transform')+' scale(1)'},{transform:g.getAttribute('transform')+' scale(1.15)'},{transform:g.getAttribute('transform')+' scale(1)'}],{duration:380}); });
+  $('k3Btn').addEventListener('click',()=>{ K3.set({on:!K3.on}); sfx(K3.on?'switch':'thunk'); if(K3.on) setTimeout(()=>sfx('needle'),140); $('k3Btn').textContent=K3.on?'🔘 스위치 열기':'🔘 스위치 닫기';
+    $('k3Info').innerHTML=K3.on?'바늘들이 코일 둘레를 따라 <b>저마다 다른 방향</b>으로 돌아갔어요! 코일 주위에 <b>자기장</b>이 생긴 거예요. 나침반을 하나씩 눌러 보세요.':'스위치를 열면 자기장이 사라져 바늘이 다시 북쪽을 가리켜요.'; flash($('k3Info')); });
+  // 4
+  K4=makeBoard('k4Fig',{on:true,lv:4}); $('k4Btn').addEventListener('click',()=>{ K4.set({dir:-K4.dir}); sfx('switch'); setTimeout(()=>sfx('needle'),140); chainShow('k4Chain',true); });
+  // 5
+  K5=makeBoard('k5Fig',{on:true,lv:1}); k5Update();
+  $('k5Lv').addEventListener('input',e=>{ K5.set({lv:+e.target.value}); sfx('knob'); k5Update(); });
+  $('k5Earth').addEventListener('click',()=>{ const on=!K5.earth; K5.set({earth:on}); $('k5Earth').classList.toggle('on',on); $('k5Earth').textContent=on?'🌏 지구 자기장 고려':'🌏 지구 자기장 무시'; sfx('tap'); k5Update(); });
+  // 6
+  k6Draw(); $('k6Btn').addEventListener('click',k6Toggle);
+  bindChips('k6Lv',v=>{ K6.lv=+v; sfx('knob'); k6Draw(); }); bindChips('k6N',v=>{ K6.n=+v; sfx('tap'); k6Draw(); });
+}
+
+/* ============ 탐구 공통 ============ */
+let curTab='plan';
+function setTab(t){
+  curTab=t; sfx('tap');
+  document.querySelectorAll('#expTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  document.querySelectorAll('#screen-experiment .tabpane').forEach(p=>p.classList.toggle('active',p.id==='tab-'+t));
+  const tb=$('expTabs').getBoundingClientRect().top+window.scrollY; if(window.scrollY>tb-90) window.scrollTo(0,Math.max(0,tb-90));
+  lsSet('tab',t); kick(); setTimeout(kick,80);
+}
+function bindChips(id,fn){ $(id).querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{ if(fn(c.dataset.v,c)===false) return; $(id).querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)); })); }
+function makePred(boxId,key,items){
+  const st=lsGet(key,{}); const box=$(boxId);
+  box.innerHTML=`<h4 style="margin:0 0 4px">🔮 실험 전에 예측해 보기</h4>`+items.map((it,i)=>`<div class="pq">${i+1}. ${it.q} <span class="mark" id="${boxId}-m${i}"></span></div><div class="toggle" data-pi="${i}">${it.opts.map(o=>`<button class="chip${st[i]===o?' on':''}" data-v="${o}">${o}</button>`).join('')}</div>`).join('')+`<div class="btn-row" style="padding-top:8px"><button class="btn small" id="${boxId}-chk">예측 확인하기</button></div>`;
+  box.querySelectorAll('[data-pi]').forEach(g=>g.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{ const i=+g.dataset.pi; st[i]=c.dataset.v; lsSet(key,st); g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)); $(boxId+'-m'+i).textContent=''; sfx('tap'); })));
+  $(boxId+'-chk').addEventListener('click',()=>{ let ok=0,miss=0;
+    if(items.some((it,i)=>!st[i])){ toast('모든 문항을 예측해 주세요'); sfx('tap'); return; }
+    items.forEach((it,i)=>{ const m=$(boxId+'-m'+i); if(!it.done()){ miss++; m.textContent='⏳ 실험 전'; m.style.color='#8a94b2'; return; } const g=st[i]===it.ans; if(g) ok++; m.textContent=g?'✔ 맞았어요':'✖ 실제: '+it.ans; m.style.color=g?'#12a874':'#e5484d'; });
+    if(miss){ toast('⏳ 아직 하지 않은 실험이 있어요. 실험한 뒤 다시 확인해요'); sfx('tap'); return; }
+    if(ok===items.length){ sfx('fanfare'); fireworks(); toast('🎯 예측 '+ok+'개 모두 적중!'); } else { sfx('correct'); toast(`예측 ${ok}/${items.length} 적중! 결과로 다시 생각해 봐요`); burstAt($(boxId+'-chk'),{count:16,speed:6}); } });
+}
+function flash(el){ if(!el) return; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+
+/* ============ 탐구 ① 실험 장치 ============ */
+const LAB=Object.assign({step:1,wired:false,seen:{on:false,rev:false,lv:{}},rec:{}},lsGet('lab',{})); LAB.seen.lv=LAB.seen.lv||{};
+let LB=null, labOnT=0, labHotShown=false, labAuto=null;
+function labSave(){ lsSet('lab',{step:LAB.step,wired:LAB.wired,seen:LAB.seen,rec:LAB.rec}); }
+const BS=470/460, POST_TL=[290+40*BS,10+40*BS], POST_BR=[290+420*BS,10+420*BS];
+function labWrap(inner,B){ const d=B.dir, on=B.on, w=LAB.wired, PL=80, PR=140;
+  const ax=d>0?PR:PL, bx=d>0?PL:PR;
+  const pA=`M${ax},292 V360 H250 V${POST_TL[1].toFixed(1)} H${POST_TL[0].toFixed(1)}`, pB1=`M${bx},292 V500 H200`, pB2=`M270,500 H${POST_BR[0].toFixed(1)} V${POST_BR[1].toFixed(1)}`;
+  let s=`<svg viewBox="0 0 790 520" role="img" aria-label="전원 장치, 저항, 스위치, 코일과 나침반 실험 장치">`;
+  s+=`<rect x="0" y="0" width="790" height="520" rx="18" fill="#fafbff"/>`;
+  s+=`<svg x="290" y="10" width="470" height="470" viewBox="0 0 460 460">${inner}</svg>`;
+  // 전원 장치
+  s+=`<rect x="16" y="110" width="180" height="190" rx="14" fill="#343a40"/><rect x="16" y="110" width="180" height="22" rx="10" fill="#f76707"/>`+txt(106,127,'전원 장치',{s:15,c:'#fff',halo:0});
+  s+=`<rect x="30" y="144" width="152" height="54" rx="8" fill="#0b1a12" stroke="#495057" stroke-width="2"/>`;
+  const lit=on&&w; for(let k=1;k<=5;k++) s+=`<rect x="${38+(k-1)*28}" y="176" width="22" height="14" rx="3" fill="${lit&&k<=B.lv?'#69db7c':'#1f3a2a'}"/>`;
+  s+=`<text x="106" y="168" text-anchor="middle" font-size="17" font-weight="900" fill="${lit?'#8ce99a':'#2b4a36'}" font-family="monospace">${lit?'ON · 세기 '+B.lv:'OFF'}</text>`;
+  s+=`<circle cx="160" cy="226" r="15" fill="#868e96" stroke="#212529" stroke-width="3"/><line x1="160" y1="226" x2="${(160+11*Math.sin((-120+B.lv*48)*Math.PI/180)).toFixed(1)}" y2="${(226-11*Math.cos((-120+B.lv*48)*Math.PI/180)).toFixed(1)}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`+txt(160,254,'세기',{s:12,c:'#ced4da',halo:0});
+  s+=`<circle cx="${PL}" cy="282" r="11" fill="#e03131" stroke="#fff" stroke-width="2"/><circle cx="${PR}" cy="282" r="11" fill="#212529" stroke="#adb5bd" stroke-width="2"/>`+txt(PL-26,288,'(+)',{s:15,c:'#ff8787',halo:0})+txt(PR-26,288,'(−)',{s:15,c:'#ced4da',halo:0});
+  // 저항
+  if(w){ const cls=B.justWired?' class="m-draw"':''; s+=`<path d="${pA}" fill="none" stroke="#5c6475" stroke-width="5" stroke-linejoin="round"${cls}/><path d="${pB1}" fill="none" stroke="#5c6475" stroke-width="5" stroke-linejoin="round"${cls}/><path d="${pB2}" fill="none" stroke="#5c6475" stroke-width="5" stroke-linejoin="round"${cls}/>`; }
+  else s+=`<path d="${pA}" fill="none" stroke="#ced4da" stroke-width="4" stroke-dasharray="6 8"/><path d="${pB1}" fill="none" stroke="#ced4da" stroke-width="4" stroke-dasharray="6 8"/><path d="${pB2}" fill="none" stroke="#ced4da" stroke-width="4" stroke-dasharray="6 8"/>`;
+  s+=`<rect x="236" y="150" width="28" height="70" rx="5" fill="#f1e3b5" stroke="#b08a2e" stroke-width="2.5"/><rect x="236" y="168" width="28" height="6" fill="#b08a2e"/><rect x="236" y="196" width="28" height="6" fill="#b08a2e"/>`+txt(214,190,'저항',{s:16,c:'#7a5a1a',a:'end'});
+  // 스위치
+  s+=`<rect x="186" y="508" width="98" height="10" rx="4" fill="#dee2e6"/><circle cx="200" cy="500" r="7" fill="#495057"/><circle cx="270" cy="500" r="7" fill="#495057"/>`;
+  s+=on?`<line x1="200" y1="500" x2="270" y2="500" stroke="#343a40" stroke-width="8" stroke-linecap="round"/>`:`<line x1="200" y1="500" x2="258" y2="462" stroke="#343a40" stroke-width="8" stroke-linecap="round"/>`;
+  s+=txt(235,456,'스위치',{s:15,c:'#5a5f80'})+`<rect class="sw-hit" x="176" y="440" width="120" height="80" fill="transparent"/>`;
+  if(on&&w){ const sp=(1.9/(.6+B.lv*.35)).toFixed(2); s+=`<path d="${pA}" fill="none" stroke="#e8590c" stroke-width="5" class="flowdash${d>0?' rev':''}" style="animation-duration:${sp}s"/><path d="${pB1}" fill="none" stroke="#e8590c" stroke-width="5" class="flowdash${d>0?'':' rev'}" style="animation-duration:${sp}s"/><path d="${pB2}" fill="none" stroke="#e8590c" stroke-width="5" class="flowdash${d>0?'':' rev'}" style="animation-duration:${sp}s"/>`; }
+  if(!w) s+=`<g class="sw-hit" data-wire="1"><rect x="20" y="340" width="220" height="60" rx="14" fill="#fff4e6" stroke="#ffa94d" stroke-width="3"/>`+txt(130,378,'🔌 눌러서 회로 연결',{s:18,c:'#b35300',halo:0})+`</g>`;
+  return s+`</svg>`; }
+const L_STEPS=[['과정 1','회로 연결'],['과정 2','스위치 닫기'],['과정 3','전류 방향 바꾸기'],['과정 4','전류 세기 바꾸기']];
+const L_CAP=['<b>과정 1.</b> 에나멜선을 여러 번 감아 만든 코일, 스위치, 저항을 전원 장치에 연결해요. 장치의 <b>🔌 버튼</b>이나 <b>다음 단계 ▶</b>를 눌러요. (코일을 여러 번 감는 까닭: 감은 수가 많을수록 코일 주위의 자기장이 세요)',
+ '<b>과정 2.</b> 코일 주위에 나침반을 놓고 <b>스위치를 닫았을 때</b> 나침반 바늘의 N극이 가리키는 방향을 관찰해요. 닫기 전과 닫은 후를 비교해 보세요.',
+ '<b>과정 3.</b> 과정 2에서 <b>전류의 방향만</b> 반대로 바꾸고(전원 장치에 연결한 집게를 서로 바꿈) 나침반 바늘의 N극이 가리키는 방향을 관찰해요.',
+ '<b>과정 4.</b> 과정 3에서 <b>전류의 세기</b>를 변화시키며 나침반 바늘의 N극이 가리키는 방향을 관찰해요. 아주 약하게부터 아주 세게까지 바꿔 보세요.'];
+function labSteps(){ const done=[LAB.wired,LAB.seen.on,LAB.seen.rev,Object.keys(LAB.seen.lv).length>=2];
+  $('lSteps').innerHTML=L_STEPS.map((s,i)=>`<div class="st${done[i]?' done':''}${LAB.step===i+1?' now':''}">${s[0]} · ${s[1]}</div>`).join('');
+  $('lCap').innerHTML=L_CAP[LAB.step-1]; $('lNext').textContent=LAB.step<4?'다음 단계 ▶':'✔ 마지막 단계'; }
+function labDesc(B){ if(!B.on) return '모두 <b>북쪽(↑)</b>을 가리킨다';
+  const dl=degAt(B,RING[6][0],RING[6][1]), dt=degAt(B,RING[0][0],RING[0][1]), tilt=Math.abs(angW(dl-(B.dir>0?-90:90)));
+  return `왼쪽·오른쪽 N극 <b>${DIRA[dirIdx(dl)]}</b>, 위·아래 N극 <b>${DIRA[dirIdx(dt)]}</b> — ${tilt>25?'바늘이 북쪽으로 <b>비스듬히</b> 기울어 있다':'위치마다 방향이 다르다'}`; }
+function labRecord(){ const B=LB; if(!LAB.wired) return; let key, proc;
+  if(!B.on){ key='off'; proc='과정 2 (닫기 전)'; } else { key=(B.dir>0?'u':'d')+B.lv; proc=B.dir>0?(LAB.seen.rev?'과정 4':'과정 2'):(Object.keys(LAB.seen.lv).length>=1&&LAB.step>=4?'과정 4':'과정 3'); }
+  const isNew=!LAB.rec[key]; LAB.rec[key]={proc,dir:B.on?(B.dir>0?'↑':'↓'):'—',lv:B.on?LVN[B.lv]:'—',desc:labDesc(B),t:Date.now()}; labSave(); labTable(isNew?key:null); }
+function labTable(newKey){ const rows=Object.entries(LAB.rec).sort((a,b)=>a[1].t-b[1].t);
+  $('lTable').innerHTML=`<tr><th>과정</th><th>전류의 방향</th><th>전류의 세기</th><th>나침반 바늘의 N극</th></tr>`+(rows.length?rows.map(([k,r])=>`<tr><td${k===newKey?' class="new"':''}>${r.proc}</td><td>${r.dir}</td><td>${r.lv}</td><td style="text-align:left">${r.desc}</td></tr>`).join(''):`<tr><td colspan="4" class="muted">회로를 연결하고 스위치를 눌러 관찰해 보세요.</td></tr>`); }
+function labUI(){ const B=LB; $('lSw').textContent=B.on?'🔘 스위치 열기':'🔘 스위치 닫기'; $('lSw').disabled=!LAB.wired; $('lDir').textContent=B.dir>0?'전류 ↑ (그림에서 코일 오른쪽 화살표 위쪽)':'전류 ↓ (반대 방향)';
+  $('lLvTxt').textContent=LVN[B.lv]; $('lLv').value=B.lv;
+  const m=$('lMsg'); m.innerHTML=!LAB.wired?'🔌 먼저 회로를 연결해요.':!B.on?'스위치가 열려 있어요. 코일에 전류가 흐르지 않아 나침반 바늘은 지구 자기장 때문에 <b>북쪽</b>을 가리켜요.':
+    `⚡ 전류가 흐르고 있어요 (${B.dir>0?'↑':'↓'}, ${LVN[B.lv]}). 나침반 바늘이 <b>놓인 위치마다 다른 방향</b>을 가리켜요 — 코일 주위에 <b>자기장</b>이 생겼어요!${B.lv<=2?' 전류가 약해서 바늘이 북쪽으로 비스듬히 기울어 있어요.':''}`; }
+function labApply(p,silent){ const B=LB, wasOn=B.on, oldDir=B.dir, oldLv=B.lv; B.justWired=!!p.justWired; Object.assign(B,p); if(!B.on){ B.hot=false; } B.render(); B.justWired=false;
+  if(B.on){ LAB.seen.lv[B.lv]=1; if(B.dir>0) LAB.seen.on=true; else LAB.seen.rev=true; }
+  if(!silent){ if(B.on!==wasOn){ sfx(B.on?'switch':'thunk'); if(B.on) setTimeout(()=>sfx('needle'),150); } else if(B.on&&B.dir!==oldDir){ sfx('needle'); } else if(B.lv!==oldLv) sfx('knob'); }
+  if(B.on||wasOn) setTimeout(labRecord,900);
+  labSave(); labUI(); labSteps(); }
+function labWire(){ if(LAB.wired) return; LAB.wired=true; sfx('connect'); setTimeout(()=>sfx('connect'),350); labApply({justWired:true},true); toast('🔌 회로를 연결했어요! 이제 스위치를 닫아 보세요'); if(LAB.step===1){ LAB.step=2; labSteps(); } }
+function labNext(){ stopAuto(); const B=LB;
+  if(LAB.step===1){ labWire(); return; }
+  if(LAB.step===2){ if(!B.on||B.dir<0){ labApply({on:true,dir:1}); } LAB.step=3; labSave(); labSteps(); return; }
+  if(LAB.step===3){ if(B.dir>0||!B.on) labApply({on:true,dir:-1}); LAB.step=4; labSave(); labSteps(); return; }
+  if(LAB.step===4){ const nl=B.lv>1?B.lv-1:5; labApply({on:true,lv:nl}); toast('⚡ 전류의 세기: '+LVN[nl]); }
+}
+function stopAuto(){ if(labAuto){ labAuto.forEach(clearTimeout); labAuto=null; $('lAuto').textContent='⏩ 자동 재생'; } }
+function labAutoPlay(){ if(labAuto){ stopAuto(); return; } $('lAuto').textContent='⏸ 멈추기';
+  const seq=[[0,()=>{ labApply({on:false,dir:1,lv:4},true); LAB.step=1; labSteps(); }],[700,()=>{ if(!LAB.wired) labWire(); else { LAB.step=2; labSteps(); } }],[2200,()=>{ LAB.step=2; labApply({on:true,dir:1}); labSteps(); }],[5200,()=>{ LAB.step=3; labApply({on:true,dir:-1}); labSteps(); }],
+    [8200,()=>{ LAB.step=4; labApply({lv:3}); labSteps(); }],[9800,()=>labApply({lv:2})],[11400,()=>labApply({lv:1})],[13400,()=>labApply({lv:5})],[15400,()=>{ labApply({on:false}); toast('✅ 관찰 끝! 스위치를 열어 두었어요 (안전)'); stopAuto(); }]];
+  labAuto=seq.map(([t,f])=>setTimeout(f,REDUCED?t/3:t)); }
+function heatTask(dt){ if(!LB) return false; if(LB.on&&LAB.wired&&visible(LB.host)){ labOnT+=dt; if(labOnT>14&&!LB.hot){ LB.hot=true; LB.render(); $('lHeat').classList.remove('hidden'); if(!labHotShown){ labHotShown=true; sfx('heat'); toast('🔥 코일이 뜨거워졌어요! 관찰 후 스위치를 열어요'); } } return true; }
+  if(!LB.on){ labOnT=0; if(!$('lHeat').classList.contains('hidden')) $('lHeat').classList.add('hidden'); } return false; }
+
+/* ============ 탐구 ② 결과 그리기 ============ */
+const D_CASES=[['p2','과정 2',{on:true,dir:1,lv:4},'<b>과정 2</b> — 스위치를 닫았을 때 (전류 ↑). 탐구 ①에서 본 모습을 떠올려 그려 보세요.'],['p3','과정 3',{on:true,dir:-1,lv:4},'<b>과정 3</b> — 전류의 방향만 반대로 바꾸었을 때 (전류 ↓).'],['p4','과정 4',{on:true,dir:-1,lv:5},'<b>과정 4</b> — 과정 3에서 전류를 더 세게 했을 때. 전류에 의한 자기장이 충분히 크면 방향은 어떻게 될까요?']];
+const DRAW=Object.assign({c:'p2',ang:{}},lsGet('draw',{}));
+let DP=null;
+function drawSave(){ lsSet('draw',{c:DRAW.c,ang:DRAW.ang}); }
+function drawRender(){ const c=D_CASES.find(x=>x[0]===DRAW.c), st=Object.assign({src:'coil',earth:true},c[2]); const a=DRAW.ang[DRAW.c]||(DRAW.ang[DRAW.c]=RING.map(()=>0));
+  $('dCap').innerHTML=c[3];
+  $('dPad').innerHTML=`<svg viewBox="0 0 460 460" role="img" aria-label="결과 그리기 판">${boardInner({on:true,dir:st.dir,lv:st.lv,comps:RING,deg:a,r:32})}</svg>`; $('dMark').textContent=''; }
+function drawCheck(){ const c=D_CASES.find(x=>x[0]===DRAW.c), st=Object.assign({src:'coil',earth:true},c[2]), a=DRAW.ang[DRAW.c]; let ok=0; const svg=$('dPad').querySelector('svg');
+  svg.querySelectorAll('.dmk').forEach(e=>e.remove());
+  RING.forEach((p,i)=>{ const t=degAt(st,p[0],p[1]), g=Math.abs(angW(a[i]-t))<=35; if(g) ok++;
+    svg.insertAdjacentHTML('beforeend',`<g class="dmk">${g?'':`<g transform="translate(${p[0]} ${p[1]}) rotate(${t.toFixed(1)})"><path d="M0,-34 L7,-18 L-7,-18Z" fill="#12a874" opacity=".9"/></g>`}<circle cx="${p[0]+26}" cy="${p[1]-26}" r="12" fill="${g?'#12a874':'#e5484d'}"/>${txt(p[0]+26,p[1]-20,g?'✔':'✖',{s:15,c:'#fff',halo:0})}</g>`); });
+  const m=$('dMark'); m.textContent=`${ok} / 8 맞음`; m.style.color=ok===8?'#12a874':'#e5484d';
+  if(ok===8){ sfx('fanfare'); fireworks(); toast('🎯 '+D_CASES.find(x=>x[0]===DRAW.c)[1]+' 그림 완벽해요!'); const s=lsGet('drawOk',{}); s[DRAW.c]=1; lsSet('drawOk',s); }
+  else { sfx('wrong'); toast('초록 ▲ 표시가 실제 N극 방향이에요. 다시 맞춰 보세요'); } }
+
+/* ============ 탐구 ③ 자기장 지도 ============ */
+const MAP=Object.assign({src:'coil',on:true,dir:1,earth:true,comps:null},lsGet('map',{}));
+let MB=null;
+function mapSave(){ lsSet('map',{src:MAP.src,on:MAP.on,dir:MAP.dir,earth:MAP.earth,comps:MB?MB.comps:MAP.comps}); }
+function mapBlocked(x,y){ if(x<34||x>426||y<34||y>426) return true; if(MAP.src==='coil'&&Math.abs(x-CX)<34&&Math.abs(y-CY)<CA+26) return true; if(MAP.src==='coil'&&(Math.hypot(x-40,y-40)<34||Math.hypot(x-420,y-420)<34)) return true; if(MAP.src==='magnet'&&Math.abs(x-CX)<122&&Math.abs(y-CY)<44) return true; return false; }
+function mapFix(){ MB.comps=MB.comps.filter(p=>!mapBlocked(p[0],p[1])); MB.ns=MB.comps.map(()=>null).map((_,i)=>null); }
+function mapMsg(){ $('mCount').textContent=`나침반 ${MB.comps.length}개`; const m=$('mMsg');
+  m.innerHTML=MB.comps.length<3?'👆 판의 빈 곳을 눌러 나침반을 놓아 보세요. (가득 놓기도 있어요)':MAP.src==='magnet'?'막대자석 주위: 바늘의 N극이 <b>N극에서 나와 S극 쪽으로</b> 이어지는 모양으로 배열돼요.':!MAP.on?'전류가 흐르지 않아요. 바늘이 모두 북쪽을 가리켜요.':`전류가 흐르는 코일 주위: 코일을 가로지르는 줄에서는 바늘이 모두 <b>${MAP.dir>0?'←':'→'}</b>, 코일 위·아래 끝(전선이 판을 뚫는 점) 둘레에서는 바늘이 그 점을 <b>빙 둘러싸듯</b> 배열돼요.${MAP.earth?'':' (지구 자기장 무시 중)'}`; }
+function mapRender(){ Object.assign(MB,{src:MAP.src,on:MAP.on,dir:MAP.dir,earth:MAP.earth}); MB.render(); mapMsg(); $('mCoilCtl').style.display=MAP.src==='coil'?'':'none'; $('mDir').textContent=MAP.dir>0?'전류 ↑':'전류 ↓'; mapSave(); }
+function mapFill(){ const out=[]; for(let y=40;y<=420;y+=54) for(let x=40;x<=420;x+=54){ if(!mapBlocked(x,y)) out.push([x,y]); } MB.comps=out; MB.ns=[]; sfx('sparkle'); mapRender(); burstAt($('mRig'),{count:20,speed:6}); }
+
+/* ============ 탐구 ④ 전선과 나침반 ============ */
+const WIRE=Object.assign({lv:0,dir:1,d:1,n:1,rec:[]},lsGet('wire',{})); WIRE.lv=0;
+const WNS={th:0,w:0}; const W_COL={1:'#e03131',2:'#f08c00',3:'#3b5bdb'}; const W_DN=['','가깝게','중간','멀게'];
+function wireSave(){ lsSet('wire',{dir:WIRE.dir,d:WIRE.d,n:WIRE.n,rec:WIRE.rec}); }
+function wireAngle(){ return wireDeg(WIRE.lv>0,WIRE.dir,WIRE.lv,WIRE.n,WIRE.d); }
+function wireDraw(){ const box=$('wTop'); box.innerHTML=wireTopSVG({on:WIRE.lv>0,dir:WIRE.dir,I:WIRE.lv,far:WIRE.d>1,badge:WIRE.n>1?'3번 감음':''}); purgeNeedles(box); regNeedle(box,box.querySelector('.ndl'),WNS,wireAngle);
+  $('wSide').innerHTML=wireSideSVG({dist:WIRE.d,n:WIRE.n}); $('wLvTxt').textContent=LVN[WIRE.lv];
+  const a=Math.round(Math.abs(wireAngle())); $('wRead').innerHTML=WIRE.lv?`바늘이 북쪽에서 <b>${a}°</b> ${WIRE.dir>0?'서쪽(왼쪽)':'동쪽(오른쪽)'}으로 돌아갔어요`:'전류가 흐르지 않아요 — 바늘이 북쪽을 가리켜요'; kick(); }
+function wireGraph(){ const series=[1,2,3].map(d=>({pts:WIRE.rec.filter(r=>r.d===d&&r.n===1).map(r=>[r.lv,r.a]),color:W_COL[d],line:true,origin:true}));
+  const s3=WIRE.rec.filter(r=>r.n===3).map(r=>[r.lv,r.a]); if(s3.length) series.push({pts:s3,color:'#7048e8',line:true,dash:true,shape:'sq',origin:true});
+  $('wGraph').innerHTML=graphSVG({W:560,H:330,xmax:5,ymax:90,xticks:[1,2,3,4,5],yticks:[30,60,90],xlabel:'전류의 세기 →',ylabel:'바늘이 돌아간 각도(°)',series,aria:'전류의 세기와 바늘이 돌아간 각도 그래프',legend:[['가깝게',W_COL[1]],['중간',W_COL[2]],['멀게',W_COL[3]]].concat(s3.length?[['3번 감기','#7048e8','sq']]:[])});
+  $('wTable').innerHTML=`<tr><th>전류의 세기</th><th>거리</th><th>전선</th><th>방향</th><th>돌아간 각도</th></tr>`+(WIRE.rec.length?WIRE.rec.slice().sort((a,b)=>a.d-b.d||a.n-b.n||a.lv-b.lv).map(r=>`<tr><td>${LVN[r.lv]}</td><td>${W_DN[r.d]}</td><td>${r.n>1?'3번 감기':'1가닥'}</td><td>${r.dir>0?'↑':'↓'}</td><td><b>${r.a}°</b></td></tr>`).join(''):`<tr><td colspan="5" class="muted">조건을 정하고 📌 기록하기를 눌러요.</td></tr>`); }
+function wireRec(){ if(!WIRE.lv){ toast('⚡ 먼저 전류를 흘려 주세요'); sfx('tap'); return; } const a=Math.round(Math.abs(wireAngle()));
+  WIRE.rec=WIRE.rec.filter(r=>!(r.lv===WIRE.lv&&r.d===WIRE.d&&r.n===WIRE.n)); WIRE.rec.push({lv:WIRE.lv,d:WIRE.d,n:WIRE.n,dir:WIRE.dir,a}); wireSave(); wireGraph(); sfx('beep'); floatAt($('wRec'),'+기록 '+a+'°','#e8590c'); }
+
+function buildExperiments(){
+  // ① 예측
+  makePred('lPred','lpred',[
+    {q:'스위치를 닫으면 코일 주위 나침반 바늘은?',opts:['움직인다','그대로다'],ans:'움직인다',done:()=>LAB.seen.on||LAB.seen.rev},
+    {q:'전류의 방향을 바꾸면 바늘의 N극이 가리키는 방향은?',opts:['반대로 바뀐다','변하지 않는다','모두 북쪽을 가리킨다'],ans:'반대로 바뀐다',done:()=>LAB.seen.on&&LAB.seen.rev},
+    {q:'전류를 세게 하면 코일 주위 자기장의 세기는?',opts:['세진다','약해진다','변하지 않는다'],ans:'세진다',done:()=>Object.keys(LAB.seen.lv).length>=2}]);
+  LB=makeBoard('lRig',{on:false,dir:1,lv:4,wrap:labWrap,aria:'실험 장치',startNorth:true});
+  $('lRig').addEventListener('click',e=>{ const h=e.target.closest('.sw-hit'); if(!h) return; stopAuto(); if(h.dataset.wire||!LAB.wired){ labWire(); return; } labApply({on:!LB.on}); if(LAB.step===2&&LB.on) {} });
+  $('lSw').addEventListener('click',()=>{ stopAuto(); if(!LAB.wired){ labWire(); return; } labApply({on:!LB.on}); });
+  $('lRev').addEventListener('click',()=>{ stopAuto(); if(!LAB.wired){ toast('🔌 먼저 회로를 연결해요'); return; } labApply({dir:-LB.dir}); sfx('connect'); toast(LB.on?'🔄 집게를 바꾸어 전류의 방향을 반대로!':'🔄 전류의 방향을 바꾸었어요. 스위치를 닫아 보세요'); if(LAB.step===3&&!LB.on){} });
+  $('lLv').addEventListener('input',e=>{ stopAuto(); labApply({lv:+e.target.value}); });
+  $('lNext').addEventListener('click',labNext); $('lAuto').addEventListener('click',labAutoPlay);
+  $('lReset').addEventListener('click',()=>{ stopAuto(); Object.assign(LAB,{step:1,wired:false,seen:{on:false,rev:false,lv:{}},rec:{}}); labOnT=0; labApply({on:false,dir:1,lv:4,hot:false},true); labTable(); sfx('peel'); });
+  labUI(); labSteps(); labTable(); addTask(heatTask);
+  // ② 그리기
+  const ce=$('dCase'); ce.innerHTML=D_CASES.map(c=>`<button class="chip${c[0]===DRAW.c?' on':''}" data-v="${c[0]}">${c[1]}</button>`).join('');
+  bindChips('dCase',v=>{ DRAW.c=v; drawSave(); sfx('tap'); drawRender(); }); drawRender();
+  $('dPad').addEventListener('click',e=>{ const g=e.target.closest('.cmp'); if(!g) return; const i=+g.dataset.ci, a=DRAW.ang[DRAW.c]; a[i]=Math.round(((a[i]||0)+45)%360); drawSave(); sfx('tick');
+    g.querySelector('.ndl').setAttribute('transform','rotate('+a[i]+')'); const mk=$('dPad').querySelectorAll('.dmk'); mk.forEach(m=>m.remove()); $('dMark').textContent=''; });
+  $('dReset').addEventListener('click',()=>{ DRAW.ang[DRAW.c]=RING.map(()=>0); drawSave(); sfx('peel'); drawRender(); });
+  $('dCheck').addEventListener('click',drawCheck);
+  // ③ 지도
+  MB=makeBoard('mRig',{src:MAP.src,on:MAP.on,dir:MAP.dir,earth:MAP.earth,lv:4,r:20,place:true,comps:(MAP.comps||RING.map(p=>p.slice())).filter(p=>!mapBlocked(p[0],p[1])),aria:'나침반으로 만드는 자기장 지도'});
+  $('mRig').addEventListener('click',e=>{ const svg=$('mRig').querySelector('svg'); if(e.target.closest('.cmp')){ const i=+e.target.closest('.cmp').dataset.ci; MB.comps.splice(i,1); MB.ns.splice(i,1); sfx('peel'); mapRender(); return; }
+    const p=svgPt(svg,e); if(!p) return; const x=Math.round(p.x), y=Math.round(p.y); if(mapBlocked(x,y)){ sfx('tap'); toast('여기에는 놓을 수 없어요'); return; }
+    if(MB.comps.some(q=>Math.hypot(q[0]-x,q[1]-y)<44)){ sfx('tap'); toast('나침반끼리는 적당한 거리를 두어요'); return; }
+    if(MB.comps.length>=60){ toast('나침반이 너무 많아요'); return; }
+    MB.comps.push([x,y]); sfx('stick'); mapRender(); });
+  bindChips('mSrc',v=>{ MAP.src=v; MB.comps=MB.comps.filter(p=>{ const save=MAP.src; return !mapBlocked(p[0],p[1]); }); MB.ns=[]; sfx(v==='magnet'?'attract':'switch'); mapRender(); });
+  [...$('mSrc').children].forEach(c=>c.classList.toggle('on',c.dataset.v===MAP.src));
+  bindChips('mOn',v=>{ MAP.on=v==='1'; sfx(MAP.on?'switch':'thunk'); if(MAP.on) setTimeout(()=>sfx('needle'),140); mapRender(); });
+  [...$('mOn').children].forEach(c=>c.classList.toggle('on',(c.dataset.v==='1')===MAP.on));
+  $('mRev').addEventListener('click',()=>{ MAP.dir=-MAP.dir; sfx('needle'); mapRender(); });
+  $('mFill').addEventListener('click',mapFill); $('mClear').addEventListener('click',()=>{ MB.comps=[]; MB.ns=[]; sfx('peel'); mapRender(); });
+  $('mEarth').addEventListener('click',()=>{ MAP.earth=!MAP.earth; $('mEarth').classList.toggle('on',MAP.earth); $('mEarth').textContent=MAP.earth?'🌏 지구 자기장 고려':'🌏 지구 자기장 무시'; sfx('tap'); mapRender(); });
+  $('mEarth').classList.toggle('on',MAP.earth); $('mEarth').textContent=MAP.earth?'🌏 지구 자기장 고려':'🌏 지구 자기장 무시';
+  mapRender();
+  // ④ 전선
+  makePred('wPred','wpred',[
+    {q:'전류의 세기를 크게 하면 바늘이 돌아가는 각도는?',opts:['커진다','작아진다','변하지 않는다'],ans:'커진다',done:()=>new Set(WIRE.rec.filter(r=>r.d===1&&r.n===1).map(r=>r.lv)).size>=2},
+    {q:'전선을 나침반에서 멀리 하면 바늘이 돌아가는 각도는?',opts:['커진다','작아진다','변하지 않는다'],ans:'작아진다',done:()=>new Set(WIRE.rec.map(r=>r.d)).size>=2},
+    {q:'전류의 방향을 반대로 하면 바늘은?',opts:['반대쪽으로 돌아간다','같은 쪽으로 돌아간다','움직이지 않는다'],ans:'반대쪽으로 돌아간다',done:()=>new Set(WIRE.rec.map(r=>r.dir)).size>=2}]);
+  $('wLv').value=0; wireDraw(); wireGraph();
+  $('wLv').addEventListener('input',e=>{ const was=WIRE.lv; WIRE.lv=+e.target.value; sfx(WIRE.lv&&!was?'zap':'knob'); wireDraw(); });
+  bindChips('wDir',v=>{ WIRE.dir=+v; wireSave(); sfx('needle'); wireDraw(); }); bindChips('wDist',v=>{ WIRE.d=+v; wireSave(); sfx('slide'); wireDraw(); }); bindChips('wN',v=>{ WIRE.n=+v; wireSave(); sfx('tap'); wireDraw(); });
+  [['wDir','dir'],['wDist','d'],['wN','n']].forEach(([id,k])=>[...$(id).children].forEach(c=>c.classList.toggle('on',+c.dataset.v===WIRE[k])));
+  $('wRec').addEventListener('click',wireRec); $('wClr').addEventListener('click',()=>{ WIRE.rec=[]; wireSave(); wireGraph(); sfx('peel'); });
+}
+
+/* ============ 스티커 붙이기 판 ============ */
+const ST_P={src:'coil',earth:true};
+const BOARDS=[
+  {short:'자기장 용어',title:'판 1 · 자기력과 자기장 용어 정리하기',desc:'빈칸 채우기형 — 중단원 정리하기 ➊~➌과 같은 문장을 완성해요. (교과서 264~265쪽, 270쪽)',color:'c1',type:'list',
+   stickers:['자기력','자기장','N극','자기장','S극','전기력'],
+   slots:[{id:'a',answer:'자기력',name:'첫째 칸',hints:['자석과 자석이 서로 밀거나 당기는 힘이에요.','전선과 나침반 사이의 힘도 이 힘이에요.']},
+          {id:'b',answer:'자기장',name:'둘째 칸',hints:['힘이 아니라 "공간"을 부르는 이름이에요.','자기력이 작용하는 공간이에요.']},
+          {id:'c',answer:'N극',name:'셋째 칸',hints:['나침반 바늘의 빨간 쪽이에요.','지구 자기장만 있을 때 북쪽을 가리키는 극이에요.']},
+          {id:'d',answer:'자기장',name:'넷째 칸',hints:['스위치를 닫으면 나침반 바늘이 움직였어요.','스스로 확인하기 1의 답이에요.']}],
+   render(){ const sl=id=>`<div class="slot" id="slot-0-${id}"></div>`;
+     return `<div class="fill-list"><div class="fr"><span class="q">자석의 성질을 띠는 물체 사이에 작용하는 힘</span>${sl('a')}</div><div class="fr"><span class="q">자기력이 작용하는 공간</span>${sl('b')}</div><div class="fr"><span class="q">자기장의 방향 = 나침반 바늘의 (     )이 가리키는 방향</span>${sl('c')}</div><div class="fr"><span class="q">전류가 흐르는 코일 주위에 생기는 것</span>${sl('d')}</div></div>`; },
+   summary:'자기력이 작용하는 공간이 자기장, 자기장의 방향은 나침반 바늘의 N극이 가리키는 방향! 전류가 흐르는 코일 주위에도 자기장이 생겨요.'},
+  {short:'실험 결과 찾기',title:'판 2 · 나침반 모습을 보고 실험 조건 찾기',desc:'실험 결과형 — 탐구 ①에서 관찰한 나침반 바늘의 모습을 보고 알맞은 조건 스티커를 붙여요. (교과서 265쪽 결과 및 정리)',color:'c2',type:'res',
+   stickers:['스위치를 열었을 때','전류 ↑ · 센 전류','전류 ↓ · 센 전류','전류 ↑ · 약한 전류','전류 ↓ · 약한 전류'],
+   slots:[{id:'a',answer:'스위치를 열었을 때',name:'(가)',hints:['바늘이 모두 같은 방향이에요.','전류가 흐르지 않으면 지구 자기장만 남아요.']},
+          {id:'b',answer:'전류 ↑ · 센 전류',name:'(나)',hints:['코일 옆에 그려진 전류 화살표 방향을 보세요.','바늘이 북쪽으로 기울지 않고 또렷해요.']},
+          {id:'c',answer:'전류 ↓ · 센 전류',name:'(다)',hints:['(나)와 비교하면 바늘이 모두 반대예요.','전류의 방향이 바뀌면 자기장의 방향이 반대로 바뀌어요.']},
+          {id:'d',answer:'전류 ↑ · 약한 전류',name:'(라)',hints:['바늘이 북쪽으로 비스듬히 기울어 있어요.','(나)와 같은 쪽으로 돌았지만 덜 돌았어요. 전류 화살표도 확인!']}],
+   render(){ const sl=id=>`<div class="slot" id="slot-1-${id}"></div>`; const fig=(st,lab)=>`<div class="cell"><b>${lab}</b>${staticBoard(Object.assign({},ST_P,st),{r:30,nolabel:true})}`;
+     return `<div class="m-res-grid">${fig({on:false,dir:1,lv:4},'(가)')}${sl('a')}</div>${fig({on:true,dir:1,lv:5},'(나)')}${sl('b')}</div>${fig({on:true,dir:-1,lv:5},'(다)')}${sl('c')}</div>${fig({on:true,dir:1,lv:1},'(라)')}${sl('d')}</div></div>`; },
+   summary:'전류가 흐르면 코일 주위에 자기장이 생기고, 전류의 방향이 바뀌면 바늘이 모두 반대로, 전류가 약하면 바늘이 지구 자기장 쪽으로 비스듬히 기울어요.'},
+  {short:'전류와 자기장 관계도',title:'판 3 · 전류가 만드는 자기장 정리판',desc:'관계도형 — 교과서 265쪽 "이 단원에서 배운 내용을 정리해 보자"를 완성해요.',color:'c3',type:'rel',
+   stickers:['전류 방향 바뀜','자기장의 방향 바뀜','전류 세기 변함','자기장의 세기 변함','자기장이 사라짐','자기장의 세기 약해짐'],
+   slots:[{id:'c1',answer:'전류 방향 바뀜',name:'🔄 방향 · 원인 칸',hints:['집게를 바꾸어 연결했을 때를 떠올려요.','과정 3에서 바꾼 것이에요.']},
+          {id:'r1',answer:'자기장의 방향 바뀜',name:'🔄 방향 · 결과 칸',hints:['바늘이 모두 반대쪽을 가리켰어요.','세기가 아니라 방향이 바뀌어요.']},
+          {id:'c2',answer:'전류 세기 변함',name:'📶 세기 · 원인 칸',hints:['전원 장치의 다이얼을 돌렸을 때예요.','과정 4에서 바꾼 것이에요.']},
+          {id:'r2',answer:'자기장의 세기 변함',name:'📶 세기 · 결과 칸',hints:['바늘이 비스듬하거나 또렷해졌어요.','전류가 셀수록 자기장이 세요.']}],
+   render(){ const sl=id=>`<div class="slot" id="slot-2-${id}"></div>`;
+     return `<div class="rel-board"><div class="center">🌀 전류가 만드는 자기장</div><div class="col"><h4>🔄 방향</h4>${sl('c1')}<div class="arrow">⬇</div>${sl('r1')}</div><div class="col"><h4>📶 세기</h4>${sl('c2')}<div class="arrow">⬇</div>${sl('r2')}</div></div>`; },
+   summary:'전류의 방향이 바뀌면 자기장의 방향이 바뀌고, 전류의 세기가 변하면 자기장의 세기가 변해요. (방향이 바뀌어도 자기장이 약해지지는 않아요!)'},
+  {short:'바늘 움직임 분류',title:'판 4 · 나침반 바늘은 어떻게 될까? 분류하기',desc:'분류판형 — 전류가 흐르는 전선 아래 나침반에서 조건을 바꿀 때의 변화를 분류해요. (스스로 확인하기 3, 탐구 ④)',color:'c4',type:'cls',
+   stickers:['전류를 세게','나침반을 가까이','코일로 여러 번 감기','전류를 약하게','나침반을 멀리','전류 방향 바꾸기','전선 색 바꾸기'],
+   slots:[{id:'a1',answer:['전류를 세게','나침반을 가까이','코일로 여러 번 감기'],name:'"더 크게" 칸',hints:['자기장이 세지는 조건이에요.','탐구 ④ 그래프에서 각도가 커진 조건을 찾아요.']},
+          {id:'a2',answer:['전류를 세게','나침반을 가까이','코일로 여러 번 감기'],name:'"더 크게" 칸',hints:['자기장이 세지는 조건이에요.','지도서: 감은 수가 많을수록, 코일에 가까울수록 자기장이 세요.']},
+          {id:'a3',answer:['전류를 세게','나침반을 가까이','코일로 여러 번 감기'],name:'"더 크게" 칸',hints:['자기장이 세지는 조건이에요.','스스로 확인하기 3의 예시 답안을 떠올려요.']},
+          {id:'b1',answer:['전류를 약하게','나침반을 멀리'],name:'"덜" 칸',hints:['자기장이 약해지는 조건이에요.','탐구 ④에서 "멀게"의 그래프는 아래쪽에 있었어요.']},
+          {id:'b2',answer:['전류를 약하게','나침반을 멀리'],name:'"덜" 칸',hints:['자기장이 약해지는 조건이에요.','전류의 세기를 줄이면?']},
+          {id:'c1',answer:['전류 방향 바꾸기'],name:'"반대쪽" 칸',hints:['세기가 아니라 방향이 바뀌는 조건이에요.','자기장의 방향이 반대로 바뀌어요.']}],
+   render(){ const sl=id=>`<div class="slot" id="slot-3-${id}"></div>`;
+     return `<div class="cls3"><div class="bin3"><h4>⬆ 바늘이 더 크게 돌아가요</h4>${sl('a1')}${sl('a2')}${sl('a3')}</div><div class="bin3"><h4>⬇ 바늘이 덜 돌아가요</h4>${sl('b1')}${sl('b2')}</div><div class="bin3"><h4>🔄 바늘이 반대쪽으로 돌아가요</h4>${sl('c1')}</div></div>`; },
+   summary:'바늘을 크게 움직이려면 자기장을 세게! 전류를 세게 하거나, 나침반을 가까이 두거나, 여러 번 감아요. 전류의 방향을 바꾸면 바늘은 반대쪽으로 돌아가요.'}
+];
+
+/* ============ 실생활 ============ */
+const LIFE=[
+  ['🏗️','고철을 들었다 놓는 전자석 기중기','고철 처리장의 커다란 원판이 철 덩어리를 번쩍 들었다가 원하는 곳에 툭 떨어뜨려요.','원판 속 코일에 <b>전류가 흐를 때만 자기장</b>이 생겨 자석처럼 철을 끌어당겨요. 전류를 끊으면 자기장이 사라져 철이 떨어져요.','전류가 만드는 자기장 · 전자석'],
+  ['🔔','"따르릉" 전기 초인종','버튼을 누르는 동안 안쪽의 작은 망치가 종을 빠르게 두드려요.','버튼을 누르면 코일에 전류가 흘러 <b>전자석</b>이 쇠 조각을 끌어당기고, 회로가 끊기면 놓아주기를 반복하며 종을 쳐요. <span class="badge ext">확장</span>','전류가 흐를 때만 생기는 자기장'],
+  ['🚪','불이 나면 저절로 닫히는 방화문','학교 복도의 방화문은 평소 벽에 붙어 열려 있다가 화재 경보가 울리면 스르르 닫혀요.','벽의 <b>전자석</b>이 전류가 흐르는 동안 문을 붙잡고 있다가, 경보가 울리면 전류가 끊겨 자기장이 사라지고 문이 닫혀요. <span class="badge ext">확장</span>','전류와 자기장'],
+  ['🧭','전기 기구 옆에서 흔들리는 나침반','나침반을 전선이나 전기 기구 가까이 두면 바늘이 엉뚱한 쪽을 가리키기도 해요.','전류가 흐르는 전선 주위에는 <b>자기장</b>이 생기므로 나침반 바늘이 지구 자기장만 따르지 않고 그 자기장 쪽으로 돌아가요.','전류가 만드는 자기장'],
+  ['🚄','바퀴 없이 떠서 달리는 자기 부상 열차','자기 부상 열차는 선로 위에 살짝 떠서 소리 없이 달려요.','선로와 차량에 설치한 <b>전자석</b>의 전류를 조절해 자기력으로 차량을 띄우고 움직여요. <span class="badge ext">확장</span>','전류의 세기 · 자기장의 세기'],
+  ['🏥','병원의 MRI(자기 공명 영상) 장치','MRI 검사실에는 금속 물건을 가지고 들어갈 수 없어요.','MRI는 코일에 <b>아주 센 전류</b>를 흘려 매우 강한 자기장을 만들어요. 그래서 철로 된 물건이 강하게 끌려갈 수 있어요. <span class="badge ext">확장</span>','전류가 셀수록 자기장이 세요'],
+  ['🧪','강의 중의 우연한 발견, 외르스테드','1820년 외르스테드는 강의 중 전류가 흐르는 전선 옆에서 나침반 바늘이 움직이는 것을 보았어요.','전기와 자기가 서로 관계있다는 것을 처음 보여 준 발견이에요. 이 생각이 전자석, 전동기, 발전기로 이어졌어요.','전류 주위의 자기장'],
+  ['🚗','전기 자동차의 심장, 전동기','전기 자동차는 엔진 대신 전동기로 바퀴를 돌려요. (단원 도입 사진)','전동기 속 코일에 전류가 흐르면 <b>자기장</b>이 생기고, 이 코일이 자석의 자기장 안에서 힘을 받아 회전해요. 다음 차시에서 자세히 알아봐요!','다음 차시 예고: 전류가 흐르는 코일이 받는 힘']
+];
+function buildLife(){
+  $('lifeGrid').innerHTML=LIFE.map((l,i)=>`<div class="life-card rise-in" style="--i:${i}"><span class="ic">${l[0]}</span><h3>${l[1]}</h3><p style="margin:0">${l[2]}</p><div class="more">👆 왜 그럴까?</div><div class="why"><p style="color:var(--color-text)">${l[3]}</p><span class="link-tag">🔗 ${l[4]}</span></div></div>`).join('');
+  $('lifeGrid').querySelectorAll('.life-card').forEach(c=>c.addEventListener('click',()=>{ if(c.classList.contains('open')) return; c.classList.add('open'); sfx('attract'); burstAt(c.querySelector('.ic'),{count:12,speed:5,size:6,colors:['#e03131','#2f6fdb','#e8590c','#0ca678']});
+    if($('lifeGrid').querySelectorAll('.life-card.open').length===LIFE.length){ setTimeout(()=>{ sfx('combo'); toast('🌟 생활 속 자기장 카드를 모두 열었어요!'); burstAt($('toQuiz'),{count:30,speed:8}); },400); } }));
+}
+
+/* ============ 개념 확인 10문항 ============ */
+const QF=(h)=>`<div style="max-width:380px;margin:0 auto">${h}</div>`;
+const QUIZ=[
+  {type:'개념 이해',q:'<b>자기장</b>에 대한 설명으로 옳은 것은?',opts:['자기력이 작용하는 공간이다.','전기력이 작용하는 공간이다.','자석의 내부에만 생긴다.','나침반 바늘의 S극이 가리키는 방향이 자기장의 방향이다.'],exp:'자석의 성질을 띠는 물체 사이에 작용하는 힘이 자기력이고, <b>자기력이 작용하는 공간</b>이 자기장이에요. 자기장의 방향은 나침반 바늘의 <b>N극</b>이 가리키는 방향이에요.'},
+  {type:'개념 이해 · 중단원 정리',q:'자기장의 방향은 무엇으로 알 수 있는가?',opts:['나침반 바늘의 N극이 가리키는 방향','나침반 바늘의 S극이 가리키는 방향','전류계 바늘이 가리키는 눈금','전선 속 전자가 이동하는 방향'],exp:'자기장의 방향은 그 자리에 놓은 <b>나침반 바늘의 N극이 가리키는 방향</b>이에요.'},
+  {type:'자료 해석 · 스스로 확인하기 2',q:'그림은 전류가 흐르는 코일 주위에 놓은 나침반의 모습이다. 이에 대한 설명으로 옳은 것은?',fig:'',opts:['놓인 위치에 따라 바늘의 N극이 가리키는 방향이 다르다.','모든 나침반 바늘이 같은 방향을 가리킨다.','모든 나침반 바늘이 북쪽을 가리킨다.','전류가 흐르는 동안 바늘이 계속 빙글빙글 돈다.'],exp:'코일 주위의 자기장은 <b>위치마다 방향이 달라서</b> 나침반 바늘이 가리키는 방향도 달라요. "모두 같은 방향을 가리킨다"는 옳지 않아요(스스로 확인하기 2: ×).'},
+  {type:'개념 이해 · 형성 평가',q:'코일에 전류를 흘려 코일 주위의 나침반을 관찰하였다. 옳은 것을 &lt;보기&gt;에서 모두 고른 것은?<br>ㄱ. 전류가 흐르는 코일 주위에는 자기장이 생긴다.<br>ㄴ. 나침반 바늘의 N극이 가리키는 방향이 자기장의 방향이다.<br>ㄷ. 코일에 흐르는 전류의 방향이 바뀌면 나침반 바늘의 N극이 가리키는 방향도 바뀐다.',opts:['ㄱ, ㄴ, ㄷ','ㄱ','ㄱ, ㄷ','ㄴ, ㄷ'],exp:'세 가지 모두 옳아요. 전류가 흐르는 코일 주위에는 자기장이 생기고, N극이 가리키는 방향이 자기장의 방향이며, 전류의 방향이 바뀌면 자기장의 방향이 바뀌므로 N극의 방향도 바뀌어요.'},
+  {type:'개념 이해 · 중단원 정리 1',q:'전류가 흐르는 코일 주위의 자기장에 대한 설명이다. 옳고 그름을 옳게 짝 지은 것은?<br>(1) 코일에 흐르는 전류의 세기가 변하면 자기장의 세기도 변한다.<br>(2) 코일에 흐르는 전류의 방향이 반대가 되면 자기장의 세기가 약해진다.',opts:['(1) ○, (2) ×','(1) ○, (2) ○','(1) ×, (2) ○','(1) ×, (2) ×'],exp:'(1) 전류의 세기가 변하면 자기장의 세기도 변해요(○). (2) 전류의 방향이 반대가 되면 자기장의 <b>방향</b>이 반대로 바뀔 뿐 세기가 약해지지 않아요(×).'},
+  {type:'자료 해석 · 탐구 과정 3',q:'그림은 코일에 전류가 흐를 때 나침반의 모습이다. 다른 조건은 그대로 두고 <b>전류의 방향만 반대로</b> 바꾸면 나침반 바늘은 어떻게 되는가?',fig:'',opts:['모든 나침반 바늘의 N극이 지금과 반대 방향을 가리킨다.','모든 나침반 바늘이 지금과 같은 방향을 가리킨다.','모든 나침반 바늘이 북쪽을 가리킨다.','코일 왼쪽에 있는 나침반 바늘만 방향이 바뀐다.'],exp:'전류의 방향이 바뀌면 코일 주위 자기장의 방향이 모두 반대로 바뀌므로, <b>모든 나침반 바늘의 N극</b>이 반대 방향을 가리켜요.'},
+  {type:'적용 · 스스로 확인하기 3',q:'전류가 흐르는 전선에 의해 나침반 바늘이 움직일 때, 나침반 바늘을 <b>더 크게</b> 움직일 수 있는 방법으로 옳은 것은?',opts:['전류의 세기를 크게 한다.','전류의 세기를 작게 한다.','나침반을 전선에서 멀리 둔다.','전선의 색을 바꾼다.'],exp:'전류의 세기가 클수록 전선 주위의 자기장이 세져서 바늘이 크게 움직여요. 나침반을 멀리 두면 자기장이 약해져 덜 움직여요.'},
+  {type:'가상실험 결과 · 탐구 길잡이',q:'탐구 ①에서 전류를 <b>아주 약하게</b> 했더니 코일 왼쪽과 오른쪽의 나침반 바늘이 북쪽으로 비스듬히 기울어진 방향을 가리켰다. 그 까닭으로 옳은 것은?',opts:['전류가 만든 자기장이 지구 자기장에 비해 충분히 크지 않기 때문이다.','전류의 방향이 반대로 바뀌었기 때문이다.','나침반 바늘에 전기력이 작용하기 때문이다.','코일에 전류가 흐르지 않기 때문이다.'],exp:'나침반 바늘은 지구 자기장과 전류가 만든 자기장을 함께 받아요. 전류가 약하면 전류에 의한 자기장이 지구 자기장보다 충분히 크지 않아 바늘이 <b>비스듬한 방향</b>을 가리켜요(교과서 탐구 길잡이).'},
+  {type:'자료 해석 · 서술형 평가',q:'그림은 코일에 전류가 흐를 때 나침반 A, B의 모습이다. 코일에 흐르는 전류의 방향이 반대가 되면 나침반 A, B의 N극은 각각 어느 쪽을 가리키는가? (단, 지구 자기장은 무시한다.)',fig:'',opts:['A, B 모두 오른쪽','A, B 모두 왼쪽','A는 오른쪽, B는 왼쪽','A는 왼쪽, B는 오른쪽'],exp:'지금은 A, B의 N극이 모두 왼쪽을 가리켜요. 전류의 방향이 반대가 되면 자기장의 방향도 반대가 되므로 A, B의 N극은 <b>모두 오른쪽</b>을 가리켜요.'},
+  {type:'통합 · 지도상의 유의점',q:'전류가 흐르는 전선 가까이에 놓은 나침반 바늘이 움직이는 까닭으로 옳은 것은?',opts:['전선 주위에 생긴 자기장 때문에 나침반 바늘에 자기력이 작용하기 때문이다.','전선과 나침반 바늘 사이에 전기력이 작용하기 때문이다.','전선에서 나온 열이 나침반 바늘을 밀어내기 때문이다.','전선 속 전자가 나침반 바늘로 옮겨 가기 때문이다.'],exp:'전류가 흐르면 전선 주위에 <b>자기장</b>이 생기고, 이 자기장 안의 나침반 바늘(작은 자석)에 <b>자기력</b>이 작용해요. 전기력이 아니에요.'}
+];
+QUIZ[2].fig=QF(staticBoard({src:'coil',on:true,dir:1,lv:5,earth:true},{r:30}));
+QUIZ[5].fig=QF(staticBoard({src:'coil',on:true,dir:-1,lv:5,earth:true},{r:30}));
+QUIZ[8].fig=QF(staticBoard({src:'coil',on:true,dir:1,lv:5,earth:false},{comps:[[90,230],[370,230]],r:34,labels:[[90,290,'A',26],[370,290,'B',26]]}));
+
+BOARDS.forEach(b=>b.slots.forEach(s=>s.ph='?'));
+const STK={cur:0,boards:[]}; let picked=null;
+function stkLoad(){ const s=lsGet('stk',null); STK.boards=BOARDS.map((b,i)=>Object.assign({placed:{},ok:{},tries:0,done:false,hint:{}},(s&&s.boards&&s.boards[i])||{})); STK.cur=s&&s.cur?s.cur:0; }
+function stkSave(){ lsSet('stk',{cur:STK.cur,boards:STK.boards}); }
+function unlocked(i){ return i===0||STK.boards[i-1].done; }
+function renderBoardTabs(){
+  $('boardTabs').innerHTML=BOARDS.map((b,i)=>`<button class="board-tab${i===STK.cur?' active':''}${unlocked(i)?'':' locked'}${STK.boards[i].done?' done':''}" data-b="${i}">${unlocked(i)?'':'<span class="lk">🔒</span>'}${i+1}. ${b.short}</button>`).join('');
+  $('boardTabs').querySelectorAll('.board-tab').forEach(t=>t.addEventListener('click',()=>{ const i=+t.dataset.b; if(!unlocked(i)){ sfx('wrong'); toast('🔒 앞 판을 먼저 완성해요'); return; } picked=null; STK.cur=i; stkSave(); sfx('tap'); renderBoardFrame(); }));
+}
+function renderBoardFrame(){
+  const b=BOARDS[STK.cur], bi=STK.cur;
+  renderBoardTabs(); $('boardTitle').textContent=b.title; $('boardDesc').textContent=b.desc;
+  let html=b.render();
+  if(b.type==='svg'){ html=html.replace('</div>',b.slots.map(s=>`<div class="slot abs" id="slot-${bi}-${s.id}" style="left:${s.x}%;top:${s.y}%"></div>`).join('')+'</div>'); }
+  $('stkBoard').innerHTML=html; $('stkMsg').innerHTML='<span class="trap-note">⚠️ 함정 스티커는 어디에도 붙이지 않아야 정답이에요.</span>';
+  const bd=$('stkBoard'); bd.classList.remove('rise-in'); void bd.offsetWidth; bd.style.animation='riseIn .45s both';
+  renderDone(false); renderStickers();
+}
+function stLabel(sid){ const [bi,i]=sid.split('-').map(Number); return BOARDS[bi].stickers[i]; }
+function renderStickers(){
+  const bi=STK.cur, b=BOARDS[bi], st=STK.boards[bi];
+  const used=new Set(Object.values(st.placed));
+  const tray=$('stkTray'); tray.innerHTML='<div class="tray-lbl">🗂️ 스티커 보관함 — 하나를 골라 빈칸을 눌러요</div>';
+  b.stickers.forEach((lab,i)=>{ const sid=bi+'-'+i; if(used.has(sid)) return;
+    const s=document.createElement('button'); s.className='sticker '+b.color+(picked===sid?' picked wiggle':''); s.dataset.sid=sid; s.style.setProperty('--tilt',(((i*7)%5)-2)*1.3+'deg'); s.textContent=lab;
+    s.addEventListener('click',()=>{ if(st.done) return; picked=picked===sid?null:sid; sfx(picked?'pick':'tap'); renderStickers(); });
+    tray.appendChild(s); });
+  if(tray.children.length===1) tray.insertAdjacentHTML('beforeend','<span class="muted">보관함이 비었어요</span>');
+  b.slots.forEach(sl=>{
+    const el=$('slot-'+bi+'-'+sl.id); if(!el) return; const sid=st.placed[sl.id], ok=!!st.ok[sl.id];
+    el.classList.toggle('ready',!!picked&&!ok); el.classList.toggle('ok',ok); el.innerHTML='';
+    if(sid){ const s=document.createElement('button'); s.className='sticker '+b.color; s.textContent=stLabel(sid);
+      s.addEventListener('click',e=>{ e.stopPropagation(); if(ok||st.done){ sfx('tap'); return; } if(picked){ place(sl.id); return; } delete st.placed[sl.id]; sfx('peel'); stkSave(); renderStickers(); });
+      el.appendChild(s); }
+    else el.innerHTML=`<span class="slot-num">${sl.ph||'?'}</span>`;
+    el.onclick=()=>{ if(ok||st.done) return; if(!picked){ sfx('tap'); toast('👇 먼저 보관함에서 스티커를 골라요'); return; } place(sl.id); };
+  });
+  $('stkCount').textContent=Object.keys(st.placed).length+' / '+b.slots.length; $('stkTry').textContent=st.tries;
+  $('stkCheck').disabled=st.done;
+}
+function place(slId){
+  const bi=STK.cur, st=STK.boards[bi]; const src=document.querySelector(`#stkTray .sticker[data-sid="${picked}"]`); const r0=src?src.getBoundingClientRect():null;
+  st.placed[slId]=picked; picked=null; sfx('stick'); stkSave(); renderStickers();
+  const dst=$('slot-'+bi+'-'+slId).querySelector('.sticker');
+  if(r0&&dst&&!REDUCED){ const r1=dst.getBoundingClientRect(); dst.style.transition='none'; dst.style.transform=`translate(${r0.left-r1.left}px,${r0.top-r1.top}px) scale(1.15) rotate(-6deg)`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ dst.style.transition='transform .42s cubic-bezier(.2,1.35,.4,1)'; dst.style.transform=''; })); }
+}
+function checkStickers(){
+  const bi=STK.cur, b=BOARDS[bi], st=STK.boards[bi]; if(st.done) return;
+  st.tries++; let wrong=0, empty=0, newOk=0; const msgs=[];
+  b.slots.forEach(sl=>{
+    if(st.ok[sl.id]) return; const el=$('slot-'+bi+'-'+sl.id), sid=st.placed[sl.id];
+    if(!sid){ empty++; return; }
+    if(Array.isArray(sl.answer)?sl.answer.includes(stLabel(sid)):stLabel(sid)===sl.answer){ st.ok[sl.id]=true; newOk++; setTimeout(()=>burstAt(el,{count:14,speed:5,size:6}),newOk*90); }
+    else { wrong++; el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); st.hint[sl.id]=Math.min((st.hint[sl.id]||0)+1,sl.hints.length);
+      msgs.push(`<span class="h">💡 <b>${sl.name}</b> — ${sl.hints[st.hint[sl.id]-1]}</span>`);
+      setTimeout(()=>{ if(st.placed[sl.id]===sid) delete st.placed[sl.id]; el.classList.remove('no'); stkSave(); renderStickers(); },850); }
+  });
+  const allOk=b.slots.every(sl=>st.ok[sl.id]);
+  if(allOk){ st.done=true; stkSave(); renderStickers(); $('stkMsg').innerHTML=''; setTimeout(()=>renderDone(true),350); }
+  else {
+    if(wrong){ sfx('wrong'); if(newOk) setTimeout(()=>sfx('correct'),250); }
+    else if(newOk) sfx('correct'); else sfx('tap');
+    let m=''; if(newOk) m+=`<span style="color:#12a874;font-weight:800">✔ ${newOk}칸 정답!</span> `;
+    if(wrong) m+=`<span style="color:#e5484d;font-weight:800">✖ ${wrong}칸은 다시 생각해 봐요.</span>`;
+    if(empty) m+=` <span class="muted">빈칸이 ${empty}개 남았어요.</span>`;
+    $('stkMsg').innerHTML=m+msgs.join(''); stkSave(); renderStickers();
+  }
+}
+function renderDone(fx){
+  const bi=STK.cur, b=BOARDS[bi], st=STK.boards[bi], next=bi<BOARDS.length-1, all=STK.boards.every(x=>x.done);
+  $('stkDone').innerHTML=st.done?`<div class="complete-banner"><div class="stamp">완성!</div><h3 style="margin:0 0 6px">🎉 ${b.short} 정리판 완성!</h3><p>${b.summary}</p><p class="muted">시도 ${st.tries}회 · 이 정리판이 바로 나의 개념 정리 노트예요 📒</p></div>`:'';
+  $('stkNext').classList.toggle('hidden',!(st.done&&next&&!all)); $('stkToLife').classList.toggle('hidden',!(all||(st.done&&!next)));
+  if(st.done&&fx){ sfx('fanfare'); setTimeout(()=>sfx('stamp'),180); fireworks(); renderBoardTabs();
+    if(next){ setTimeout(()=>{ sfx('unlock'); const t=$('boardTabs').children[bi+1]; if(t){ t.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:600,easing:'cubic-bezier(.3,1.6,.5,1)'}); burstAt(t,{count:20,speed:6}); } toast('🔓 다음 판이 열렸어요!'); },900); }
+    if(all) setTimeout(()=>toast('🏅 스티커 정리판 '+BOARDS.length+'개를 모두 완성했어요!'),1300);
+  }
+}
+
+
+
+let qz=null;
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function startQuiz(list,retry){ qz={list:shuffle(list||QUIZ.map((_,i)=>i)),i:0,score:0,wrong:[],t0:Date.now(),answered:false,streak:0,retry:!!retry,done:false}; $('combo').textContent=''; if(cur!==5) goTo(5); renderQuestion(); }
+function renderQuestion(){
+  const qi=qz.list[qz.i], q=QUIZ[qi]; qz.answered=false; qz.order=shuffle(q.opts.map((_,i)=>i));
+  $('qNum').textContent=(qz.i+1)+' / '+qz.list.length; $('qBar').style.width=(qz.i/qz.list.length*100)+'%';
+  const card=$('qCard'); card.classList.remove('q-card'); void card.offsetWidth; card.classList.add('q-card');
+  card.innerHTML=`<span class="q-type">${q.type}</span>${qz.retry?' <span class="q-type" style="background:#fff0e2;color:#b35300">다시 풀기</span>':''}<div class="q-text">Q${qz.i+1}. ${q.q}</div>${q.fig?`<div class="q-fig">${q.fig}</div>`:''}
+    <div id="opts">${qz.order.map((oi,k)=>`<button class="opt" data-oi="${oi}"><span class="n">${'①②③④'[k]}</span><span>${q.opts[oi]}</span></button>`).join('')}</div><div id="fb"></div>`;
+  card.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>answer(b)));
+  $('qNext').classList.add('hidden');
+}
+function answer(btn){
+  if(qz.answered) return; qz.answered=true;
+  const qi=qz.list[qz.i], q=QUIZ[qi], ok=+btn.dataset.oi===0;
+  $('qCard').querySelectorAll('.opt').forEach(b=>{ if(+b.dataset.oi===0) b.classList.add('correct'); });
+  if(ok){ qz.score++; qz.streak++; sfx(qz.streak>=3?'combo':'correct'); burstAt(btn,{count:qz.streak>=3?60:34,speed:qz.streak>=3?11:8});
+    const r=btn.getBoundingClientRect(); floatText(r.left+r.width/2,r.top,qz.streak>=3?`🔥 ${qz.streak}연속!`:'정답! +1',qz.streak>=3?'#ff6a00':'#12a874');
+    const cb=$('combo'); cb.textContent=qz.streak>=2?`🔥 ${qz.streak}연속`:''; cb.classList.remove('bump'); void cb.offsetWidth; cb.classList.add('bump');
+  } else { qz.streak=0; btn.classList.add('wrong'); sfx('wrong'); qz.wrong.push(qi); $('combo').textContent=''; if(navigator.vibrate) try{navigator.vibrate(80);}catch(e){} }
+  $('fb').innerHTML=`<div class="feedback ${ok?'ok':'no'}"><b class="big">${ok?'⭕ 정답이에요!':'❌ 아쉬워요! 정답은 초록색 보기예요.'}</b><br>${q.exp}</div>`;
+  $('qBar').style.width=((qz.i+1)/qz.list.length*100)+'%';
+  const nb=$('qNext'); nb.textContent=qz.i===qz.list.length-1?'결과 보기 🏁':'다음 문제 →'; nb.classList.remove('hidden');
+  setTimeout(()=>{ const r=$('fb').getBoundingClientRect(); if(r.bottom>innerHeight) window.scrollBy({top:r.bottom-innerHeight+90,behavior:'smooth'}); },60);
+}
+function nextQ(){ sfx('tap'); if(qz.i<qz.list.length-1){ qz.i++; renderQuestion(); window.scrollTo(0,0); } else showResult(); }
+function showResult(){
+  qz.done=true; const total=qz.list.length, sc=qz.score, rate=sc/total, sec=Math.round((Date.now()-qz.t0)/1000);
+  goTo(6);
+  const stars=rate>=.9?3:rate>=.7?2:rate>=.4?1:0;
+  $('trophy').textContent=rate>=.9?'🏆':rate>=.7?'🥈':'💪';
+  $('trophy').style.animation='none'; void $('trophy').offsetWidth; $('trophy').style.animation='';
+  [...$('stars').children].forEach((s,i)=>{ s.classList.remove('on'); if(i<stars) setTimeout(()=>{ s.classList.add('on'); sfx('pop'); burstAt(s,{count:14,speed:6,shapes:['s'],colors:['#ffd43b','#ffb238']}); },500+i*320); });
+  $('scoreBig').nextElementSibling.textContent=' / '+total;
+  let n=0; const el=$('scoreBig'); el.textContent='0'; const tm=setInterval(()=>{ if(n>=sc){ clearInterval(tm); return; } n++; el.textContent=n; sfx('tick'); },110);
+  $('resultMsg').textContent=qz.retry?`틀렸던 ${total}문제 중 ${sc}문제를 맞혔어요!`:rate===1?'완벽해요! 자기장 탐정 인정! 🧭🎉':rate>=.8?'아주 잘했어요! 전류가 만드는 자기장을 잘 이해했어요.':rate>=.5?'좋아요! 틀린 문제를 다시 풀어 보면 완벽해질 거예요.':'괜찮아요! 개념과 가상실험을 다시 보고 도전해 봐요.';
+  $('resultTime').textContent=`⏱ 걸린 시간 ${Math.floor(sec/60)}분 ${sec%60}초`;
+  $('wrongBox').innerHTML=qz.wrong.length?'<h3>📌 틀린 문제</h3>'+qz.wrong.map(qi=>`<p style="color:var(--color-text)">• ${QUIZ[qi].q}<br><span class="muted">정답: ${QUIZ[qi].opts[0]}</span></p>`).join(''):'<h3>🎯 틀린 문제가 없어요!</h3><p>모든 문제를 맞혔어요.</p>';
+  $('retryWrong').classList.toggle('hidden',!qz.wrong.length);
+  setTimeout(()=>{ if(rate>=.8){ sfx('fanfare'); fireworks(); } else { sfx('correct'); confetti(innerWidth/2,innerHeight*.3,{count:50,speed:9}); } },350);
+}
+
+/* ============ 시작 ============ */
+function init(){
+  const bb=$('bgBubbles'); for(let i=0;i<14;i++){ const s=document.createElement('span'); const z=14+Math.random()*36; s.style.width=s.style.height=z+'px'; s.style.left=Math.random()*100+'%'; s.style.animationDuration=(14+Math.random()*16)+'s'; s.style.animationDelay=(-Math.random()*20)+'s'; s.style.opacity=.35+Math.random()*.4; bb.appendChild(s); }
+  FX.cv=$('fx'); FX.ctx=FX.cv.getContext('2d'); fxResize(); addEventListener('resize',()=>{ fxResize(); kick(); });
+  const sb=$('soundBtn'); const upd=()=>{ sb.textContent=SND.on?'🔊':'🔇'; }; upd();
+  sb.addEventListener('click',()=>{ SND.on=!SND.on; lsSet('sound',SND.on); upd(); if(SND.on) sfx('correct'); toast(SND.on?'🔊 효과음 켜짐':'🔇 효과음 꺼짐'); });
+  document.addEventListener('pointerdown',e=>{ const b=e.target.closest('.btn'); if(!b||b.disabled) return; const r=b.getBoundingClientRect(), z=Math.max(r.width,r.height); const s=document.createElement('span'); s.className='ripple'; s.style.width=s.style.height=z+'px'; s.style.left=(e.clientX-r.left-z/2)+'px'; s.style.top=(e.clientY-r.top-z/2)+'px'; b.appendChild(s); setTimeout(()=>s.remove(),650); });
+  document.addEventListener('pointerdown',e=>{ if(e.target.closest('.chip,.tab,.step-dot,.icon-btn,.board-tab,.btn,.myth,.life-card,.cmp,.sw-hit,.place-hit')) confetti(e.clientX,e.clientY,{count:7,speed:3.5,size:5,g:.1,decay:.045,shapes:['c','s'],colors:['#e03131','#2f6fdb','#e8590c','#ffd43b','#0ca678']}); });
+  document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g){ goTo(+g.dataset.go); return; } const t=e.target.closest('[data-tabgo]'); if(t){ setTab(t.dataset.tabgo); return; }
+    const a=e.target.closest('[data-ans]'); if(a){ const box=$(a.dataset.ans); const h=box.classList.toggle('hidden'); a.textContent=h?'예시 답안 보기':'예시 답안 숨기기'; sfx(h?'tap':'sparkle'); } });
+  document.querySelectorAll('#expTabs .tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+  document.querySelectorAll('[data-save]').forEach(t=>{ const k=t.dataset.save; t.value=lsGet('note-'+k,''); let tm=null;
+    t.addEventListener('input',()=>{ clearTimeout(tm); tm=setTimeout(()=>{ lsSet('note-'+k,t.value); const s=$('saved-'+k); if(s){ s.textContent='저장됨 ✓'; setTimeout(()=>s.textContent='',1500); } },400); }); });
+  document.querySelectorAll('[data-save-check]').forEach(c=>{ const k='chk-'+c.dataset.saveCheck; c.checked=!!lsGet(k,false); c.addEventListener('change',()=>{ lsSet(k,c.checked); if(c.checked){ sfx('pop'); burstAt(c,{count:12,speed:5,size:6}); if([...document.querySelectorAll('[data-save-check]')].every(x=>x.checked)){ sfx('combo'); toast('✅ 학습목표를 모두 달성했어요!'); } } }); });
+  // 도입
+  HERO=makeBoard('heroBox',{on:false,lv:5,r:30,aria:'코일 주위 나침반이 전류에 따라 움직이는 모습'}); addTask(heroTask);
+  thinkDraw();
+  $('thinkBtn').addEventListener('click',()=>{ THINK.on=!THINK.on; sfx(THINK.on?'zap':'thunk'); if(THINK.on) setTimeout(()=>sfx('needle'),150); thinkDraw();
+    $('thinkBtn').textContent=THINK.on?'⏻ 전류 끊기':'⚡ 전선에 전류 흘리기';
+    $('thinkMsg').innerHTML=THINK.on?'😮 전류를 흘리자 북쪽을 가리키던 바늘이 <b>휙 돌아갔어요!</b> 자석을 가까이 하지도 않았는데 왜일까요?':'전류를 끊으니 바늘이 다시 <b>북쪽</b>을 가리켜요.'; });
+  $('startBtn').addEventListener('click',()=>{ goTo(1); });
+  const pg=lsGet('progress',0); if(pg>0){ $('resumeBtn').classList.remove('hidden'); $('resumeBtn').addEventListener('click',()=>goTo(pg)); }
+  // 모듈
+  buildConcepts(); buildExperiments(); buildLife(); stkLoad();
+  $('stkCheck').addEventListener('click',checkStickers);
+  $('stkReset').addEventListener('click',()=>{ const st=STK.boards[STK.cur]; Object.assign(st,{placed:{},ok:{},tries:0,done:false,hint:{}}); picked=null; stkSave(); sfx('peel'); renderBoardFrame(); });
+  $('stkNext').addEventListener('click',()=>{ if(STK.cur<BOARDS.length-1){ STK.cur++; picked=null; stkSave(); sfx('unlock'); renderBoardFrame(); window.scrollTo(0,0); } });
+  $('toQuiz').addEventListener('click',()=>{ startQuiz(); });
+  $('qNext').addEventListener('click',nextQ);
+  $('retryWrong').addEventListener('click',()=>startQuiz(qz.wrong.slice(),true));
+  $('retryAll').addEventListener('click',()=>startQuiz());
+  enterHooks[0]=()=>{ kick(); };
+  enterHooks[1]=()=>{ kick(); };
+  enterHooks[2]=()=>{ setTab(curTab); };
+  enterHooks[3]=()=>{ renderBoardFrame(); };
+  enterHooks[5]=()=>{ if(!qz||qz.done) startQuiz(); };
+  curTab=lsGet('tab','plan');
+  goTo(0);
+}
+init();
+
+</script>
+</body>
+</html>
