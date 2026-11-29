@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>전류가 흐르는 코일이 받는 힘 쇼츠 스튜디오</title>
+<style>
+body{margin:0;background:#111;color:#ddd;font-family:"Malgun Gothic",sans-serif}
+#cv{width:405px;height:720px;display:block;background:#000}
+#log{font-size:13px;color:#9f9;padding:6px}
+#lab{position:absolute;left:-4000px;top:0;width:1400px;height:1000px;border:0}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="log">불러오는 중…</div>
+<iframe id="lab" src="/index.html"></iframe>
+<script src="mp4-muxer.js"></script>
+<script src="common.js"></script>
+<script>
+'use strict';
+const W = 1080, H = 1920, FPS = 30;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+setCtx(ctx);
+Object.assign(OVS, { callSize: 48, callH: 84, tapScale: 1.4, topLimit: 470, rightPad: 120 });
+const URL_LAB = 'abio6883-ctrl.github.io/JKscience/coil-force-motor';
+const MUSIC = { bpm: 110, chords: [[41, [57, 60, 64, 69]], [43, [59, 62, 67, 71]], [36, [60, 64, 67, 72]], [45, [57, 60, 64, 67]]] };
+// 화면 배치 (쇼츠 UI가 가리는 아래 400px·오른쪽 140px을 피한다)
+const PANEL = { x: 50, y: 470, w: 900, h: 640 };
+const FIGS = { swing: { LW: 640, LH: 440 }, hand: { LW: 440, LH: 360 }, motor: { LW: 520, LH: 400 } };
+function figRect(k) { const f = FIGS[k], s = Math.min((PANEL.w - 30) / f.LW, (PANEL.h - 30) / f.LH), w = f.LW * s, h = f.LH * s; return { x: PANEL.x + (PANEL.w - w) / 2, y: PANEL.y + (PANEL.h - h) / 2, w, h, s }; }
+
+const SWI = { on: false, s: 1, m: 1, I: 3, M: 1, th: 0, w: 0, mx: 0, mn: 0, deg: 0 };
+const MT = { on: false, s: 1, m: 1, I: 3, com: true, a: Math.PI, w: 0, run: false };
+function swReset() { Object.assign(SWI, { on: false, s: 1, m: 1, I: 3, M: 1, th: 0, w: 0, mx: 0, mn: 0, deg: 0 }); }
+const press = () => { SWI.on = true; SWI.mx = 0; SWI.mn = 0; }, release = () => { SWI.on = false; };
+
+const DEF = {
+  s_hook: { fig: 'swing', ev(s) { s.ev(0, () => { swReset(); }); s.big(s.v(.35), '❓', 790, 1000); } },
+  s_out: { fig: 'swing', label: ['➡ 바깥쪽으로 휙!', C_Y], ev(s) {
+    s.ev(0, () => { swReset(); }, 'whoosh');
+    s.ev(s.v(.08), press, 'click'); s.tap(s.v(.08), 'swing', 545, 150);
+    s.call(s.v(.2), 2.6, '😮 휙!', 'swing', 420, 300, C_Y);
+    s.ev(s.v(.08) + 2.0, release);
+  } },
+  s_in: { fig: 'swing', label: ['🔄 전류의 방향을 반대로', '#fdba74'], ev(s) {
+    s.ev(0, () => { swReset(); }, 'whoosh');
+    s.ev(s.v(.04), () => { SWI.s = -1; }, 'switch');
+    s.ev(s.v(.3), press, 'click'); s.tap(s.v(.3), 'swing', 545, 150);
+    s.call(s.v(.38), 2.6, '⬅ 안쪽으로!', 'swing', 250, 300, C_Y);
+    s.ev(s.v(.3) + 1.8, release);
+  } },
+  s_big: { fig: 'swing', label: ['⚡ 전류를 세게!', '#fdba74'], ev(s) {
+    s.ev(0, () => { swReset(); SWI.I = 1; }, 'whoosh');
+    s.ev(s.v(.02), press, 'click'); s.ev(s.v(.02) + 1.1, release);
+    s.ev(s.v(.42), () => { SWI.I = 5; SWI.M = 1.6; }, 'click'); s.ev(s.v(.45), press, 'ding'); s.ev(s.v(.45) + 1.6, release);
+    s.call(s.v(.5), 2.4, '💪 더 크게!', 'swing', 420, 300, C_Y);
+  } },
+  s_hand: { fig: 'hand', label: ['✋ 오른손으로 찾기', '#d0bfff'], ev(s) {
+    s.ev(0, () => { }, 'whoosh');
+    s.ring(s.v(.3), 2.2, 196, 60, 34); s.ring(s.v(.5), 2.2, 340, 132, 34); s.ring(s.v(.72), 2.4, 390, 226, 34);
+  } },
+  s_motor: { fig: 'motor', label: ['⚙️ 전동기', '#86efac'], ev(s) {
+    s.ev(0, () => { Object.assign(MT, { on: true, a: Math.PI, w: 0, run: true }); }, 'whoosh');
+    s.call(s.v(.5), 3, '🚲 전기 자전거 · 🌀 선풍기', 'motor', 260, 40, '#86efac');
+  } },
+  s_cta: { fig: 'cta', ev(s) { s.ev(0, () => { }, 'whoosh'); } }
+};
+
+let SCN, ITEMS = [], TOTAL = 0, EV = [], OV = [], AUD = {};
+function buildTimeline() {
+  let t = 0; ITEMS = []; EV = []; OV = [];
+  for (const sc of SCN.scenes) {
+    const lead = sc.key === 's_hook' ? 0.4 : 0.25, vd = AUD[sc.key].duration, dur = lead + vd + (sc.key === 's_cta' ? 2.2 : 0.45);
+    const def = DEF[sc.key], it = { type: 'scene', t, dur, sc, def, vt: t + lead, vd }; ITEMS.push(it);
+    const P = (k, x, y) => { const r = figRect(k); return [r.x + x * r.s, r.y + y * r.s]; };
+    const t0 = t;
+    const S = {
+      v: f => lead + f * vd,
+      ev: (r, fn, sfx) => EV.push({ t: t0 + r, fn, sfx }),
+      tap: (r, k, x, y) => { const [px, py] = P(k, x, y); OV.push({ type: 'tap', t0: t0 + r, d: .7, x: px, y: py }); },
+      call: (r, d, text, k, x, y, color) => { const [px, py] = P(k, x, y); OV.push({ type: 'call', t0: t0 + r, d, text, x: px, y: py, color }); },
+      ring: (r, d, x, y, rad) => { const [px, py] = P(def.fig, x, y); OV.push({ type: 'ring', t0: t0 + r, d, x: px, y: py, rr: rad * figRect(def.fig).s }); EV.push({ t: t0 + r, fn: () => { }, sfx: 'ding' }); },
+      big: (r, s, x, y) => OV.push({ type: 'big', t0: t0 + r, d: dur - r, s, x, y })
+    };
+    def.ev(S); t += dur;
+  }
+  TOTAL = t; EV.sort((a, b) => a.t - b.t);
+}
+let DT = 1 / FPS, lastT = -1, evI = 0;
+function resetLab() { swReset(); Object.assign(MT, { on: false, a: Math.PI, w: 0, run: false }); evI = 0; }
+function advance(t) {
+  if (t < lastT) { resetLab(); lastT = -1; }
+  while (evI < EV.length && EV[evI].t <= t) { try { EV[evI].fn(); } catch (e) { console.error(e); } evI++; }
+  DT = lastT < 0 ? 1 / FPS : clamp(t - lastT, 0, .1); lastT = t;
+  LW.swStep(SWI, DT); if (SWI.on) { SWI.mx = Math.max(SWI.mx, SWI.th); SWI.mn = Math.min(SWI.mn, SWI.th); SWI.deg = Math.round(Math.max(SWI.mx, -SWI.mn) * 180 / Math.PI); }
+  if (MT.run) LW.mtStep(MT, DT);
+}
+
+// 그림
+async function swingImg() {
+  const th = Math.round(SWI.th / .004) * .004;
+  return keyedSvg(`sw|${SWI.on}|${SWI.s}|${SWI.m}|${SWI.I}|${SWI.M}|${th.toFixed(3)}`, () => LW.swStatic({ on: SWI.on, s: SWI.s, m: SWI.m, I: SWI.I, M: SWI.M, th, w: 0 }, { power: true }), 1280, 880);
+}
+async function handImg() { return keyedSvg('hand', () => LW.handSVG(), 880, 720); }
+async function motorImg() { const a = Math.round(MT.a / .01) * .01; return keyedSvg(`mt|${MT.on}|${a}|${MT.w > .3}`, () => LW.motorSVG({ on: MT.on, s: 1, m: 1, I: 3, com: true, a, w: MT.w }, { showI: true }), 1040, 800); }
+function whiteP() { whitePanel(PANEL.x, PANEL.y, PANEL.w, PANEL.h); }
+async function drawFig(it, t) {
+  const k = it.def.fig, lt = t - it.t;
+  if (k === 'swing') { whiteP(); const r = figRect('swing'); C.drawImage(await swingImg(), r.x, r.y, r.w, r.h);
+    if (it.sc.key !== 's_hook') { rr(PANEL.x + 24, PANEL.y + PANEL.h - 100, 330, 76, 38); C.fillStyle = '#1b1d4a'; C.fill(); txt(`📐 ${SWI.deg}° ${SWI.mx > -SWI.mn ? '➡' : SWI.deg ? '⬅' : ''}`, PANEL.x + 189, PANEL.y + PANEL.h - 48, 44, '#e9d5ff', 900, 'center'); }
+    return; }
+  if (k === 'hand') { whiteP(); const r = figRect('hand'); C.drawImage(await handImg(), r.x, r.y, r.w, r.h); return; }
+  if (k === 'motor') { whiteP(); const r = figRect('motor'); C.drawImage(await motorImg(), r.x, r.y, r.w, r.h); return; }
+  if (k === 'cta') {
+    popAt(back(lt / .6), 500, 790, () => {
+      rr(-450, -310, 900, 620, 40); C.fillStyle = '#121638'; C.fill(); C.strokeStyle = '#facc15'; C.lineWidth = 5; C.stroke();
+      emo('🧪', 0, -130, 150); stroked('직접 실험해 봐요!', 0, 20, 76, C_Y, 'center', 0);
+      txt('코일이 받는 힘 가상실험실', 0, 100, 42, '#e0e7ff', 800, 'center');
+      txt('abio6883-ctrl.github.io/JKscience', 0, 180, 32, '#fef9c3', 700, 'center', MONO);
+      txt('/coil-force-motor', 0, 228, 32, '#fef9c3', 700, 'center', MONO);
+    });
+    const b = ease((lt - .9) / .5); C.globalAlpha = b; rr(150, 1150, 700, 110, 55); C.fillStyle = '#16a34a'; C.fill(); txt('👇 고정 댓글에 주소!', 500, 1225, 56, '#fff', 900, 'center'); C.globalAlpha = 1;
+  }
+}
+function bg(t) {
+  const g = C.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0b1636'); g.addColorStop(1, '#2a1250'); C.fillStyle = g; C.fillRect(0, 0, W, H);
+  const r = C.createRadialGradient(200, 200, 40, 200, 200, 900); r.addColorStop(0, 'rgba(177,151,252,.24)'); r.addColorStop(1, 'rgba(177,151,252,0)'); C.fillStyle = r; C.fillRect(0, 0, W, H);
+  const r2 = C.createRadialGradient(900, 1700, 40, 900, 1700, 900); r2.addColorStop(0, 'rgba(255,146,43,.2)'); r2.addColorStop(1, 'rgba(255,146,43,0)'); C.fillStyle = r2; C.fillRect(0, 0, W, H);
+  C.save(); C.translate(540, 1680); C.rotate(t * .5); C.strokeStyle = 'rgba(255,146,43,.12)'; C.lineWidth = 12; C.lineCap = 'round'; C.beginPath(); C.moveTo(-300, 0); C.lineTo(300, 0); C.stroke(); C.restore();
+}
+function header(t) {
+  rr(60, 110, 520, 64, 32); C.fillStyle = '#facc15'; C.fill(); txt('중2 과학 · 전기와 자기', 320, 154, 34, '#1c1917', 900, 'center');
+  popAt(back(t / .6), 500, 280, () => { stroked('자석 사이 코일에', 0, 0, 82, '#fff', 'center', 14); stroked('전류를 흘리면? ⚡', 0, 112, 90, C_Y, 'center', 14); });
+}
+function label(it, t) {
+  const l = it.def.label; if (!l) return; const a = back((t - it.t - .1) / .5);
+  popAt(a, 500, 1210, () => { C.font = `900 64px ${FONT}`; const w = C.measureText(l[0]).width + 80; rr(-w / 2, -60, w, 110, 55); C.fillStyle = '#121638'; C.fill(); C.strokeStyle = l[1]; C.lineWidth = 6; C.stroke(); txt(l[0], 0, 20, 64, l[1], 900, 'center'); });
+}
+function subtitle(it, t) {
+  const lt = t - it.vt; if (lt < -0.2 || lt > it.vd + 0.3) return;
+  const chunks = it.chunks || (it.chunks = splitChunks(it.sc.text, 30));
+  const cur = chunkAt(chunks, lt, it.vd);
+  C.font = `900 54px ${FONT}`; const lines = wrap(cur, 820), h = lines.length * 72 + 36, w = Math.max(...lines.map(l => C.measureText(l).width)) + 70, y0 = 1330;
+  rr(500 - w / 2, y0, w, h, 30); C.fillStyle = 'rgba(6,8,24,.9)'; C.fill(); C.strokeStyle = 'rgba(250,204,21,.7)'; C.lineWidth = 3; C.stroke();
+  lines.forEach((l, i) => txt(l, 500, y0 + 72 + i * 72, 54, '#fff', 900, 'center'));
+}
+function credit() { txt('Made by Lee Jae Kwang', 60, 1300, 24, 'rgba(200,210,240,.55)', 700); }
+function itemAt(t) { let it = ITEMS[0]; for (const x of ITEMS) if (x.t <= t) it = x; return it; }
+async function render(t) {
+  const it = itemAt(t); advance(t);
+  bg(t); header(t); await drawFig(it, t); label(it, t); drawOverlays(t); subtitle(it, t); credit();
+  C.fillStyle = 'rgba(255,255,255,.15)'; C.fillRect(60, 430, 880, 10); C.fillStyle = '#facc15'; C.fillRect(60, 430, 880 * clamp(t / TOTAL, 0, 1), 10);
+  const lt = t - it.t; if (lt < .2 && it.sc.key !== 's_hook') { C.fillStyle = `rgba(255,255,255,${.5 * (1 - lt / .2)})`; C.fillRect(0, 0, W, H); }
+  const fo = clamp((t - (TOTAL - .6)) / .6, 0, 1); if (fo > 0) { C.fillStyle = `rgba(0,0,0,${fo})`; C.fillRect(0, 0, W, H); }
+}
+window.snapTo = async t => { await window.ready; resetLab(); lastT = -1; for (let tt = 0; tt < t - 1e-6; tt += 1 / FPS) advance(tt); await render(t); };
+window.ready = (async () => {
+  SCN = await (await fetch('shorts_scenes.json')).json();
+  const ac = new AudioContext({ sampleRate: 48000 });
+  for (const s of SCN.scenes) AUD[s.key] = await ac.decodeAudioData(await (await fetch('shorts_audio/' + s.key + '.mp3')).arrayBuffer());
+  ac.close();
+  await prepLab();
+  buildTimeline(); resetLab();
+  log('준비 완료 · 총 ' + TOTAL.toFixed(1) + '초');
+  return true;
+})().catch(e => { log('오류: ' + e.message); console.error(e); throw e; });
+</script>
+</body></html>
