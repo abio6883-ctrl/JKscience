@@ -646,263 +646,437 @@ body{background:radial-gradient(1100px 600px at 5% -10%,#dde4ff 0,transparent 60
 .slot2 .slot{min-width:0;}
 @media (max-width:560px){ .cls-wide{grid-template-columns:1fr;} .cls3 .slot{min-width:0;} }
 
+/* ===== 태블릿 한 화면 레이아웃 (스크롤 없음) ===== */
+html,body{height:100%;overflow:hidden;}
+body{min-height:0;}
+#app{height:100vh;height:100dvh;max-width:1280px;min-height:0;padding:6px 14px 2px;box-sizing:border-box;overflow:hidden;}
+.topbar{position:relative;margin:0 -14px 6px;padding:6px 14px 6px;flex:none;}
+.topbar-row{gap:8px;}
+footer{flex:none;padding:2px 0 2px;font-size:11px;}
+.screen.active{flex:1;min-height:0;display:flex;flex-direction:column;}
+.pages{flex:1;min-height:0;position:relative;}
+.page{position:absolute;inset:0;display:none;overflow:hidden;}
+.page.active{display:block;animation:riseIn .4s both;}
+.tabpane.page{display:none;}
+.tabpane.page.active{display:block;}
+.fit{transform-origin:top center;width:100%;}
+.page.scrolly{overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.pager{flex:none;display:flex;align-items:center;gap:10px;padding:6px 0 2px;}
+.pager .pg-mid{flex:1;display:flex;justify-content:center;gap:7px;flex-wrap:wrap;}
+.pager .dot{width:12px;height:12px;border-radius:50%;background:#cfd6ea;border:none;padding:0;min-height:0;cursor:pointer;transition:all .2s;}
+.pager .dot.on{width:30px;border-radius:8px;background:var(--color-primary);}
+.pager .pg-lbl{font-weight:800;color:var(--color-text-light);font-size:14px;align-self:center;}
+.pager .btn{min-height:46px;padding:8px 18px;font-size:16px;}
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start;}
+.two>.col{min-width:0;}
+.hero-two{align-items:center;}
+.hero-two .hero.m-hero{max-width:none;width:100%;}
+.lead{font-size:16px;line-height:1.6;margin:4px 0 8px;}
+.hero-two h1{font-size:clamp(26px,3.4vw,38px);margin:6px 0;}
+.hero-two .goal-list{margin:8px 0;max-width:none;}
+.hero-two .goal-list li{padding:9px 12px 9px 46px;margin-bottom:7px;font-size:15px;}
+.hero-two .goal-list li::before{top:8px;}
+.hero-two .flow{margin:8px 0;max-width:none;}
+.card{margin-bottom:10px;}
+.card.pad-s{padding:12px 14px;}
+.tt{margin:0 0 8px;}
+.btn-row.tight{padding-top:8px;margin-top:0;}
+.btn-row.center{justify-content:center;}
+.m-row.center{justify-content:center;}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid var(--line);}
+.subtabs button{border:none;border-radius:12px;padding:9px 13px;font-size:15px;font-weight:800;background:#eef1f8;color:#5a5f80;min-height:44px;cursor:pointer;}
+.subtabs button.on{background:var(--color-primary);color:#fff;box-shadow:0 3px 0 var(--color-primary-dark);}
+.subpane{display:none;}
+.subpane.on{display:block;animation:riseIn .3s both;}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.plan-grid textarea{min-height:58px;}
+.tabs{flex:none;margin-bottom:6px;}
+.c-page{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:start;}
+.c-page>.c-text>*:first-child{margin-top:0;}
+.c-head{display:flex;align-items:center;gap:10px;margin:0 0 8px;}
+.c-head .num{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#3d6cff,#2448d8);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none;}
+.c-head h3{margin:0;font-size:20px;}
+.core-idea.compact{padding:12px 16px;margin-bottom:10px;}
+.core-idea.compact p{font-size:16px;line-height:1.55;margin:4px 0 0;}
+.myth-grid.m4{grid-template-columns:repeat(4,1fr);gap:10px;}
+.myth-grid.m4 .myth{min-height:0;padding:12px;font-size:15px;}
+.life-grid{grid-template-columns:repeat(4,1fr);gap:12px;}
+.life-card{padding:14px;}
+.life-card h3{font-size:16px;margin:6px 0 4px;}
+.life-card p{font-size:14px;line-height:1.5;}
+.life-card.open{outline:3px solid #12a874;}
+.life-card.open::after{content:'✔';position:absolute;top:8px;right:12px;color:#12a874;font-weight:900;font-size:20px;}
+.modal{position:fixed;inset:0;z-index:800;background:rgba(20,24,60,.45);display:flex;align-items:center;justify-content:center;padding:20px;}
+.modal.hidden{display:none;}
+.modal-box{max-width:620px;width:100%;animation:qIn .35s cubic-bezier(.2,.8,.2,1);}
+.modal-box .ic{font-size:46px;}
+.q-card .q-fig svg,.q-card svg{max-height:34vh;width:auto;max-width:100%;display:block;margin:0 auto;}
+.stk-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
+.stk-head h2{margin:0;}
+.stk-head .board-tabs{margin:0;flex:1;}
+.stk-head .sticker-status{margin:0;}
+.stk-two{grid-template-columns:1.35fr 1fr;}
+.lab-two{grid-template-columns:1.2fr 1fr;}
+.hand-sm{max-width:320px;margin:0 auto 8px;}
+.m-rig.sq{max-width:460px;}
+.m-rig.wide{max-width:none;}
+#lGraph,#wGraph{max-width:none;}
+.app-grid{grid-template-columns:repeat(5,1fr);}
+@media (orientation:portrait){
+  .two,.c-page,.lab-two,.stk-two,.plan-grid{grid-template-columns:1fr;}
+  .hero-two .hero.m-hero{max-width:520px;margin:0 auto;}
+  .life-grid{grid-template-columns:repeat(2,1fr);}
+  .myth-grid.m4{grid-template-columns:repeat(2,1fr);}
+  .m-rig.sq{max-width:440px;}
+}
+@media (max-width:560px){ .app-grid{grid-template-columns:repeat(3,1fr);} .pager .btn{padding:8px 12px;font-size:14px;} .pager .pg-lbl{display:none;} }
+/* ===== 펜 쓰기 ===== */
+#penCv{position:fixed;inset:0;z-index:700;pointer-events:none;touch-action:none;background:transparent !important;border-radius:0;}
+body.pen-on #penCv{pointer-events:auto;cursor:crosshair;}
+body.pen-on #penBtn{background:var(--color-primary);color:#fff;}
+.pen-bar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:750;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;background:rgba(255,255,255,.97);border-radius:18px;padding:8px 10px;box-shadow:0 10px 30px rgba(20,30,80,.25);border:2px solid #dbe2f5;max-width:calc(100vw - 20px);}
+.pen-bar.hidden{display:none;}
+.pen-lbl{font-weight:900;color:var(--color-primary-dark);margin-right:2px;}
+.pcol{width:38px;height:38px;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 0 2px #ced4da;cursor:pointer;padding:0;min-height:0;font-size:11px;font-weight:900;color:#5c4b00;}
+.pcol.hl{width:auto;border-radius:12px;padding:0 8px;}
+.pcol.on{box-shadow:0 0 0 3px var(--color-primary);transform:scale(1.12);}
+.ptool{border:none;border-radius:12px;background:#eef1f8;color:#3b3f63;font-weight:800;font-size:14px;min-height:40px;padding:6px 10px;cursor:pointer;}
+.ptool.on{background:var(--color-primary);color:#fff;}
+.ptool.close{background:#fff0f0;color:#c92a2a;}
+.pen-sep{width:2px;height:28px;background:#e3e8f2;border-radius:2px;}
+
+.hero.m-hero svg,.m-rig svg{overflow:hidden;}
+
+.two .m-rig svg{max-height:calc(100vh - 380px);max-height:calc(100dvh - 380px);width:auto;max-width:100%;margin:0 auto;}
+.lab-two .m-rig#lRig svg{max-height:calc(100dvh - 420px);}
+.c-page .m-rig svg{max-height:calc(100dvh - 330px);width:auto;max-width:100%;margin:0 auto;}
+.hero-two .hero.m-hero svg{max-height:calc(100dvh - 230px);width:auto;max-width:100%;margin:0 auto;}
+.subpane .m-rig svg{max-height:calc(100dvh - 400px);}
+@media (orientation:portrait){
+  .two .m-rig svg,.c-page .m-rig svg{max-height:36vh;max-height:36dvh;}
+  .lab-two .m-rig#lRig svg{max-height:34dvh;}
+  .hero-two .hero.m-hero svg{max-height:38dvh;}
+  .subpane .m-rig svg{max-height:26dvh;}
+}
+.lab-two .m-row.center{flex-wrap:nowrap;}
+.lab-two .hold-btn{flex:1;}
+.subpane .m-steps{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:4px 0;}
+.subpane .m-steps .st{min-width:0;padding:6px 8px;font-size:13px;}
+.subpane .m-cap{padding:8px 12px;margin:6px 0;font-size:15px;}
+.subpane .m-row{margin:6px 0;}
+.lab-two .angle-read{font-size:18px;margin:4px 0;}
+.lab-two .angle-read b{font-size:22px;}
+@media (orientation:portrait){
+  .lab-two .m-rig#lRig svg{max-height:27dvh;}
+  .lab-two .card.pad-s{padding:10px 12px;}
+  .stk-two .m-res-grid svg{max-width:170px;}
+}
+
 </style>
 </head>
 <body>
 <div id="bgBubbles" aria-hidden="true"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
+<canvas id="penCv" aria-hidden="true"></canvas>
+  <div class="pen-bar hidden" id="penBar" role="toolbar" aria-label="펜 도구">
+    <span class="pen-lbl">✏️ 펜</span>
+    <button class="pcol on" data-c="#1b1d4a" style="--c:#1b1d4a" aria-label="검정"></button>
+    <button class="pcol" data-c="#e03131" style="--c:#e03131" aria-label="빨강"></button>
+    <button class="pcol" data-c="#1c7ed6" style="--c:#1c7ed6" aria-label="파랑"></button>
+    <button class="pcol" data-c="#2b8a3e" style="--c:#2b8a3e" aria-label="초록"></button>
+    <button class="pcol" data-c="#f08c00" style="--c:#f08c00" aria-label="주황"></button>
+    <button class="pcol" data-c="#7048e8" style="--c:#7048e8" aria-label="보라"></button>
+    <button class="pcol hl" data-c="rgba(255,224,0,.45)" style="--c:#ffe066" aria-label="형광펜">형광</button>
+    <span class="pen-sep"></span>
+    <button class="ptool on" data-w="4" aria-label="가는 펜">가늘게</button>
+    <button class="ptool" data-w="9" aria-label="굵은 펜">굵게</button>
+    <span class="pen-sep"></span>
+    <button class="ptool" id="penEraser" aria-label="지우개">🧽 지우개</button>
+    <button class="ptool" id="penUndo" aria-label="되돌리기">↶</button>
+    <button class="ptool" id="penClear" aria-label="이 화면 모두 지우기">🗑 모두</button>
+    <button class="ptool close" id="penClose" aria-label="펜 끄기">✖ 펜 끄기</button>
+  </div>
+
 <div id="app">
   <div class="topbar">
     <div class="topbar-row">
       <div class="brand"><i>⚙️</i>전류가 흐르는 코일이 받는 힘 가상실험실</div>
+      <button class="icon-btn" id="penBtn" aria-label="펜 쓰기" title="펜 쓰기">✏️</button>
       <button class="icon-btn" id="soundBtn" aria-label="효과음 켜기/끄기" title="효과음">🔊</button>
     </div>
     <nav class="step-indicator" id="stepIndicator" aria-label="학습 단계"></nav>
   </div>
-
   <!-- 1. 도입 -->
   <section class="screen" id="screen-intro">
-    <div class="rise-in" style="--i:0"><span class="unit-tag">중2 · Ⅶ. 전기와 자기 · 2. 자기 · 2. 전류가 흐르는 코일이 받는 힘</span></div>
-    <div class="hero m-hero rise-in" style="--i:1;max-width:560px" id="heroBox"></div>
-    <p class="cap2 rise-in m-note" style="--i:1" id="heroCap">스위치를 누르기 전 — 전기 그네가 가만히 매달려 있어요</p>
-    <h1 class="rise-in" style="--i:2"><span class="grad-text">전류가 흐르는 코일이 받는 힘</span></h1>
-    <p class="rise-in" style="--i:3">말굽자석 사이에 매단 코일에 전류를 흘리면 코일이 그네처럼 휙 움직여요. 코일은 왜, 어느 쪽으로 힘을 받을까? 전류의 <b>방향</b>, 자석의 <b>극</b>, 전류의 <b>세기</b>를 바꾸며 확인하고, 이 힘으로 빙글빙글 도는 <b>전동기</b>의 비밀도 풀어 보자.</p>
-    <div class="badges rise-in" style="--i:4">
-      <span class="badge">교과서 266~269쪽</span>
-      <span class="badge">지도서 410~413쪽</span>
-      <span class="badge teal">성취기준 [9과14-04]</span>
+    <div class="pages" id="pg-intro">
+      <div class="page"><div class="fit">
+        <div class="two hero-two">
+          <div class="col">
+            <div class="hero m-hero" id="heroBox"></div>
+            <p class="cap2 m-note" id="heroCap">스위치를 누르기 전 — 전기 그네가 가만히 매달려 있어요</p>
+          </div>
+          <div class="col">
+            <span class="unit-tag">중2 · Ⅶ. 전기와 자기 · 2. 자기 · 2</span>
+            <h1><span class="grad-text">전류가 흐르는 코일이 받는 힘</span></h1>
+            <p class="lead">말굽자석 사이의 코일에 전류를 흘리면 코일이 그네처럼 휙! 코일은 왜, 어느 쪽으로 힘을 받을까? 전류의 <b>방향</b>, 자석의 <b>극</b>, 전류의 <b>세기</b>를 바꾸며 확인하고 <b>전동기</b>의 비밀도 풀어 보자.</p>
+            <div class="badges"><span class="badge">교과서 266~269쪽</span><span class="badge">지도서 410~413쪽</span><span class="badge teal">성취기준 [9과14-04]</span></div>
+            <ul class="goal-list">
+              <li data-n="1">코일이 받는 힘의 방향과 크기에 영향을 주는 요인을 설명할 수 있다.</li>
+              <li data-n="2">오른손으로 힘의 방향을 찾고, 전동기의 구조와 원리를 설명할 수 있다.</li>
+              <li data-n="3">코일이 받는 힘을 활용한 예를 찾을 수 있다.</li>
+            </ul>
+            <div class="flow"><div><b>🚪</b>도입</div><div><b>💡</b>개념</div><div><b>🧪</b>탐구</div><div><b>🏷️</b>스티커</div><div><b>🏠</b>실생활</div><div><b>✅</b>확인</div></div>
+          </div>
+        </div>
+      </div></div>
+      <div class="page"><div class="fit">
+        <div class="card think">
+          <h3>💭 생각 열기 — "페달을 밟지 않아도 바퀴가 움직이네!" <span class="badge">교과서 266쪽</span></h3>
+          <div class="two">
+            <div class="col">
+              <div class="m-rig sq" id="thinkBox"></div>
+              <div class="btn-row center tight"><button class="btn small" id="thinkBtn">⚡ 전원 켜기</button></div>
+            </div>
+            <div class="col">
+              <div class="status-line" id="thinkMsg">전원이 꺼져 있어요. 페달을 밟지 않으면 바퀴가 멈춰 있어요.</div>
+              <div class="pq">Q. 전기 자전거를 탈 때 페달을 밟지 않아도 움직이는 까닭은 무엇일까?</div>
+              <textarea data-save="think1" id="note-think1" placeholder="내 생각을 적어 보세요."></textarea><div class="saved" id="saved-think1"></div>
+              <div class="btn-row tight"><button class="btn small secondary" data-ans="thinkAns">예시 답안 보기</button></div>
+              <div class="info-panel hidden" id="thinkAns">전기 자전거에는 코일과 자석으로 이루어진 <b>전동기</b>가 있다. 자석이 만드는 자기장 안에 놓인 코일에 전류가 흐르면 코일은 <b>힘을 받아 움직이고</b>, 코일과 연결된 바퀴가 움직이게 된다.</div>
+              <div class="btn-row tight"><button class="btn secondary hidden" id="resumeBtn">↻ 이어서 하기</button><button class="btn" id="startBtn">시작하기 →</button></div>
+            </div>
+          </div>
+        </div>
+      </div></div>
     </div>
-    <p class="muted rise-in" style="--i:4">[9과14-04] 자기장 안에 놓인 전류가 흐르는 코일이 받는 힘의 특성을 추리하고, 전동기 등 일상생활에서 활용한 예를 찾을 수 있다.</p>
-    <ul class="goal-list rise-in" style="--i:5">
-      <li data-n="1">자기장 안에 놓인 전류가 흐르는 코일이 받는 힘의 방향과 크기에 영향을 주는 요인을 설명할 수 있다.</li>
-      <li data-n="2">오른손을 이용해 코일이 받는 힘의 방향을 찾고, 전동기의 구조와 원리를 설명할 수 있다.</li>
-      <li data-n="3">전류가 흐르는 코일이 받는 힘을 활용하는 예를 찾을 수 있다.</li>
-    </ul>
-    <div class="flow rise-in" style="--i:6">
-      <div><b>🚪</b>도입</div><div><b>💡</b>개념</div><div><b>🧪</b>탐구</div><div><b>🏷️</b>스티커</div><div><b>🏠</b>실생활</div><div><b>✅</b>확인</div>
-    </div>
-    <div class="card think rise-in" style="--i:7">
-      <h3>💭 생각 열기 — "페달을 밟지 않아도 바퀴가 움직이네!"</h3>
-      <p style="margin-top:0">전기 자전거의 뒷바퀴 가운데에는 작은 장치가 들어 있어요. 버튼을 눌러 보세요.</p>
-      <div class="m-rig sq" id="thinkBox"></div>
-      <div class="btn-row center"><button class="btn small" id="thinkBtn">⚡ 전원 켜기</button></div>
-      <div class="status-line" id="thinkMsg" style="text-align:center">전원이 꺼져 있어요. 페달을 밟지 않으면 바퀴가 멈춰 있어요.</div>
-      <div class="pq">Q. 전기 자전거를 탈 때 페달을 밟지 않아도 움직이는 까닭은 무엇일까? <span class="badge">교과서 266쪽</span></div>
-      <textarea data-save="think1" id="note-think1" placeholder="내 생각을 적어 보세요."></textarea><div class="saved" id="saved-think1"></div>
-      <div class="btn-row"><button class="btn small secondary" data-ans="thinkAns">예시 답안 보기</button></div>
-      <div class="info-panel hidden" id="thinkAns">전기 자전거에는 코일과 자석으로 이루어진 <b>전동기</b>가 있다. 자석이 만드는 자기장 안에 놓인 코일에 전류가 흐르면 코일은 <b>힘을 받아 움직이고</b>, 코일과 연결된 바퀴가 움직이게 된다.</div>
-    </div>
-    <div class="btn-row center rise-in" style="--i:8">
-      <button class="btn secondary hidden" id="resumeBtn">↻ 이어서 하기</button>
-      <button class="btn" id="startBtn">시작하기 →</button>
-    </div>
+    <div class="pager" data-pages="pg-intro" data-next-screen="1" data-next-label="개념으로"></div>
   </section>
 
   <!-- 2. 개념 -->
   <section class="screen" id="screen-concept">
-    <h2>💡 핵심 아이디어와 개념</h2>
-    <div class="core-idea rise-in" style="--i:0">
-      <div class="lbl">KEY IDEA · 핵심 아이디어</div>
-      <p>자석 사이에 있는 코일에 전류가 흐르면 <b>자석에 의한 자기장</b>과 <b>전류에 의한 자기장</b>이 상호작용 하여 코일은 <b>힘</b>을 받아 움직인다. 힘의 <b>방향</b>은 전류의 방향과 자기장의 방향에 따라 달라지고(오른손으로 찾음), 힘의 <b>크기</b>는 전류가 셀수록, 자기장이 셀수록 크다. <b>전동기</b>는 이 힘으로 코일을 회전시키는 장치이다.</p>
-    </div>
-    <div id="conceptCards"></div>
-    <h3 style="margin-top:8px">🔍 오개념 바로잡기 <span class="muted">— 카드를 눌러 확인해요</span></h3>
-    <div class="myth-grid" id="mythGrid"></div>
-    <div class="btn-row">
-      <button class="btn secondary" data-go="0">← 이전</button>
-      <button class="btn" data-go="2" style="margin-left:auto">탐구하러 가기 →</button>
-    </div>
+    <div class="pages" id="pg-concept"></div>
+    <div class="pager" data-pages="pg-concept" data-prev-screen="0" data-next-screen="2" data-next-label="탐구하러 가기"></div>
   </section>
 
   <!-- 3. 탐구 -->
   <section class="screen" id="screen-experiment">
-    <h2>🧪 탐구하기</h2>
     <div class="tabs" id="expTabs" role="tablist">
-      <button class="tab active" data-tab="plan">📝 탐구 계획서</button>
-      <button class="tab" data-tab="lab">① 전기 그네 실험</button>
-      <button class="tab" data-tab="hand">② 오른손으로 힘의 방향</button>
-      <button class="tab" data-tab="motor">③ 전동기의 원리</button>
+      <button class="tab active" data-tab="plan">📝 계획서</button>
+      <button class="tab" data-tab="lab">① 전기 그네</button>
+      <button class="tab" data-tab="hand">② 오른손</button>
+      <button class="tab" data-tab="motor">③ 전동기</button>
       <button class="tab" data-tab="use">④ 활용 예 조사</button>
     </div>
-
-    <div class="tabpane active" id="tab-plan">
+    <div class="pages tabpages">
+    <div class="tabpane page active" id="tab-plan"><div class="fit">
       <div class="card">
         <h3>📝 탐구 계획서 — 자기장 안에서 전류가 흐르는 코일이 받는 힘은 무엇에 따라 달라질까?</h3>
-        <div class="plan-step"><div class="k">문제 인식</div><div class="v">말굽자석 사이에 매단 전기 그네에 전류를 흘리면 그네는 어느 쪽으로, 얼마나 움직일까? 전류의 방향, 자석의 극, 전류의 세기를 바꾸면 어떻게 달라질까?</div></div>
-        <div class="plan-step"><div class="k">가설</div><div class="v"><textarea data-save="hypo" id="note-hypo" placeholder="예) 전류의 방향을 바꾸면 그네가 움직이는 방향이 …, 전류를 세게 하면 …"></textarea><div class="saved" id="saved-hypo"></div></div></div>
-        <div class="plan-step"><div class="k">변인</div><div class="v"><b>조작 변인</b>: 전류의 방향, 자석의 극(자기장의 방향), 전류의 세기<br><b>통제 변인</b>: 전기 그네(코일), 말굽자석의 위치<br><b>종속 변인</b>: 전기 그네가 처음 움직이는 방향, 움직이는 크기</div></div>
-        <div class="plan-step"><div class="k">준비물</div><div class="v">전기 그네 실험 장치, 전원 장치, 집게 달린 전선, 면장갑 (④ 조사: 스마트 기기)</div></div>
-        <div class="plan-step"><div class="k">실험 과정</div><div class="v"><ol>
-          <li><b>① 전기 그네 실험</b> <span class="badge">교과서 266쪽 해 보기</span>: 스위치를 닫아 그네의 움직임을 관찰하고(과정 1), 전류의 방향을 바꾸고(과정 2), 말굽자석의 두 극을 바꾸고(과정 3), 전류의 세기를 증가하면서(과정 4) 관찰한다.</li>
-          <li><b>② 오른손으로 힘의 방향</b> <span class="badge">교과서 267쪽 그림 Ⅶ-13·14</span>: 자기장과 전류의 방향으로 힘의 방향을 찾는다.</li>
-          <li><b>③ 전동기의 원리</b> <span class="badge">교과서 268쪽 그림 Ⅶ-15</span>: 자석 사이 코일의 양쪽이 받는 힘으로 코일이 회전하는 것을 관찰한다.</li>
-          <li><b>④ 활용 예 조사</b> <span class="badge">교과서 269쪽 해 보기</span>: 일상생활에서 전류가 흐르는 코일이 받는 힘을 활용한 장치를 조사하고 정리한다.</li></ol></div></div>
-        <div class="plan-step"><div class="k">예상 결과</div><div class="v"><textarea data-save="expect" id="note-expect" placeholder="예) 말굽자석의 극을 바꾸면 그네가 (    ) 방향으로 움직인다."></textarea><div class="saved" id="saved-expect"></div></div></div>
-        <div class="safety"><b>⚠️ 안전</b> · 전류가 흐르면 코일이 뜨거워지므로 스위치를 오래 누르지 않아요. · 그네가 처음 움직이는 방향을 관찰한 뒤에는 곧바로 스위치에서 손을 떼요.</div>
-        <div class="btn-row" style="padding-top:6px"><button class="btn" data-tabgo="lab">① 실험 시작 →</button></div>
-      </div>
-    </div>
-
-    <div class="tabpane" id="tab-lab">
-      <div class="card">
-        <h3>① 자기장 안에서 전류가 흐르는 코일이 받는 힘 관찰하기 <span class="badge">교과서 266쪽 해 보기</span></h3>
-        <p>말굽자석의 N극(빨강)과 S극(파랑) 사이에 코일로 만든 <b>전기 그네</b>가 매달려 있어요. <b>스위치를 누르고 있는 동안</b>만 전류가 흘러요. 그네가 <b>처음 움직이는 방향</b>을 주의 깊게 보세요.</p>
-        <div class="pred" id="lPred"></div>
-        <div class="m-steps" id="lSteps"></div>
-        <div class="m-cap" id="lCap"></div>
-        <div class="btn-row"><button class="btn small" id="lNext">다음 단계 ▶</button><button class="btn small secondary" id="lAuto">⏩ 자동 재생</button><button class="btn small secondary" id="lReset">↺ 처음부터</button></div>
-        <div class="m-rig wide" id="lRig"></div>
-        <div class="m-row"><button class="btn hold-btn" id="lHold">👆 스위치 누르고 있기</button><button class="btn small secondary" id="lTap">⏱ 2초 동안 누르기</button></div>
-        <div class="m-row"><button class="btn small secondary" id="lRev">🔄 전류의 방향 바꾸기</button><button class="btn small secondary" id="lFlip">🧲 말굽자석의 두 극 바꾸기</button><span class="dirpill" id="lState"></span></div>
-        <div class="m-row"><label class="l" for="lLv">⚡ 전류의 세기</label><input type="range" class="m-range" id="lLv" min="1" max="5" step="1" value="3"><span class="m-val" id="lLvTxt">보통</span></div>
-        <div class="m-row"><label class="l">🧲 자석</label><div class="toggle" id="lMag"><button class="chip on" data-v="1">보통 자석</button><button class="chip" data-v="1.6">센 자석</button></div></div>
-        <div class="legend2"><span><b style="color:#e8590c">➜</b> 전류의 방향</span><span><b style="color:#4dabf7">➜</b> 자기장(N극→S극)</span><span><b style="color:#7048e8">➜</b> 코일이 받는 힘</span><span>바깥쪽 = 말굽자석 밖으로</span></div>
-        <div class="heat-warn hidden" id="lHeat">🔥 스위치를 너무 오래 누르고 있어요! 코일이 뜨거워지니 관찰 후 곧바로 손을 떼요.</div>
-        <div class="angle-read" id="lRead"></div>
-        <div class="status-line" id="lMsg"></div>
-        <h4>📋 실험 기록표 <span class="muted">(스위치를 눌렀다 떼면 자동으로 채워져요)</span></h4>
-        <div class="tbl-wrap"><table class="tbl rec-tbl" id="lTable"></table></div>
-        <h4>📈 전류의 세기와 그네가 움직인 크기 <span class="muted">(자석별 겹쳐 보기)</span></h4>
-        <div class="m-rig" id="lGraph"></div>
-        <p class="m-note">※ 각도는 그네가 처음 흔들릴 때 가장 크게 기울어진 정도를 나타낸 <b>가상 값</b>이에요.</p>
-        <div class="qa-box">
-          <div class="pq">📖 전기 그네가 움직이는 방향과 크기에 영향을 주는 요인은 무엇인지 추리해 써 보자.</div>
-          <textarea data-save="lAns" id="note-lAns" placeholder="움직이는 방향은 … 에 영향을 받고, 움직이는 크기는 … 에 영향을 받는다."></textarea><div class="saved" id="saved-lAns"></div>
-          <div class="pq" style="margin-top:10px">🤔 더 생각하기 (그림 Ⅶ-14) — 과정 1에서 전류와 자기장의 방향을 <b>모두</b> 바꾸면 전기 그네는 어떻게 될까? 직접 해 보세요!</div>
-          <textarea data-save="lAns2" id="note-lAns2" placeholder="두 가지를 모두 바꾸었더니 …"></textarea><div class="saved" id="saved-lAns2"></div>
-          <div class="btn-row" style="padding-top:4px"><button class="btn small secondary" data-ans="lAnsBox">예시 답안 보기</button></div>
-          <div class="info-panel hidden" id="lAnsBox">• 전기 그네가 움직이는 <b>방향</b>은 <b>전류의 방향</b>과 <b>자기장의 방향</b>에 영향을 받고, 전기 그네가 움직이는 <b>크기</b>는 <b>전류의 세기</b>에 영향을 받는다. (자기장이 셀수록 크다.)<br>• 전류와 자기장의 방향이 <b>모두</b> 바뀌면 전기 그네에 작용하는 힘의 방향은 <b>변하지 않는다</b>.</div>
+        <div class="plan-grid">
+          <div>
+            <div class="plan-step"><div class="k">문제 인식</div><div class="v">말굽자석 사이에 매단 전기 그네에 전류를 흘리면 그네는 어느 쪽으로, 얼마나 움직일까? 전류의 방향, 자석의 극, 전류의 세기를 바꾸면?</div></div>
+            <div class="plan-step"><div class="k">가설</div><div class="v"><textarea data-save="hypo" id="note-hypo" placeholder="예) 전류의 방향을 바꾸면 그네가 움직이는 방향이 …"></textarea><div class="saved" id="saved-hypo"></div></div></div>
+            <div class="plan-step"><div class="k">변인</div><div class="v"><b>조작</b>: 전류의 방향, 자석의 극, 전류의 세기<br><b>통제</b>: 전기 그네(코일), 자석의 위치<br><b>종속</b>: 그네가 처음 움직이는 방향, 움직이는 크기</div></div>
+            <div class="plan-step"><div class="k">준비물</div><div class="v">전기 그네 실험 장치, 전원 장치, 집게 달린 전선, 면장갑</div></div>
+          </div>
+          <div>
+            <div class="plan-step"><div class="k">실험 과정</div><div class="v"><ol>
+              <li><b>① 전기 그네</b> <span class="badge">266쪽 해 보기</span>: 스위치 닫기 → 전류 방향 바꾸기 → 자석의 극 바꾸기 → 전류 세기 증가</li>
+              <li><b>② 오른손</b> <span class="badge">267쪽 그림 Ⅶ-13·14</span>: 힘의 방향 찾기</li>
+              <li><b>③ 전동기</b> <span class="badge">268쪽 그림 Ⅶ-15</span>: 코일이 회전하는 원리</li>
+              <li><b>④ 활용 예 조사</b> <span class="badge">269쪽 해 보기</span>: 생활 속 장치 조사</li></ol></div></div>
+            <div class="plan-step"><div class="k">예상 결과</div><div class="v"><textarea data-save="expect" id="note-expect" placeholder="예) 말굽자석의 극을 바꾸면 그네가 (    ) 방향으로 움직인다."></textarea><div class="saved" id="saved-expect"></div></div></div>
+            <div class="safety"><b>⚠️ 안전</b> · 코일이 뜨거워지므로 스위치를 오래 누르지 않아요. · 처음 움직이는 방향을 관찰하면 곧바로 손을 떼요.</div>
+          </div>
         </div>
-        <div class="btn-row" style="padding-top:6px"><button class="btn" data-tabgo="hand">② 오른손으로 →</button></div>
       </div>
-    </div>
+    </div></div>
 
-    <div class="tabpane" id="tab-hand">
-      <div class="card">
-        <h3>② 오른손으로 힘의 방향 찾기 미션 <span class="badge">교과서 267쪽 그림 Ⅶ-13</span></h3>
-        <p>오른손의 <b>네 손가락을 자기장의 방향</b>(파랑)으로 펴고 <b>엄지손가락을 전류의 방향</b>(주황)으로 향하게 할 때, <b>손바닥이 향하는 방향</b>이 코일(도선)이 받는 <b>힘의 방향</b>이에요. 보기 ①~④ 중 힘의 방향을 골라 보세요.</p>
-        <div class="m-two"><div class="m-rig" id="hFig"></div><div class="m-rig" id="hHand"></div></div>
-        <div class="m-cap" id="hQ"></div>
-        <div class="rh-opts" id="hOpts"></div>
-        <div class="status-line" id="hMsg"></div>
-        <div class="btn-row"><button class="btn small secondary" id="hPrev">← 이전 문제</button><button class="btn small" id="hNextQ">다음 문제 →</button><span class="rh-score" id="hScore" style="margin-left:auto"></span></div>
-        <div class="analogy">✋ <b>요령</b> — 그림 속 화살표를 실제로 오른손으로 따라 해 보세요. <b>앞</b>은 화면에서 나를 향하는 쪽, <b>뒤</b>는 화면 안쪽으로 들어가는 쪽이에요. 힘은 자기장과도, 전류와도 <b>수직</b>인 방향이에요.</div>
-        <div class="btn-row" style="padding-top:6px"><button class="btn" data-tabgo="motor">③ 전동기로 →</button></div>
-      </div>
-    </div>
-
-    <div class="tabpane" id="tab-motor">
-      <div class="card">
-        <h3>③ 전동기의 구조와 원리 <span class="badge">교과서 268쪽 그림 Ⅶ-15</span></h3>
-        <p>영구 자석의 N극과 S극 사이에 있는 코일을 <b>회전축 방향에서 바라본</b> 모습이에요. ⊙은 화면에서 나오는 전류, ⊗는 화면으로 들어가는 전류예요. 전원을 켜고 코일의 왼쪽·오른쪽 부분이 받는 힘을 비교해 보세요.</p>
-        <div class="m-rig sq" id="mtRig"></div>
-        <div class="angle-read" id="mtRead"></div>
-        <div class="m-row"><button class="btn small" id="mtOn">⚡ 전원 켜기</button><button class="btn small secondary" id="mtRev">🔄 전류의 방향 바꾸기</button><button class="btn small secondary" id="mtFlip">🧲 자석의 극 바꾸기</button></div>
-        <div class="m-row"><label class="l" for="mtLv">⚡ 전류의 세기</label><input type="range" class="m-range" id="mtLv" min="1" max="5" value="3"><span class="m-val" id="mtLvTxt">보통</span></div>
-        <div class="m-row"><label class="l">정류자 <span class="badge ext">확장</span></label><div class="toggle" id="mtCom"><button class="chip on" data-v="1">있음</button><button class="chip" data-v="0">없음</button></div><span class="m-note">정류자: 코일이 반 바퀴 돌 때마다 코일에 흐르는 전류의 방향을 바꿔 주는 장치 (지도서 참고 자료)</span></div>
-        <div class="status-line" id="mtMsg"></div>
-        <div class="qa-box">
-          <div class="pq">📖 그림 Ⅶ-15에서 코일의 왼쪽 부분과 오른쪽 부분은 각각 어느 방향으로 힘을 받나요? 코일은 왜 회전할까요?</div>
-          <textarea data-save="mtAns" id="note-mtAns" placeholder="왼쪽 부분은 …, 오른쪽 부분은 … 방향으로 힘을 받아 …"></textarea><div class="saved" id="saved-mtAns"></div>
-          <div class="btn-row" style="padding-top:4px"><button class="btn small secondary" data-ans="mtAnsBox">예시 답안 보기</button></div>
-          <div class="info-panel hidden" id="mtAnsBox">자석이 만든 자기장 안에 있는 코일에 전류가 흐를 때 코일의 왼쪽 부분과 오른쪽 부분에 흐르는 <b>전류의 방향은 서로 반대</b>이다. 따라서 왼쪽 부분은 <b>위쪽</b>으로, 오른쪽 부분은 <b>아래쪽</b>으로 힘을 받아 코일이 <b>회전</b>한다.</div>
+    <div class="tabpane page" id="tab-lab"><div class="fit">
+      <div class="two lab-two">
+        <div class="col">
+          <div class="card pad-s">
+            <h3 class="tt">① 전기 그네 실험 <span class="badge">교과서 266쪽 해 보기</span></h3>
+            <div class="m-rig" id="lRig"></div>
+            <div class="angle-read" id="lRead">👆 스위치를 누르고 그네가 <b>처음 움직이는 방향</b>을 보세요</div>
+            <div class="m-row center"><button class="btn hold-btn" id="lHold">👆 스위치 누르고 있기</button><button class="btn small secondary" id="lTap">⏱ 2초 누르기</button></div>
+          </div>
         </div>
-        <div class="btn-row" style="padding-top:6px"><button class="btn" data-tabgo="use">④ 활용 예 조사로 →</button></div>
-      </div>
-    </div>
-
-    <div class="tabpane" id="tab-use">
-      <div class="card">
-        <h3>④ 전류가 흐르는 코일이 받는 힘을 활용한 예 조사하기 <span class="badge">교과서 269쪽 해 보기</span></h3>
-        <p>장치를 하나씩 눌러 속을 들여다보고, <b>전류가 흐르는 코일이 받는 힘</b>을 활용하는지 판단해 보세요. 맞히면 조사표에 정리돼요.</p>
-        <div class="app-grid" id="uGrid"></div>
-        <div class="card inner hidden" id="uDetail"></div>
-        <h4>📋 조사표 <span class="muted">(<span id="uCount">0</span> / 10)</span></h4>
-        <div class="tbl-wrap"><table class="tbl rec-tbl" id="uTable"></table></div>
-        <h4>🔊 스피커 속을 들여다보기</h4>
-        <p class="m-note" style="margin-top:0">스피커는 코일과 자석, 진동판으로 이루어져 있어요. 소리 신호를 골라 보세요. (효과음이 켜져 있으면 실제 소리도 나요)</p>
-        <div class="m-rig" id="spRig"></div>
-        <div class="m-row"><label class="l">소리 신호</label><div class="toggle" id="spSig"><button class="chip on" data-v="0">끄기</button><button class="chip" data-v="1">낮은 소리</button><button class="chip" data-v="2">높은 소리</button></div></div>
-        <div class="status-line" id="spMsg">신호가 없으면 코일에 전류가 흐르지 않아 진동판이 가만히 있어요.</div>
-        <div class="qa-box">
-          <div class="pq">📢 발표 카드 — 조사한 장치 하나를 골라, 전류가 흐르는 코일이 받는 힘을 어떻게 활용하는지 정리해 보세요.</div>
-          <textarea data-save="uCard" id="note-uCard" placeholder="장치 이름: …  /  활용 방법: …"></textarea><div class="saved" id="saved-uCard"></div>
-          <div class="pq" style="margin-top:10px">📖 스스로 확인하기 3 (과학 유용성) — 전동기를 활용해 우리 학교의 생활을 편리하게 만들 수 있는 방법을 찾아 설명해 보자.</div>
-          <textarea data-save="uSchool" id="note-uSchool" placeholder="전동기를 활용해 …"></textarea><div class="saved" id="saved-uSchool"></div>
-          <div class="btn-row" style="padding-top:4px"><button class="btn small secondary" data-ans="uAnsBox">예시 답안 보기</button></div>
-          <div class="info-panel hidden" id="uAnsBox">전동기를 활용해 사물함의 문을 자동으로 여닫게 할 수 있다. 비누의 연결 막대에 전동기를 설치하면 비누가 자동으로 움직여 손에 묻게 할 수 있다. 등</div>
+        <div class="col">
+          <div class="card pad-s">
+            <div class="subtabs" data-group="lab"><button class="on" data-sub="ctl">🎮 조작</button><button data-sub="pred">🔮 예측</button><button data-sub="rec">📋 기록</button><button data-sub="gr">📈 그래프</button><button data-sub="qa">✍️ 정리</button></div>
+            <div class="subpane on" data-group="lab" data-sub="ctl">
+              <div class="m-steps" id="lSteps"></div>
+              <div class="m-cap" id="lCap"></div>
+              <div class="m-row"><button class="btn small" id="lNext">다음 단계 ▶</button><button class="btn small secondary" id="lAuto">⏩ 자동 재생</button><button class="btn small secondary" id="lReset">↺ 처음부터</button></div>
+              <div class="m-row"><button class="btn small secondary" id="lRev">🔄 전류 방향 바꾸기</button><button class="btn small secondary" id="lFlip">🧲 자석의 극 바꾸기</button></div>
+              <div class="m-row"><span class="dirpill" id="lState"></span></div>
+              <div class="m-row"><label class="l" for="lLv">⚡ 전류 세기</label><input type="range" class="m-range" id="lLv" min="1" max="5" step="1" value="3"><span class="m-val" id="lLvTxt">보통</span></div>
+              <div class="m-row"><label class="l">🧲 자석</label><div class="toggle" id="lMag"><button class="chip on" data-v="1">보통 자석</button><button class="chip" data-v="1.6">센 자석</button></div></div>
+              <div class="legend2"><span><b style="color:#e8590c">➜</b> 전류</span><span><b style="color:#4dabf7">➜</b> 자기장(N→S)</span><span><b style="color:#7048e8">➜</b> 힘</span><span>바깥쪽 = 말굽자석 밖으로</span></div>
+              <div class="heat-warn hidden" id="lHeat">🔥 스위치를 너무 오래 누르고 있어요! 관찰 후 곧바로 손을 떼요.</div>
+              <div class="status-line" id="lMsg"></div>
+            </div>
+            <div class="subpane" data-group="lab" data-sub="pred"><div class="pred" id="lPred"></div></div>
+            <div class="subpane" data-group="lab" data-sub="rec"><h4 class="tt">📋 실험 기록표 <span class="muted">(스위치를 눌렀다 떼면 자동 기록)</span></h4><div class="tbl-wrap"><table class="tbl rec-tbl" id="lTable"></table></div></div>
+            <div class="subpane" data-group="lab" data-sub="gr"><h4 class="tt">📈 전류의 세기와 그네가 기울어진 각도</h4><div class="m-rig" id="lGraph"></div><p class="m-note">※ 각도는 <b>가상 값</b>이에요. 보통 자석과 센 자석을 겹쳐 비교해요.</p></div>
+            <div class="subpane" data-group="lab" data-sub="qa">
+              <div class="pq">📖 전기 그네가 움직이는 방향과 크기에 영향을 주는 요인은?</div>
+              <textarea data-save="lAns" id="note-lAns" placeholder="움직이는 방향은 … , 움직이는 크기는 …"></textarea><div class="saved" id="saved-lAns"></div>
+              <div class="pq">🤔 전류와 자기장의 방향을 <b>모두</b> 바꾸면? (그림 Ⅶ-14)</div>
+              <textarea data-save="lAns2" id="note-lAns2" placeholder="두 가지를 모두 바꾸었더니 …"></textarea><div class="saved" id="saved-lAns2"></div>
+              <div class="btn-row tight"><button class="btn small secondary" data-ans="lAnsBox">예시 답안 보기</button></div>
+              <div class="info-panel hidden" id="lAnsBox">• 움직이는 <b>방향</b>은 <b>전류의 방향</b>과 <b>자기장의 방향</b>, 움직이는 <b>크기</b>는 <b>전류의 세기</b>에 영향을 받는다(자기장이 셀수록 크다).<br>• 전류와 자기장의 방향이 <b>모두</b> 바뀌면 힘의 방향은 <b>변하지 않는다</b>.</div>
+            </div>
+          </div>
         </div>
-        <div class="btn-row" style="padding-top:6px"><button class="btn" data-go="3" style="margin-left:auto">스티커로 정리하기 →</button></div>
       </div>
-    </div>
+    </div></div>
 
-    <div class="btn-row">
-      <button class="btn secondary" data-go="1">← 개념</button>
-      <button class="btn" data-go="3" style="margin-left:auto">스티커로 정리하기 →</button>
+    <div class="tabpane page" id="tab-hand"><div class="fit">
+      <div class="two">
+        <div class="col"><div class="card pad-s"><h3 class="tt">② 오른손으로 힘의 방향 찾기 <span class="badge">그림 Ⅶ-13</span></h3><div class="m-rig" id="hFig"></div></div></div>
+        <div class="col"><div class="card pad-s">
+          <div class="subtabs" data-group="hand"><button class="on" data-sub="q">🎯 미션</button><button data-sub="tip">✋ 오른손 요령</button></div>
+          <div class="subpane on" data-group="hand" data-sub="q">
+            <div class="m-cap" id="hQ"></div>
+            <div class="rh-opts" id="hOpts"></div>
+            <div class="status-line" id="hMsg"></div>
+            <div class="m-row"><button class="btn small secondary" id="hPrev">← 이전</button><button class="btn small" id="hNextQ">다음 문제 →</button><span class="rh-score" id="hScore" style="margin-left:auto"></span></div>
+          </div>
+          <div class="subpane" data-group="hand" data-sub="tip">
+            <div class="m-rig hand-sm" id="hHand"></div>
+            <div class="analogy">✋ <b>네 손가락 = 자기장</b>, <b>엄지 = 전류</b>, <b>손바닥이 향하는 쪽 = 힘</b>. <b>앞</b>은 화면에서 나를 향하는 쪽, <b>뒤</b>는 화면 안쪽이에요. 힘은 자기장과도, 전류와도 수직이에요.</div>
+          </div>
+        </div></div>
+      </div>
+    </div></div>
+
+    <div class="tabpane page" id="tab-motor"><div class="fit">
+      <div class="two">
+        <div class="col"><div class="card pad-s"><h3 class="tt">③ 전동기의 구조와 원리 <span class="badge">그림 Ⅶ-15</span></h3><div class="m-rig sq" id="mtRig"></div><div class="angle-read" id="mtRead"></div></div></div>
+        <div class="col"><div class="card pad-s">
+          <div class="subtabs" data-group="motor"><button class="on" data-sub="ctl">🎮 조작</button><button data-sub="qa">✍️ 정리</button></div>
+          <div class="subpane on" data-group="motor" data-sub="ctl">
+            <p class="m-note" style="margin-top:0">코일을 <b>회전축 방향에서</b> 본 모습이에요. ⊙ 화면에서 나오는 전류, ⊗ 화면으로 들어가는 전류.</p>
+            <div class="m-row"><button class="btn small" id="mtOn">⚡ 전원 켜기</button><button class="btn small secondary" id="mtRev">🔄 전류 방향</button><button class="btn small secondary" id="mtFlip">🧲 자석의 극</button></div>
+            <div class="m-row"><label class="l" for="mtLv">⚡ 전류 세기</label><input type="range" class="m-range" id="mtLv" min="1" max="5" value="3"><span class="m-val" id="mtLvTxt">보통</span></div>
+            <div class="m-row"><label class="l">정류자 <span class="badge ext">확장</span></label><div class="toggle" id="mtCom"><button class="chip on" data-v="1">있음</button><button class="chip" data-v="0">없음</button></div></div>
+            <p class="m-note">정류자: 반 바퀴마다 코일의 전류 방향을 바꿔 주는 장치 (지도서 참고 자료)</p>
+            <div class="status-line" id="mtMsg"></div>
+          </div>
+          <div class="subpane" data-group="motor" data-sub="qa">
+            <div class="pq">📖 코일의 왼쪽 부분과 오른쪽 부분은 각각 어느 방향으로 힘을 받나요? 코일은 왜 회전할까요?</div>
+            <textarea data-save="mtAns" id="note-mtAns" placeholder="왼쪽 부분은 …, 오른쪽 부분은 …"></textarea><div class="saved" id="saved-mtAns"></div>
+            <div class="btn-row tight"><button class="btn small secondary" data-ans="mtAnsBox">예시 답안 보기</button></div>
+            <div class="info-panel hidden" id="mtAnsBox">코일의 왼쪽 부분과 오른쪽 부분에 흐르는 <b>전류의 방향은 서로 반대</b>이다. 따라서 왼쪽 부분은 <b>위쪽</b>, 오른쪽 부분은 <b>아래쪽</b>으로 힘을 받아 코일이 <b>회전</b>한다.</div>
+          </div>
+        </div></div>
+      </div>
+    </div></div>
+
+    <div class="tabpane page" id="tab-use"><div class="fit">
+      <div class="two">
+        <div class="col"><div class="card pad-s">
+          <h3 class="tt">④ 활용 예 조사 <span class="badge">교과서 269쪽 해 보기</span></h3>
+          <p class="m-note" style="margin-top:0">장치를 눌러 <b>코일이 받는 힘</b>을 활용하는지 판단해요.</p>
+          <div class="app-grid" id="uGrid"></div>
+          <div class="card inner hidden" id="uDetail"></div>
+        </div></div>
+        <div class="col"><div class="card pad-s">
+          <div class="subtabs" data-group="use"><button class="on" data-sub="tbl">📋 조사표 <span id="uCount">0</span>/10</button><button data-sub="sp">🔊 스피커</button><button data-sub="card">📢 발표·질문</button></div>
+          <div class="subpane on" data-group="use" data-sub="tbl"><div class="tbl-wrap"><table class="tbl rec-tbl" id="uTable"></table></div></div>
+          <div class="subpane" data-group="use" data-sub="sp">
+            <p class="m-note" style="margin-top:0">스피커 = 코일 + 자석 + 진동판. 소리 신호를 골라 보세요.</p>
+            <div class="m-rig" id="spRig"></div>
+            <div class="m-row"><div class="toggle" id="spSig"><button class="chip on" data-v="0">끄기</button><button class="chip" data-v="1">낮은 소리</button><button class="chip" data-v="2">높은 소리</button></div></div>
+            <div class="status-line" id="spMsg">신호가 없으면 코일에 전류가 흐르지 않아 진동판이 가만히 있어요.</div>
+          </div>
+          <div class="subpane" data-group="use" data-sub="card">
+            <div class="pq">📢 발표 카드 — 장치 하나를 골라 코일이 받는 힘을 어떻게 활용하는지 정리해요.</div>
+            <textarea data-save="uCard" id="note-uCard" placeholder="장치 이름: …  /  활용 방법: …"></textarea><div class="saved" id="saved-uCard"></div>
+            <div class="pq">📖 스스로 확인하기 3 — 전동기로 우리 학교 생활을 편리하게 만드는 방법은?</div>
+            <textarea data-save="uSchool" id="note-uSchool" placeholder="전동기를 활용해 …"></textarea><div class="saved" id="saved-uSchool"></div>
+            <div class="btn-row tight"><button class="btn small secondary" data-ans="uAnsBox">예시 답안 보기</button></div>
+            <div class="info-panel hidden" id="uAnsBox">전동기를 활용해 사물함의 문을 자동으로 여닫게 할 수 있다. 비누의 연결 막대에 전동기를 설치하면 비누가 자동으로 움직여 손에 묻게 할 수 있다. 등</div>
+          </div>
+        </div></div>
+      </div>
+    </div></div>
     </div>
+    <div class="pager" data-tabs="1" data-prev-screen="1" data-next-screen="3" data-next-label="스티커로 정리"></div>
   </section>
 
   <!-- 4. 스티커 -->
   <section class="screen" id="screen-sticker">
-    <h2>🏷️ 스티커 붙이기: 코일이 받는 힘 정리판</h2>
-    <p>스티커를 골라 알맞은 빈칸을 눌러 붙이세요. 다 붙였으면 <b>확인하기</b>! 어디에도 붙지 않는 <b>함정 스티커</b>도 숨어 있어요.</p>
-    <div class="board-tabs" id="boardTabs"></div>
-    <div class="sticker-status"><span class="pill">🏷️ 붙인 스티커 <span id="stkCount">0 / 0</span></span><span class="pill">🔁 시도 <span id="stkTry">0</span>회</span></div>
-    <div class="card"><h3 id="boardTitle"></h3><p class="muted" id="boardDesc"></p><div class="sticker-board" id="stkBoard"></div><div class="stk-msg" id="stkMsg"></div><div id="stkDone"></div></div>
-    <div class="card sticker-tray" id="stkTray"></div>
-    <div class="btn-row">
-      <button class="btn secondary" data-go="2">← 이전</button>
-      <button class="btn secondary" id="stkReset">↺ 이 판 처음부터</button>
-      <button class="btn" id="stkCheck">확인하기 ✔</button>
-      <button class="btn mint hidden" id="stkNext">다음 판 →</button>
-      <button class="btn mint hidden" id="stkToLife" data-go="4">실생활로 →</button>
-    </div>
+    <div class="pages"><div class="page active"><div class="fit">
+      <div class="stk-head"><h2>🏷️ 스티커 정리판</h2><div class="board-tabs" id="boardTabs"></div><div class="sticker-status"><span class="pill">🏷️ <span id="stkCount">0 / 0</span></span><span class="pill">🔁 <span id="stkTry">0</span>회</span></div></div>
+      <div class="two stk-two">
+        <div class="col"><div class="card pad-s"><h3 id="boardTitle" class="tt"></h3><p class="muted tt" id="boardDesc"></p><div class="sticker-board" id="stkBoard"></div></div></div>
+        <div class="col">
+          <div class="card sticker-tray pad-s" id="stkTray"></div>
+          <div class="stk-msg" id="stkMsg"></div><div id="stkDone"></div>
+          <div class="btn-row tight">
+            <button class="btn secondary small" id="stkReset">↺ 이 판 처음부터</button>
+            <button class="btn" id="stkCheck">확인하기 ✔</button>
+            <button class="btn mint hidden" id="stkNext">다음 판 →</button>
+            <button class="btn mint hidden" id="stkToLife" data-go="4">실생활로 →</button>
+          </div>
+        </div>
+      </div>
+    </div></div></div>
+    <div class="pager" data-single="1" data-prev-screen="2" data-next-screen="4" data-next-label="실생활로"></div>
   </section>
 
   <!-- 5. 실생활 -->
   <section class="screen" id="screen-life">
-    <h2>🏠 생활 속 전류가 흐르는 코일이 받는 힘</h2>
-    <p>카드를 눌러 <b>왜 그럴까?</b>를 확인하세요.</p>
-    <div class="life-grid" id="lifeGrid"></div>
-    <div class="btn-row">
-      <button class="btn secondary" data-go="3">← 이전</button>
-      <button class="btn" id="toQuiz" style="margin-left:auto">개념 확인 10문제 →</button>
-    </div>
+    <div class="pages"><div class="page active"><div class="fit">
+      <h2>🏠 생활 속 전류가 흐르는 코일이 받는 힘 <span class="muted" style="font-size:15px">— 카드를 눌러 보세요</span></h2>
+      <div class="life-grid" id="lifeGrid"></div>
+    </div></div></div>
+    <div class="pager" data-single="1" data-prev-screen="3" data-next-quiz="1" data-next-label="개념 확인 10문제"></div>
   </section>
+  <div class="modal hidden" id="lifeModal" role="dialog" aria-modal="true"><div class="modal-box card" id="lifeModalBox"></div></div>
 
   <!-- 6. 퀴즈 -->
   <section class="screen" id="screen-quiz">
-    <div class="quiz-top"><b id="qNum">1 / 10</b><div class="quiz-progress"><i id="qBar"></i></div><span class="combo" id="combo"></span></div>
-    <div class="card q-card" id="qCard"></div>
-    <div class="btn-row">
-      <button class="btn secondary" data-go="4">← 실생활</button>
-      <button class="btn hidden" id="qNext" style="margin-left:auto">다음 문제 →</button>
-    </div>
+    <div class="pages"><div class="page active"><div class="fit">
+      <div class="quiz-top"><b id="qNum">1 / 10</b><div class="quiz-progress"><i id="qBar"></i></div><span class="combo" id="combo"></span></div>
+      <div class="card q-card" id="qCard"></div>
+    </div></div></div>
+    <div class="pager static"><button class="btn secondary small" data-go="4">← 실생활</button><span class="pg-mid"></span><button class="btn hidden" id="qNext">다음 문제 →</button></div>
   </section>
 
   <!-- 결과 -->
   <section class="screen" id="screen-result">
-    <div class="card result-hero">
-      <div class="trophy" id="trophy">🏆</div>
-      <div class="stars" id="stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
-      <div class="score-big"><span class="grad-text" id="scoreBig">0</span><span style="font-size:28px;color:var(--color-text-light)"> / 10</span></div>
-      <p id="resultMsg" style="font-size:17px;color:var(--color-text);font-weight:700"></p>
-      <p class="muted" id="resultTime"></p>
-    </div>
-    <div class="card" id="wrongBox"></div>
-    <div class="card check-list">
-      <h3>✅ 학습목표 자가 점검 — 이제 나는</h3>
-      <label><input type="checkbox" data-save-check="c1"> 자기장 안에 놓인 코일에 전류가 흐르면 코일이 힘을 받는 까닭을 자기장의 상호작용으로 설명할 수 있다.</label>
-      <label><input type="checkbox" data-save-check="c2"> 전류의 방향이나 자기장의 방향이 바뀌면 힘의 방향이 바뀌고, 둘 다 바뀌면 그대로임을 설명할 수 있다.</label>
-      <label><input type="checkbox" data-save-check="c3"> 오른손을 이용해 코일이 받는 힘의 방향을 찾고, 힘의 크기가 전류와 자기장이 셀수록 커짐을 설명할 수 있다.</label>
-      <label><input type="checkbox" data-save-check="c4"> 전동기의 구조와 원리를 설명하고, 코일이 받는 힘을 활용한 예를 찾을 수 있다.</label>
-    </div>
-    <p class="muted" style="text-align:center">📸 이 화면을 캡처해서 선생님께 제출하세요.</p>
-    <div class="btn-row center">
-      <button class="btn secondary hidden" id="retryWrong">틀린 문제 다시 풀기</button>
-      <button class="btn secondary" id="retryAll">처음부터 다시 풀기</button>
-      <button class="btn" data-go="0">처음 화면으로</button>
-    </div>
+    <div class="pages"><div class="page active"><div class="fit">
+      <div class="two">
+        <div class="col">
+          <div class="card result-hero">
+            <div class="trophy" id="trophy">🏆</div>
+            <div class="stars" id="stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+            <div class="score-big"><span class="grad-text" id="scoreBig">0</span><span style="font-size:28px;color:var(--color-text-light)"> / 10</span></div>
+            <p id="resultMsg" style="font-size:17px;color:var(--color-text);font-weight:700"></p>
+            <p class="muted" id="resultTime"></p>
+          </div>
+          <div class="card pad-s" id="wrongBox"></div>
+        </div>
+        <div class="col">
+          <div class="card check-list pad-s">
+            <h3>✅ 학습목표 자가 점검 — 이제 나는</h3>
+            <label><input type="checkbox" data-save-check="c1"> 자기장 안의 코일에 전류가 흐르면 힘을 받는 까닭을 자기장의 상호작용으로 설명할 수 있다.</label>
+            <label><input type="checkbox" data-save-check="c2"> 전류나 자기장의 방향이 바뀌면 힘의 방향이 바뀌고, 둘 다 바뀌면 그대로임을 설명할 수 있다.</label>
+            <label><input type="checkbox" data-save-check="c3"> 오른손으로 힘의 방향을 찾고, 힘은 전류와 자기장이 셀수록 커짐을 설명할 수 있다.</label>
+            <label><input type="checkbox" data-save-check="c4"> 전동기의 구조와 원리를 설명하고 활용 예를 찾을 수 있다.</label>
+          </div>
+          <p class="muted" style="text-align:center">📸 이 화면을 캡처해서 선생님께 제출하세요.</p>
+          <div class="btn-row center tight">
+            <button class="btn secondary hidden" id="retryWrong">틀린 문제 다시 풀기</button>
+            <button class="btn secondary" id="retryAll">처음부터 다시 풀기</button>
+            <button class="btn" data-go="0">처음 화면으로</button>
+          </div>
+        </div>
+      </div>
+    </div></div></div>
   </section>
 
   <footer>Made by Lee Jae Kwang</footer>
@@ -1093,6 +1267,7 @@ function goTo(i){
   if(prev>=0) sfx('whoosh');
   if(i<=5) lsSet('progress',i);
   if(enterHooks[i]) enterHooks[i]();
+  if(window.afterGo) afterGo(i);
   kick();
 }
 
@@ -1225,9 +1400,9 @@ function swParts(S,o,opt){ opt=opt||{}; const th=S.th||0, x=LP*Math.sin(th), y=H
   if(on&&!opt.noForce){ const f=fxAt(x), d=swDir(S); if(f>.15){ const L=30+60*Math.min(1,S.I*S.M/6); mid+=arw3(o,[x+d*8,y,0],[x+d*(8+L),y,0],C_FV,7); if(!opt.nolabel) mid+=txt3(o,[x+d*(30+L),y+12,0],'힘',{s:19,c:C_FV}); } }
   return {back,mid,front}; }
 function swFrame(S,opt){ opt=opt||{}; const o={cx:opt.cx||300,cy:opt.cy||320,k:opt.k||1}, m=S.m, cN='#e03131', cS='#2f6fdb';
-  const vb=opt.vb||'0 0 640 440';
+  const vb=opt.vb||'0 0 640 480';
   let s=`<svg viewBox="${vb}" role="img" aria-label="${opt.aria||'말굽자석 사이의 전기 그네'}">`;
-  if(!opt.bare) s+=`<rect x="0" y="0" width="640" height="440" rx="18" fill="#fafbff"/>`;
+  if(!opt.bare) s+=`<rect x="0" y="0" width="640" height="480" rx="18" fill="#fafbff"/>`;
   s+=box3(o,-240,190,-112,-100,-130,130,'#ced4da');
   s+=line3(o,[0,-100,-118],[0,HP+12,-118],'#868e96',7)+line3(o,[0,HP+12,-118],[0,HP+12,118],'#868e96',7);
   s+=`<g data-k="back"></g>`;
@@ -1385,17 +1560,12 @@ function chainShow(id,on){ const els=[...$(id).children]; els.forEach(e=>e.class
 function bindHold(el,down,up){ let held=false; const d=e=>{ e.preventDefault(); if(held) return; held=true; el.classList.add('down'); down(); }, u=()=>{ if(!held) return; held=false; el.classList.remove('down'); up(); };
   el.addEventListener('pointerdown',d); ['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,u)); el.addEventListener('keydown',e=>{ if(e.key===' '||e.key==='Enter') d(e); }); el.addEventListener('keyup',u); el.addEventListener('contextmenu',e=>e.preventDefault()); }
 function buildConcepts(){
-  const box=$('conceptCards'); const seen=lsGet('seen',{});
-  box.innerHTML=CONCEPTS.map((c,i)=>`<div class="card concept-card rise-in${seen[i]?' seen':''}" style="--i:${i+1}" data-i="${i}">
-    <div class="head" role="button" tabindex="0"><span class="num">${i+1}</span><strong>${c.t}</strong><span class="chev">▾</span></div>
-    <div class="concept-body"><div>${c.html}</div></div></div>`).join('');
-  box.querySelectorAll('.concept-card>.head').forEach(h=>h.addEventListener('click',()=>{
-    const card=h.parentElement, i=+card.dataset.i, open=!card.classList.contains('open');
-    card.classList.toggle('open',open); sfx(open?'pop':'tap');
-    if(open){ card.classList.add('seen'); const s=lsGet('seen',{}); s[i]=1; lsSet('seen',s); setTimeout(kick,60); setTimeout(kick,500); }
-  }));
-  $('mythGrid').innerHTML=MYTHS.map((m,i)=>`<div class="myth rise-in" style="--i:${i+5}"><div class="no">❌ ${m[0]}</div><div class="tapme">👆 눌러서 바로잡기</div><div class="yes">✅ ${m[1]}</div></div>`).join('');
-  $('mythGrid').querySelectorAll('.myth').forEach(m=>m.addEventListener('click',()=>{ if(!m.classList.contains('open')){ m.classList.add('open'); sfx('correct'); burstAt(m,{count:14,speed:6,size:6}); } }));
+  const box=$('pg-concept'); const core=`<div class="core-idea compact"><div class="lbl">KEY IDEA · 핵심 아이디어</div><p>자석 사이의 코일에 전류가 흐르면 <b>자석에 의한 자기장</b>과 <b>전류에 의한 자기장</b>이 상호작용 하여 코일은 <b>힘</b>을 받는다. 힘의 <b>방향</b>은 전류와 자기장의 방향에 따라 달라지고(오른손), <b>크기</b>는 전류와 자기장이 셀수록 크다. <b>전동기</b>는 이 힘으로 코일을 회전시킨다.</p></div>`;
+  box.innerHTML=CONCEPTS.map((c,i)=>`<div class="page"><div class="fit">${i===0?core:''}<div class="card pad-s"><div class="c-head"><span class="num">${i+1}</span><h3>${c.t}</h3></div><div class="c-page" data-ci="${i}"><div class="c-fig"></div><div class="c-text">${c.html}</div></div></div></div></div>`).join('')
+    +`<div class="page"><div class="fit"><h2 class="tt">🔍 오개념 바로잡기 <span class="muted" style="font-size:15px">— 카드를 눌러 확인해요</span></h2><div class="myth-grid m4" id="mythGrid"></div></div></div>`;
+  box.querySelectorAll('.c-page').forEach(cp=>{ const fig=cp.querySelector('.c-fig'), t=cp.querySelector('.c-text'); t.querySelectorAll(':scope > .m-rig').forEach(r=>fig.appendChild(r)); });
+  $('mythGrid').innerHTML=MYTHS.map((m,i)=>`<div class="myth"><div class="no">❌ ${m[0]}</div><div class="tapme">👆 눌러서 바로잡기</div><div class="yes">✅ ${m[1]}</div></div>`).join('');
+  $('mythGrid').querySelectorAll('.myth').forEach(m=>m.addEventListener('click',()=>{ if(!m.classList.contains('open')){ m.classList.add('open'); sfx('correct'); burstAt(m,{count:14,speed:6,size:6}); setTimeout(fitNow,30); } }));
   K1S=makeSwing('k1Fig',{I:4},{});
   bindHold($('k1Btn'),()=>{ K1S.set({on:true}); sfx('zap'); chainShow('k1Chain',true); },()=>{ K1S.set({on:false}); sfx('thunk'); });
   $('k2Fig').innerHTML=handSVG('label');
@@ -1413,8 +1583,7 @@ function setTab(t){
   curTab=t; sfx('tap'); if(t!=='use') spStop();
   document.querySelectorAll('#expTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
   document.querySelectorAll('#screen-experiment .tabpane').forEach(p=>p.classList.toggle('active',p.id==='tab-'+t));
-  const tb=$('expTabs').getBoundingClientRect().top+window.scrollY; if(window.scrollY>tb-90) window.scrollTo(0,Math.max(0,tb-90));
-  lsSet('tab',t); kick(); setTimeout(kick,80);
+  lsSet('tab',t); kick(); setTimeout(kick,80); if(window.afterView) afterView();
 }
 function bindChips(id,fn){ $(id).querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{ if(fn(c.dataset.v,c)===false) return; $(id).querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)); })); }
 function makePred(boxId,key,items){
@@ -1451,7 +1620,7 @@ function labRecord(){ const d=swDir(LS), mx=swMax(LS.I,LS.M), key=[LS.s,LS.m,LS.
   let proc; if(LS.s>0&&LS.m>0&&LS.I===3&&LS.M===1) proc='과정 1'; else if(LS.s<0&&LS.m>0) proc='과정 2'; else if(LS.s>0&&LS.m<0) proc=LS.I===3&&LS.M===1&&!LAB.seen.p3?'과정 3':'과정 4'; else if(LS.s<0&&LS.m<0) proc='더 생각하기'; else proc='추가 관찰';
   if(LS.s>0&&LS.m>0) LAB.seen.p1=true; if(LS.s<0&&LS.m>0) LAB.seen.p2=true; if(LS.s>0&&LS.m<0) LAB.seen.p3=true;
   const lvs=new Set(Object.values(LAB.rec).filter(r=>r.s>0&&r.m<0).map(r=>r.I)); lvs.add(LS.s>0&&LS.m<0?LS.I:-1); lvs.delete(-1); if(lvs.size>=2) LAB.seen.p4=true;
-  const isNew=!LAB.rec[key]; LAB.rec[key]={proc,s:LS.s,m:LS.m,I:LS.I,M:LS.M,d,mx,t:Date.now()}; labSave();
+  const isNew=!LAB.rec[key]; if(!isNew) proc=LAB.rec[key].proc; LAB.rec[key]={proc,s:LS.s,m:LS.m,I:LS.I,M:LS.M,d,mx,t:Date.now()}; labSave();
   $('lRead').innerHTML=`처음 움직인 방향: <b>${d>0?'바깥쪽 ➡':'⬅ 안쪽'}</b> · 가장 크게 기울어진 각도 약 <b>${mx}°</b>`;
   $('lMsg').innerHTML=`📋 기록했어요 (${proc}). ${LS.s<0&&LS.m<0?'전류와 자기장의 방향을 <b>모두</b> 바꾸니 힘의 방향이 과정 1과 <b>같아요</b>!':''}`;
   if(LS.s<0&&LS.m<0&&!LAB.seen.both){ LAB.seen.both=true; labSave(); setTimeout(()=>{ sfx('combo'); toast('🤔 둘 다 바꾸면 힘의 방향은 그대로!'); },300); }
@@ -1640,9 +1809,14 @@ const LIFE=[
   ['🤖','로봇 팔을 움직이는 로봇 공학자','공장의 로봇 팔은 관절을 정확한 각도로 구부려요.','로봇 공학자는 <b>전동기의 원리</b>를 이용해 로봇 팔의 관절을 구동해요. 전기와 자기 지식이 로봇을 설계하고 제어하는 데 필수예요. (진로와 직업)','전동기 · 진로'],
 ];
 function buildLife(){
-  $('lifeGrid').innerHTML=LIFE.map((l,i)=>`<div class="life-card rise-in" style="--i:${i}"><span class="ic">${l[0]}</span><h3>${l[1]}</h3><p style="margin:0">${l[2]}</p><div class="more">👆 왜 그럴까?</div><div class="why"><p style="color:var(--color-text)">${l[3]}</p><span class="link-tag">🔗 ${l[4]}</span></div></div>`).join('');
-  $('lifeGrid').querySelectorAll('.life-card').forEach(c=>c.addEventListener('click',()=>{ if(c.classList.contains('open')) return; c.classList.add('open'); sfx('hum'); burstAt(c.querySelector('.ic'),{count:12,speed:5,size:6,colors:['#e03131','#2f6fdb','#e8590c','#7048e8']});
-    if($('lifeGrid').querySelectorAll('.life-card.open').length===LIFE.length){ setTimeout(()=>{ sfx('combo'); toast('🌟 생활 속 카드를 모두 열었어요!'); burstAt($('toQuiz'),{count:30,speed:8}); },400); } }));
+  $('lifeGrid').innerHTML=LIFE.map((l,i)=>`<div class="life-card" data-i="${i}"><span class="ic">${l[0]}</span><h3>${l[1]}</h3><p style="margin:0">${l[2]}</p><div class="more">👆 왜 그럴까?</div></div>`).join('');
+  const modal=$('lifeModal');
+  $('lifeGrid').querySelectorAll('.life-card').forEach(c=>c.addEventListener('click',()=>{ const l=LIFE[+c.dataset.i]; const first=!c.classList.contains('open'); c.classList.add('open'); sfx('hum');
+    $('lifeModalBox').innerHTML=`<div style="display:flex;gap:12px;align-items:center"><span class="ic">${l[0]}</span><h3 style="margin:0">${l[1]}</h3></div><p>${l[2]}</p><div class="info-panel"><b>왜 그럴까?</b> ${l[3]}</div><p><span class="link-tag">🔗 ${l[4]}</span></p><div class="btn-row tight center"><button class="btn" id="lifeClose">확인 ✔</button></div>`;
+    modal.classList.remove('hidden'); burstAt($('lifeModalBox'),{count:14,speed:5,size:6,colors:['#e03131','#2f6fdb','#e8590c','#7048e8']});
+    $('lifeClose').onclick=()=>{ modal.classList.add('hidden'); sfx('tap');
+      if(first&&$('lifeGrid').querySelectorAll('.life-card.open').length===LIFE.length){ setTimeout(()=>{ sfx('combo'); toast('🌟 생활 속 카드를 모두 열었어요!'); },200); } }; }));
+  modal.addEventListener('click',e=>{ if(e.target===modal){ modal.classList.add('hidden'); } });
 }
 
 /* ============ 개념 확인 10문항 ============ */
@@ -1706,7 +1880,7 @@ function place(slId){
   const bi=STK.cur, st=STK.boards[bi]; const src=document.querySelector(`#stkTray .sticker[data-sid="${picked}"]`); const r0=src?src.getBoundingClientRect():null;
   st.placed[slId]=picked; picked=null; sfx('stick'); stkSave(); renderStickers();
   const dst=$('slot-'+bi+'-'+slId).querySelector('.sticker');
-  if(r0&&dst&&!REDUCED){ const r1=dst.getBoundingClientRect(); dst.style.transition='none'; dst.style.transform=`translate(${r0.left-r1.left}px,${r0.top-r1.top}px) scale(1.15) rotate(-6deg)`;
+  if(r0&&dst&&!REDUCED){ const r1=dst.getBoundingClientRect(); dst.style.transition='none'; dst.style.transform=`translate(${(r0.left-r1.left)/(window.FITS||1)}px,${(r0.top-r1.top)/(window.FITS||1)}px) scale(1.15) rotate(-6deg)`;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ dst.style.transition='transform .42s cubic-bezier(.2,1.35,.4,1)'; dst.style.transform=''; })); }
 }
 function checkStickers(){
@@ -1769,6 +1943,58 @@ function answer(btn){
   setTimeout(()=>{ const r=$('fb').getBoundingClientRect(); if(r.bottom>innerHeight) window.scrollBy({top:r.bottom-innerHeight+90,behavior:'smooth'}); },60);
 }
 function nextQ(){ sfx('tap'); if(qz.i<qz.list.length-1){ qz.i++; renderQuestion(); window.scrollTo(0,0); } else showResult(); }
+/* ============ 한 화면 레이아웃: 페이지 넘김 · 자동 맞춤 ============ */
+const PAGE={}; const TABS=['plan','lab','hand','motor','use'];
+function pagesOf(id){ return [...$(id).querySelectorAll(':scope > .page')]; }
+function showPage(id,i,silent){ const P=pagesOf(id); if(!P.length) return; i=clamp(i,0,P.length-1); PAGE[id]=i; P.forEach((p,k)=>p.classList.toggle('active',k===i)); if(!silent) sfx('whoosh'); lsSet('page-'+id,i); updatePagers(); afterView(); }
+function fitPage(pg){ const f=pg.querySelector(':scope > .fit'); if(!f) return; const H=pg.clientHeight; if(!H) return;
+  f.style.transformOrigin='top center'; const h=f.scrollHeight; let s=h>H+1?H/h:1; pg.classList.toggle('scrolly',s<.6); if(s<.6) s=1;
+  f.style.transform=s<1?`scale(${s})`:'none'; pg._sig=h+'x'+pg.clientWidth+'x'+H; f.dataset.s=s; if(pg.closest('#screen-sticker')) window.FITS=s; }
+function fitNow(){ document.querySelectorAll('.screen.active .page.active').forEach(fitPage); }
+function fitCheck(){ document.querySelectorAll('.screen.active .page.active').forEach(pg=>{ const f=pg.querySelector(':scope > .fit'); if(!f) return; if(pg._sig!==f.scrollHeight+'x'+pg.clientWidth+'x'+pg.clientHeight) fitPage(pg); }); }
+function afterView(){ requestAnimationFrame(()=>{ fitNow(); penRedraw(); kick(); }); setTimeout(fitNow,420); }
+window.afterGo=()=>afterView();
+function pagerBtns(pg){ const sec=pg.closest('.screen'); let html='';
+  if(pg.dataset.pages){ const id=pg.dataset.pages, n=pagesOf(id).length, i=PAGE[id]||0;
+    html=`<button class="btn secondary pg-prev">${i===0?'← 이전 단계':'◀ 이전'}</button><span class="pg-mid">${Array.from({length:n},(_,k)=>`<button class="dot${k===i?' on':''}" data-k="${k}" aria-label="${k+1}쪽"></button>`).join('')}<span class="pg-lbl">${i+1} / ${n}</span></span><button class="btn pg-next">${i===n-1?pg.dataset.nextLabel+' →':'다음 ▶'}</button>`; }
+  else if(pg.dataset.tabs){ const i=TABS.indexOf(curTab); html=`<button class="btn secondary pg-prev">${i<=0?'← 개념':'◀ 이전 탭'}</button><span class="pg-mid"><span class="pg-lbl">탐구 ${i+1} / ${TABS.length}</span></span><button class="btn pg-next">${i>=TABS.length-1?pg.dataset.nextLabel+' →':'다음 탭 ▶'}</button>`; }
+  else { html=`<button class="btn secondary pg-prev">← 이전 단계</button><span class="pg-mid"></span><button class="btn pg-next"${pg.dataset.nextQuiz?' id="toQuiz"':''}>${pg.dataset.nextLabel} →</button>`; }
+  pg.innerHTML=html;
+  if(pg.dataset.prevScreen==null&&pg.dataset.pages&&(PAGE[pg.dataset.pages]||0)===0) pg.querySelector('.pg-prev').style.visibility='hidden';
+  pg.querySelector('.pg-prev').onclick=()=>{ if(pg.dataset.pages){ const id=pg.dataset.pages, i=PAGE[id]||0; if(i>0) return showPage(id,i-1); }
+    else if(pg.dataset.tabs){ const i=TABS.indexOf(curTab); if(i>0){ setTab(TABS[i-1]); updatePagers(); return; } }
+    if(pg.dataset.prevScreen!=null) goTo(+pg.dataset.prevScreen); };
+  const nx=pg.querySelector('.pg-next'); if(!pg.dataset.nextQuiz) nx.onclick=()=>{ if(pg.dataset.pages){ const id=pg.dataset.pages, i=PAGE[id]||0, n=pagesOf(id).length; if(i<n-1) return showPage(id,i+1); }
+    else if(pg.dataset.tabs){ const i=TABS.indexOf(curTab); if(i<TABS.length-1){ setTab(TABS[i+1]); updatePagers(); return; } }
+    if(pg.dataset.nextScreen!=null) goTo(+pg.dataset.nextScreen); };
+  pg.querySelectorAll('.dot').forEach(d=>d.onclick=()=>showPage(pg.dataset.pages,+d.dataset.k)); }
+function updatePagers(){ document.querySelectorAll('.pager:not(.static)').forEach(pg=>{ if(pg.dataset.nextQuiz&&pg.children.length) return; pagerBtns(pg); }); }
+function buildPagers(){ document.querySelectorAll('.pager[data-pages]').forEach(pg=>{ const id=pg.dataset.pages; showPage(id,lsGet('page-'+id,0),true); }); updatePagers(); }
+function buildSubtabs(){ document.querySelectorAll('.subtabs').forEach(st=>{ const g=st.dataset.group; st.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ st.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll(`.subpane[data-group="${g}"]`).forEach(p=>p.classList.toggle('on',p.dataset.sub===b.dataset.sub)); sfx('tap'); afterView(); })); }); }
+
+/* ============ 펜 쓰기 ============ */
+const PEN={on:false,c:'#1b1d4a',w:4,erase:false,S:{},cur:null,pid:null};
+function penKey(){ const sc=SCREENS[cur]||'x'; let k=sc; if(sc==='screen-experiment') k+=':'+curTab; const sec=$(sc); const pgs=sec&&sec.querySelector('.pages[id]'); if(pgs) k+=':'+(PAGE[pgs.id]||0); if(sc==='screen-quiz'&&qz) k+=':'+qz.i; if(sc==='screen-sticker') k+=':'+STK.cur; return k; }
+function penSize(){ const cv=$('penCv'), d=Math.min(2,window.devicePixelRatio||1); cv.width=innerWidth*d; cv.height=innerHeight*d; cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px'; PEN.ctx=cv.getContext('2d'); PEN.ctx.setTransform(d,0,0,d,0,0); penRedraw(); }
+function penStroke(ctx,s){ const W=innerWidth,H=innerHeight; if(s.p.length<1) return; ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
+  if(s.e){ ctx.globalCompositeOperation='destination-out'; ctx.strokeStyle='#000'; ctx.lineWidth=s.w*5; } else { ctx.strokeStyle=s.c; ctx.lineWidth=s.c.startsWith('rgba')?s.w*3.2:s.w; }
+  ctx.beginPath(); ctx.moveTo(s.p[0][0]*W,s.p[0][1]*H); if(s.p.length===1) ctx.lineTo(s.p[0][0]*W+.1,s.p[0][1]*H+.1); for(let i=1;i<s.p.length;i++) ctx.lineTo(s.p[i][0]*W,s.p[i][1]*H); ctx.stroke(); ctx.restore(); }
+function penRedraw(){ const ctx=PEN.ctx; if(!ctx) return; ctx.clearRect(0,0,innerWidth,innerHeight); (PEN.S[penKey()]||[]).forEach(s=>penStroke(ctx,s)); if(PEN.cur) penStroke(ctx,PEN.cur); }
+function penSet(on){ PEN.on=on; document.body.classList.toggle('pen-on',on); $('penBar').classList.toggle('hidden',!on); sfx(on?'pop':'tap'); if(on) toast('✏️ 펜 모드 — 화면에 자유롭게 써 보세요. 끝나면 ✖ 펜 끄기'); }
+function buildPen(){ const cv=$('penCv'); penSize(); addEventListener('resize',penSize);
+  $('penBtn').addEventListener('click',()=>penSet(!PEN.on)); $('penClose').addEventListener('click',()=>penSet(false));
+  document.querySelectorAll('.pcol').forEach(b=>b.addEventListener('click',()=>{ PEN.c=b.dataset.c; PEN.erase=false; document.querySelectorAll('.pcol').forEach(x=>x.classList.toggle('on',x===b)); $('penEraser').classList.remove('on'); sfx('tap'); }));
+  document.querySelectorAll('.ptool[data-w]').forEach(b=>b.addEventListener('click',()=>{ PEN.w=+b.dataset.w; document.querySelectorAll('.ptool[data-w]').forEach(x=>x.classList.toggle('on',x===b)); sfx('tap'); }));
+  $('penEraser').addEventListener('click',()=>{ PEN.erase=!PEN.erase; $('penEraser').classList.toggle('on',PEN.erase); document.querySelectorAll('.pcol').forEach(x=>x.classList.toggle('on',!PEN.erase&&x.dataset.c===PEN.c)); sfx('tap'); });
+  $('penUndo').addEventListener('click',()=>{ const L=PEN.S[penKey()]; if(L&&L.length){ L.pop(); penRedraw(); sfx('peel'); } });
+  $('penClear').addEventListener('click',()=>{ PEN.S[penKey()]=[]; penRedraw(); sfx('peel'); toast('🗑 이 화면의 펜 글씨를 모두 지웠어요'); });
+  const pt=e=>[e.clientX/innerWidth,e.clientY/innerHeight];
+  cv.addEventListener('pointerdown',e=>{ if(!PEN.on||PEN.pid!=null) return; e.preventDefault(); PEN.pid=e.pointerId; try{ cv.setPointerCapture(e.pointerId); }catch(_){} PEN.cur={c:PEN.c,w:PEN.w,e:PEN.erase,p:[pt(e)]}; penRedraw(); });
+  cv.addEventListener('pointermove',e=>{ if(e.pointerId!==PEN.pid||!PEN.cur) return; e.preventDefault(); const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e]; evs.forEach(v=>PEN.cur.p.push(pt(v))); penRedraw(); });
+  const end=e=>{ if(e.pointerId!==PEN.pid) return; PEN.pid=null; if(PEN.cur){ const k=penKey(); (PEN.S[k]=PEN.S[k]||[]).push(PEN.cur); PEN.cur=null; penRedraw(); } };
+  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end); }
+{ const _rbf=renderBoardFrame; renderBoardFrame=function(){ const r=_rbf.apply(this,arguments); afterView(); return r; }; }
+
 function showResult(){
   qz.done=true; const total=qz.list.length, sc=qz.score, rate=sc/total, sec=Math.round((Date.now()-qz.t0)/1000);
   goTo(6);
@@ -1808,7 +2034,7 @@ function init(){
   $('startBtn').addEventListener('click',()=>{ goTo(1); });
   const pg=lsGet('progress',0); if(pg>0){ $('resumeBtn').classList.remove('hidden'); $('resumeBtn').addEventListener('click',()=>goTo(pg)); }
   // 모듈
-  buildConcepts(); buildExperiments(); buildLife(); stkLoad();
+  buildConcepts(); buildExperiments(); buildLife(); stkLoad(); buildPagers(); buildSubtabs(); buildPen();
   $('stkCheck').addEventListener('click',checkStickers);
   $('stkReset').addEventListener('click',()=>{ const st=STK.boards[STK.cur]; Object.assign(st,{placed:{},ok:{},tries:0,done:false,hint:{}}); picked=null; stkSave(); sfx('peel'); renderBoardFrame(); });
   $('stkNext').addEventListener('click',()=>{ if(STK.cur<BOARDS.length-1){ STK.cur++; picked=null; stkSave(); sfx('unlock'); renderBoardFrame(); window.scrollTo(0,0); } });
@@ -1818,11 +2044,15 @@ function init(){
   $('retryAll').addEventListener('click',()=>startQuiz());
   enterHooks[0]=()=>{ kick(); };
   enterHooks[1]=()=>{ kick(); };
-  enterHooks[2]=()=>{ setTab(curTab); };
+  enterHooks[2]=()=>{ setTab(curTab); updatePagers(); };
   enterHooks[3]=()=>{ renderBoardFrame(); };
   enterHooks[5]=()=>{ if(!qz||qz.done) startQuiz(); };
   curTab=lsGet('tab','plan');
   goTo(0);
+  addEventListener('resize',()=>afterView());
+  document.addEventListener('click',()=>{ setTimeout(fitCheck,60); setTimeout(fitCheck,500); });
+  document.addEventListener('pointerup',()=>setTimeout(fitCheck,950));
+  setInterval(fitCheck,1200);
 }
 init();
 
