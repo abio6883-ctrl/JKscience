@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>별의 특성 가상실험실 | 중2 Ⅷ. 별과 우주</title>
+<style>
+:root{
+  --bg1:#0b1033; --bg2:#141a4d; --ink:#1d2147; --ink2:#5b6088; --line:#e3e6f3;
+  --card:#ffffff; --soft:#f3f5fc;
+  --color-primary:#4b5cf0; --color-primary-dark:#3241c4;
+  --gold:#ffcc3d; --gold-d:#e0a400; --teal:#11a8a0; --orange:#f08a24;
+  --color-success:#12a874; --color-error:#e03131; --color-text:#1d2147; --color-text-light:#6b7096;
+  --r:18px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;overflow:hidden;}
+body{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,-apple-system,sans-serif;color:var(--ink);
+  background:radial-gradient(1200px 700px at 80% -10%,#2a2f7a 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#3a1f5e 0%,transparent 60%),linear-gradient(160deg,var(--bg1),var(--bg2));
+  -webkit-tap-highlight-color:transparent;}
+#skyBg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+#app{position:relative;z-index:1;height:100vh;height:100dvh;max-width:1280px;margin:0 auto;padding:6px 14px 2px;display:flex;flex-direction:column;overflow:hidden;}
+button{font-family:inherit;}
+/* 상단 바 */
+.topbar{flex:none;display:flex;align-items:center;gap:10px;padding:4px 0 8px;color:#fff;}
+.brand{font-weight:900;font-size:18px;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.brand small{font-weight:700;opacity:.7;font-size:12px;}
+.steps{flex:1;display:flex;gap:4px;justify-content:center;min-width:0;}
+.step-dot{border:none;background:rgba(255,255,255,.1);color:#cfd3ff;border-radius:12px;padding:5px 10px;font-weight:800;font-size:13px;display:flex;align-items:center;gap:5px;cursor:pointer;min-height:40px;white-space:nowrap;}
+.step-dot i{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;}
+.step-dot.done i{background:var(--color-success);color:#fff;}
+.step-dot.active{background:var(--gold);color:#2a2100;}
+.step-dot.active i{background:#2a2100;color:var(--gold);}
+.icon-btn{border:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer;flex:none;}
+body.pen-on #penBtn{background:var(--gold);}
+@media (max-width:900px){ .step-dot span{display:none;} .brand small{display:none;} }
+@media (max-width:560px){ .brand{font-size:15px;} .brand .bt{display:none;} }
+footer{flex:none;text-align:center;color:rgba(255,255,255,.55);font-size:11px;padding:2px 0;}
+/* 화면/쪽 */
+.screen{display:none;}
+.screen.active{flex:1;min-height:0;display:flex;flex-direction:column;}
+.pages{flex:1;min-height:0;position:relative;}
+.page{position:absolute;inset:0;display:none;overflow:hidden;}
+.page.active{display:block;animation:riseIn .38s both;}
+.page.scrolly{overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.fit{transform-origin:top center;width:100%;}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.pager{flex:none;display:flex;align-items:center;gap:10px;padding:6px 0 2px;}
+.pager .pg-mid{flex:1;display:flex;justify-content:center;gap:7px;flex-wrap:wrap;align-items:center;}
+.pager .dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3);border:none;padding:0;cursor:pointer;transition:all .2s;}
+.pager .dot.on{width:30px;border-radius:8px;background:var(--gold);}
+.pager .pg-lbl{font-weight:800;color:#cfd3ff;font-size:14px;}
+/* 카드·버튼 */
+.card{background:var(--card);border-radius:var(--r);padding:14px 16px;box-shadow:0 8px 26px rgba(5,8,40,.35);margin-bottom:10px;}
+.card.dark{background:#141947;color:#eef0ff;border:1px solid rgba(255,255,255,.12);}
+.card.soft{background:var(--soft);box-shadow:none;}
+.pad-s{padding:10px 12px;}
+h1,h2,h3{margin:0 0 8px;line-height:1.3;}
+h2{font-size:21px;} h3{font-size:17px;}
+p{margin:4px 0;line-height:1.6;}
+.muted{color:var(--ink2);font-size:14px;}
+.btn{position:relative;overflow:hidden;border:none;border-radius:14px;background:var(--color-primary);color:#fff;font-weight:800;font-size:16px;padding:10px 18px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 var(--color-primary-dark);transition:transform .1s;}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--color-primary-dark);}
+.btn.secondary{background:#e9ecfb;color:#33397a;box-shadow:0 4px 0 #c8cdec;}
+.btn.gold{background:var(--gold);color:#2a2100;box-shadow:0 4px 0 var(--gold-d);}
+.btn.sm{min-height:42px;padding:7px 12px;font-size:14px;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn.on{background:#2a2f7a;box-shadow:0 4px 0 #161a52;}
+.pager .btn{min-height:46px;}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out;pointer-events:none;}
+@keyframes rip{to{transform:scale(2.4);opacity:0;}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.row.center{justify-content:center;}
+.chip{border:2px solid #d9ddf3;background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:15px;min-height:44px;cursor:pointer;color:#33397a;}
+.chip.on{background:var(--color-primary);color:#fff;border-color:var(--color-primary);}
+.chip.ok{background:#e6f8ef;border-color:var(--color-success);color:#0b6e4b;}
+.chip.no{background:#fdecec;border-color:var(--color-error);color:#a51d1d;}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800;background:#eef0ff;color:#3a3f8f;margin:2px 3px 2px 0;}
+.badge.gold{background:#fff3c4;color:#6b4e00;}
+.badge.ext{background:#ffe7d1;color:#a14b00;}
+.badge.sup{background:#e2f6f4;color:#0b6e68;}
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start;}
+.two>.col{min-width:0;}
+.two.even{grid-template-columns:1fr 1fr;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+textarea,input[type=text],select{font-family:inherit;font-size:15px;border:2px solid #d9ddf3;border-radius:12px;padding:8px 10px;width:100%;background:#fbfcff;color:var(--ink);}
+textarea{min-height:56px;resize:vertical;}
+select{min-height:44px;width:auto;}
+.saved{font-size:12px;color:var(--color-success);font-weight:800;margin-left:6px;}
+.ansbox{background:#eefaf3;border-left:4px solid var(--color-success);border-radius:10px;padding:8px 12px;margin-top:6px;font-size:14.5px;}
+.hidden{display:none !important;}
+input[type=range]{width:100%;height:44px;accent-color:var(--color-primary);}
+.slider-row{display:flex;align-items:center;gap:10px;}
+.slider-row label{font-weight:800;white-space:nowrap;font-size:15px;}
+.slider-row b{min-width:76px;text-align:right;font-size:16px;color:var(--color-primary-dark);}
+.fig svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 330px);margin:0 auto;}
+.fig.tall svg{max-height:calc(100dvh - 300px);}
+.fig canvas{display:block;width:100%;border-radius:14px;}
+@media (orientation:portrait){ .two,.two.even,.g2c{grid-template-columns:1fr;} .fig svg{max-height:34dvh;} .fig.tall svg{max-height:38dvh;} }
+.cap{background:#fff7d6;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.55;margin:6px 0;border-left:4px solid var(--gold);}
+.cap.blue{background:#eef1ff;border-left-color:var(--color-primary);}
+.cap.green{background:#e8f8f0;border-left-color:var(--color-success);}
+.cap.red{background:#fdecec;border-left-color:var(--color-error);}
+table.rec{border-collapse:collapse;width:100%;font-size:14.5px;}
+table.rec th,table.rec td{border:1.5px solid #d9ddf3;padding:6px 6px;text-align:center;}
+table.rec th{background:#eef0ff;font-weight:800;}
+table.rec td.fill{background:#fffbe6;font-weight:800;color:#5a4300;}
+/* 도입 */
+.hero-title{color:#fff;}
+.hero-title h1{font-size:clamp(28px,3.6vw,42px);margin:4px 0 6px;letter-spacing:-.5px;}
+.hero-title h1 em{font-style:normal;color:var(--gold);}
+.hero-title .lead{color:#d9dcff;font-size:16px;}
+.goal-list{list-style:none;padding:0;margin:8px 0;counter-reset:g;}
+.goal-list li{counter-increment:g;position:relative;background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:7px 12px 7px 44px;margin-bottom:6px;font-size:15px;font-weight:600;}
+.goal-list li::before{content:counter(g);position:absolute;left:10px;top:7px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#2a2100;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.flow{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0;}
+.flow span{background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:5px 9px;font-size:13px;font-weight:800;}
+.chasi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0;}
+.chasi div{background:rgba(255,204,61,.13);border:1px solid rgba(255,204,61,.4);color:#ffe9a8;border-radius:10px;padding:6px 8px;font-size:12.5px;font-weight:700;line-height:1.4;}
+.chasi b{color:var(--gold);display:block;font-size:13px;}
+#heroCv{width:100%;height:auto;aspect-ratio:4/3;max-height:calc(100dvh - 200px);border-radius:22px;display:block;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.4);}
+@media (orientation:portrait){ #heroCv{max-height:30dvh;aspect-ratio:16/9;} }
+/* 개념 */
+.core{background:linear-gradient(135deg,#ffe58a,#ffcc3d);border-radius:var(--r);padding:12px 16px;margin-bottom:10px;color:#3b2c00;box-shadow:0 8px 24px rgba(0,0,0,.3);}
+.core h3{margin:0 0 4px;font-size:16px;}
+.core p{font-size:16.5px;font-weight:700;margin:0;}
+.c-head{display:flex;align-items:center;gap:10px;margin:0 0 8px;}
+.c-head .num{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#6a7bff,#3241c4);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none;font-size:17px;}
+.c-head h3{margin:0;font-size:20px;}
+.c-text p{font-size:16px;}
+.c-text .key{background:#fff3c4;border-radius:6px;padding:0 4px;font-weight:800;}
+.myth-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.myth{background:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;position:relative;min-height:120px;box-shadow:0 6px 18px rgba(0,0,0,.25);}
+.myth .no{color:#b42318;font-weight:800;font-size:15px;}
+.myth .yes{color:#0b6e4b;font-weight:800;font-size:15px;margin-top:6px;display:none;}
+.myth.open .yes{display:block;animation:riseIn .3s both;}
+.myth .src{font-size:12px;color:var(--ink2);display:none;}
+.myth.open .src{display:block;}
+.myth .tapme{font-size:12px;color:var(--ink2);margin-top:6px;}
+.myth.open .tapme{display:none;}
+@media (orientation:portrait){ .myth-grid{grid-template-columns:repeat(2,1fr);} }
+/* 탐구 */
+.tabs{flex:none;display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{border:none;border-radius:12px;padding:8px 11px;font-weight:800;font-size:14px;background:rgba(255,255,255,.12);color:#dfe2ff;cursor:pointer;white-space:nowrap;min-height:44px;}
+.tab.on{background:#fff;color:var(--color-primary-dark);box-shadow:0 3px 0 rgba(0,0,0,.25);}
+.tab .tn{display:inline-block;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.18);font-size:12px;line-height:20px;text-align:center;margin-right:4px;}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px;padding-bottom:8px;border-bottom:2px solid var(--line);}
+.subtabs button{border:none;border-radius:12px;padding:8px 12px;font-size:14.5px;font-weight:800;background:#eef1f8;color:#5a5f80;min-height:44px;cursor:pointer;}
+.subtabs button.on{background:var(--color-primary);color:#fff;box-shadow:0 3px 0 var(--color-primary-dark);}
+.subpane{display:none;}
+.subpane.on{display:block;animation:riseIn .3s both;}
+.lab-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;color:#fff;}
+.lab-title h2{margin:0;font-size:19px;}
+.lab-title .badge{margin:0;}
+.readout{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0;}
+.readout div{flex:1;min-width:100px;background:#f3f5fc;border-radius:12px;padding:6px 10px;text-align:center;}
+.readout small{display:block;color:var(--ink2);font-weight:700;font-size:12.5px;}
+.readout b{font-size:21px;color:var(--color-primary-dark);}
+.steps-list{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 8px;}
+.steps-list span{flex:1;min-width:90px;font-size:13px;font-weight:800;padding:6px 8px;border-radius:10px;background:#eef0f8;color:#7a7fa3;text-align:center;}
+.steps-list span.now{background:var(--gold);color:#2a2100;}
+.steps-list span.done{background:#e6f8ef;color:#0b6e4b;}
+details.ext{background:#fff7ef;border:2px dashed #ffc58f;border-radius:12px;padding:6px 10px;margin:6px 0;}
+details.ext summary{font-weight:800;cursor:pointer;color:#a14b00;min-height:36px;display:flex;align-items:center;gap:6px;}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.plan-grid .card{margin:0;}
+@media (orientation:portrait){ .plan-grid{grid-template-columns:1fr;} }
+.check-item{display:flex;align-items:center;gap:10px;padding:6px 4px;font-size:15px;font-weight:600;cursor:pointer;}
+.check-item input{width:26px;height:26px;accent-color:var(--color-success);flex:none;}
+.mat{display:inline-flex;align-items:center;gap:4px;border:2px solid #d9ddf3;border-radius:12px;padding:6px 10px;margin:3px;font-weight:700;cursor:pointer;background:#fff;min-height:42px;}
+.mat.on{border-color:var(--color-success);background:#e6f8ef;}
+.mat.on::after{content:'✔';color:var(--color-success);}
+/* 스티커 */
+.stk-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;color:#fff;}
+.stk-head h2{margin:0;font-size:19px;}
+.board-tabs{display:flex;gap:6px;flex:1;flex-wrap:wrap;}
+.board-tab{border:none;border-radius:12px;padding:7px 12px;font-weight:800;font-size:14px;background:rgba(255,255,255,.14);color:#dfe2ff;min-height:42px;cursor:pointer;}
+.board-tab.on{background:#fff;color:var(--color-primary-dark);}
+.board-tab.done::after{content:' ✔';color:var(--color-success);}
+.board-tab:disabled{opacity:.45;}
+.sticker-status{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;}
+.stk-two{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;align-items:start;}
+@media (orientation:portrait){ .stk-two{grid-template-columns:1fr;} }
+.sticker-tray{display:flex;flex-wrap:wrap;gap:9px;min-height:64px;align-content:flex-start;}
+.sticker{border:none;border-radius:12px;padding:10px 13px;font-size:15.5px;font-weight:800;min-height:48px;color:#2b2d50;background:#fff7d6;box-shadow:0 3px 0 rgba(0,0,0,.14),0 4px 10px rgba(0,0,0,.08);transform:rotate(var(--tilt,0deg));transition:transform .15s,box-shadow .15s;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.sticker.c1{background:#dff1ff;} .sticker.c2{background:#ffe9d6;} .sticker.c3{background:#e8e3ff;}
+.sticker .sw{width:18px;height:18px;border-radius:50%;border:2px solid rgba(0,0,0,.25);display:inline-block;flex:none;}
+.sticker.picked{transform:rotate(0) scale(1.08);box-shadow:0 10px 20px rgba(0,0,0,.25);outline:3px solid var(--color-primary);}
+.slot{min-height:46px;min-width:84px;border:2.5px dashed #b9c4d8;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:4px;position:relative;background:rgba(255,255,255,.85);cursor:pointer;}
+.slot .sticker{transform:none;padding:6px 9px;font-size:14px;min-height:38px;box-shadow:none;}
+.slot.ready{border-color:var(--color-primary);background:#eef3ff;animation:pulse 1.2s infinite;}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(75,92,240,.25);}}
+.slot.ok{border-style:solid;border-color:var(--color-success);background:#effbf5;}
+.slot.ok::after{content:'✔';position:absolute;top:-11px;right:-8px;background:var(--color-success);color:#fff;width:22px;height:22px;border-radius:50%;font-size:13px;display:flex;align-items:center;justify-content:center;}
+.slot.no{border-style:solid;border-color:var(--color-error);background:#fff1f1;}
+.slot.no::after{content:'✖';position:absolute;top:-11px;right:-8px;background:var(--color-error);color:#fff;width:22px;height:22px;border-radius:50%;font-size:13px;display:flex;align-items:center;justify-content:center;}
+.slot .ph{font-size:12px;color:#8a90b5;font-weight:700;}
+.abs-board{position:relative;}
+.abs-board .slot{position:absolute;transform:translate(-50%,-50%);min-width:96px;}
+.stk-table{border-collapse:separate;border-spacing:5px;width:100%;}
+.stk-table th{background:#eef0ff;border-radius:10px;padding:6px;font-size:14px;}
+.stk-table td{padding:0;}
+.stk-table td.lab{background:#f6f7fd;border-radius:10px;padding:6px;font-weight:800;font-size:14px;text-align:center;}
+.stk-table .slot{min-width:0;width:100%;}
+.band{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.band .slot{min-width:0;}
+.band-arrow{height:22px;margin:4px 0;background:linear-gradient(90deg,#ff5a3c,#ff9d3c,#ffd84a,#fff3b0,#ffffff,#cfe3ff,#8fb8ff);border-radius:11px;position:relative;font-size:12px;font-weight:800;display:flex;justify-content:space-between;align-items:center;padding:0 10px;color:#3b2c00;}
+.hintbox{font-size:14px;margin-top:6px;}
+.hintbox p{margin:3px 0;background:#fff7d6;border-radius:8px;padding:4px 8px;}
+.stamp{position:absolute;right:16px;top:10px;border:5px solid var(--color-error);color:var(--color-error);font-weight:900;font-size:30px;padding:2px 14px;border-radius:12px;transform:rotate(-12deg);animation:stampIn .5s cubic-bezier(.2,1.6,.4,1) both;background:rgba(255,255,255,.85);z-index:5;}
+@keyframes stampIn{from{transform:rotate(-12deg) scale(2.4);opacity:0;}to{transform:rotate(-12deg) scale(1);opacity:1;}}
+/* 실생활 */
+.life-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.life-card{background:#fff;border-radius:16px;padding:14px;cursor:pointer;position:relative;box-shadow:0 6px 18px rgba(0,0,0,.25);min-height:130px;}
+.life-card .ic{font-size:34px;}
+.life-card h3{font-size:16px;margin:6px 0 4px;}
+.life-card p{font-size:13.5px;color:var(--ink2);margin:0;}
+.life-card.open{outline:3px solid var(--color-success);}
+.life-card.open::after{content:'✔';position:absolute;top:8px;right:12px;color:var(--color-success);font-weight:900;font-size:20px;}
+@media (orientation:portrait){ .life-grid{grid-template-columns:repeat(2,1fr);} }
+.modal{position:fixed;inset:0;z-index:800;background:rgba(5,8,40,.6);display:flex;align-items:center;justify-content:center;padding:20px;}
+.modal-box{max-width:620px;width:100%;animation:riseIn .35s both;}
+.modal-box .ic{font-size:46px;}
+/* 퀴즈 */
+.q-card{max-width:900px;margin:0 auto;}
+.q-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.q-bar{flex:1;height:12px;background:#e9ecfb;border-radius:8px;overflow:hidden;}
+.q-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--orange));width:0;transition:width .4s;}
+.q-type{font-size:12.5px;font-weight:800;color:#fff;background:var(--color-primary);border-radius:999px;padding:3px 10px;}
+.q-text{font-size:18px;font-weight:800;margin:6px 0 10px;line-height:1.5;}
+.q-fig svg{max-height:26dvh;width:auto;max-width:100%;display:block;margin:0 auto 8px;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+@media (max-width:640px){ .opts{grid-template-columns:1fr;} }
+.opt{border:2.5px solid #d9ddf3;background:#fff;border-radius:14px;padding:10px 12px;text-align:left;font-size:15.5px;font-weight:700;min-height:50px;cursor:pointer;color:var(--ink);}
+.opt.ok{border-color:var(--color-success);background:#e6f8ef;}
+.opt.ok::before{content:'✔ ';color:var(--color-success);}
+.opt.no{border-color:var(--color-error);background:#fdecec;}
+.opt.no::before{content:'✖ ';color:var(--color-error);}
+.opt:disabled{cursor:default;}
+.feedback{border-radius:12px;padding:8px 12px;margin-top:8px;font-size:15px;line-height:1.55;}
+.feedback.ok{background:#e6f8ef;} .feedback.no{background:#fdecec;}
+/* 결과 */
+.res-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media (orientation:portrait){ .res-two{grid-template-columns:1fr;} }
+.trophy{font-size:64px;text-align:center;animation:bounce 1s both;}
+@keyframes bounce{0%{transform:scale(.2);}60%{transform:scale(1.2);}100%{transform:scale(1);}}
+.stars{text-align:center;font-size:34px;}
+.stars span{filter:grayscale(1);opacity:.35;transition:all .3s;display:inline-block;}
+.stars span.on{filter:none;opacity:1;transform:scale(1.15);}
+.score{text-align:center;font-size:20px;font-weight:800;}
+.score b{font-size:50px;color:var(--color-primary-dark);}
+/* 펜 */
+#penCv{position:fixed;inset:0;z-index:700;pointer-events:none;touch-action:none;background:transparent !important;border-radius:0;}
+body.pen-on #penCv{pointer-events:auto;cursor:crosshair;}
+.pen-bar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:750;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;background:rgba(255,255,255,.97);border-radius:18px;padding:8px 10px;box-shadow:0 10px 30px rgba(0,0,0,.35);border:2px solid #dbe2f5;max-width:calc(100vw - 20px);}
+.pen-lbl{font-weight:900;color:var(--color-primary-dark);margin-right:2px;}
+.pcol{width:38px;height:38px;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 0 2px #ced4da;cursor:pointer;padding:0;font-size:11px;font-weight:900;color:#5c4b00;}
+.pcol.hl{width:auto;border-radius:12px;padding:0 8px;}
+.pcol.on{box-shadow:0 0 0 3px var(--color-primary);transform:scale(1.12);}
+.ptool{border:none;border-radius:12px;background:#eef1f8;color:#3b3f63;font-weight:800;font-size:14px;min-height:40px;padding:6px 10px;cursor:pointer;}
+.ptool.on{background:var(--color-primary);color:#fff;}
+.ptool.close{background:#fff0f0;color:#c92a2a;}
+.pen-sep{width:2px;height:28px;background:#e3e8f2;border-radius:2px;}
+/* 기타 */
+#fx{position:fixed;inset:0;z-index:900;pointer-events:none;}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-20px);background:#1d2147;color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;z-index:950;opacity:0;transition:all .3s;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.toast.show{opacity:1;transform:translateX(-50%);}
+.float-txt{position:fixed;z-index:960;font-weight:900;font-size:20px;pointer-events:none;transform:translate(-50%,0);animation:floatUp 1.2s ease-out forwards;text-shadow:0 2px 4px rgba(0,0,0,.3);}
+@keyframes floatUp{to{transform:translate(-50%,-60px);opacity:0;}}
+.tapable{cursor:pointer;}
+svg text{font-family:inherit;}
+#t8cv,#t8zoom{width:100%;display:block;border-radius:12px;}
+#t8cv{height:360px;} #t8zoom{height:150px;}
+@media (orientation:portrait){ #t8cv{height:300px;} }
+.sel-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0;font-size:15px;font-weight:700;}
+</style>
+</head>
+<body>
+<canvas id="skyBg" aria-hidden="true"></canvas>
+<div id="app">
+<header class="topbar">
+  <div class="brand">🌟 <span class="bt">별의 특성</span> <small>가상실험실</small></div>
+  <nav class="steps" id="stepIndicator" aria-label="학습 단계"></nav>
+  <button class="icon-btn" id="penBtn" aria-label="펜 쓰기" title="펜 쓰기">✏️</button>
+  <button class="icon-btn" id="soundBtn" aria-label="효과음" title="효과음 켜기/끄기">🔊</button>
+</header>
+
+<!-- ================= 1. 도입 ================= -->
+<section class="screen" id="screen-intro">
+ <div class="pages" id="pg-intro">
+  <div class="page"><div class="fit">
+   <div class="two" style="align-items:center">
+    <div class="col hero-title">
+     <div><span class="badge gold">중2 과학 · Ⅷ. 별과 우주</span><span class="badge">교과서 282~291쪽</span><span class="badge">지도서 434~443쪽</span><span class="badge">성취기준 [9과15-01]</span></div>
+     <h1>1. <em>별</em>의 특성</h1>
+     <p class="lead">별까지의 거리는 어떻게 알까? 왜 어떤 별은 밝고, 어떤 별은 붉을까? 직접 관측하고 재 보며 알아봐요.</p>
+     <ul class="goal-list">
+      <li>시차와 거리의 관계를 설명할 수 있다.</li>
+      <li>연주 시차를 이용하여 별까지의 거리를 비교할 수 있다.</li>
+      <li>별까지의 거리와 밝기의 관계를 설명할 수 있다.</li>
+      <li>별의 밝기와 등급(겉보기 등급·절대 등급)을 설명할 수 있다.</li>
+      <li>별의 색과 표면 온도와의 관계를 설명할 수 있다.</li>
+     </ul>
+     <div class="flow"><span>① 도입</span><span>② 개념</span><span>③ 탐구</span><span>④ 스티커</span><span>⑤ 실생활</span><span>⑥ 개념 확인</span></div>
+     <div class="chasi"><div><b>1차시</b>시차 · 연주 시차<br>개념 ①~④ · 탐구 1~2 · 판 1</div><div><b>2~3차시</b>빛의 밝기 · 등급<br>개념 ⑤~⑦ · 탐구 3~6 · 판 2</div><div><b>4차시</b>별의 색 · 표면 온도<br>개념 ⑧~⑨ · 탐구 7~8 · 판 3</div></div>
+     <div class="row" style="margin-top:8px"><button class="btn gold" id="startBtn">🚀 시작하기</button><button class="btn secondary hidden" id="resumeBtn">↩ 이어서 하기</button></div>
+    </div>
+    <div class="col"><canvas id="heroCv" width="640" height="480" aria-label="크기와 밝기, 색이 다른 별들이 반짝이는 밤하늘"></canvas>
+     <p class="muted" style="color:#c9ccf5;text-align:center;margin-top:6px">별을 눌러 보세요 — 밝기와 색이 모두 달라요!</p></div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>💭 생각 열기</h2><span class="badge gold">정답이 없어요. 내 생각을 자유롭게!</span></div>
+   <div class="g2 g2c">
+    <div class="card"><h3>🌌 별들은 어떤 점이 다를까?</h3><p class="muted">밤하늘 사진 속 별들을 떠올려 보세요.</p>
+     <textarea data-save="think0" placeholder="내 생각을 써 보세요"></textarea><button class="btn sm secondary" data-ans="ans0">예시 답안 보기</button>
+     <div class="ansbox hidden" id="ans0">별들의 밝기, 크기, 색이 다르게 나타난다. 별의 색은 적색, 황색, 백색, 청색 등으로 다양하다.</div></div>
+    <div class="card"><h3>🌳 나무의 위치가 달라져 보이는 까닭은?</h3><p class="muted">걸어가면서 보니 나무가 학교 오른쪽에 있다가 왼쪽에 있는 것처럼 보여요.</p>
+     <textarea data-save="think1" placeholder="내 생각을 써 보세요"></textarea><button class="btn sm secondary" data-ans="ans1">예시 답안 보기</button>
+     <div class="ansbox hidden" id="ans1">나무는 정지해 있지만 관찰자의 위치가 달라지면 멀리 있는 배경에 대하여 나무가 보이는 시선 방향이 달라지기 때문이다.</div></div>
+    <div class="card"><h3>💡 가로등까지의 거리와 밝기는?</h3><p class="muted">가로등의 실제 밝기는 모두 같은데…</p>
+     <textarea data-save="think2" placeholder="내 생각을 써 보세요"></textarea><button class="btn sm secondary" data-ans="ans2">예시 답안 보기</button>
+     <div class="ansbox hidden" id="ans2">가로등의 실제 밝기가 같아도 가까이 있는 가로등은 멀리 있는 가로등보다 밝게 보인다.</div></div>
+    <div class="card"><h3>🌋 용암의 색이 변한 까닭은?</h3><p class="muted">분화구에서 멀어질수록 용암의 색이 변해요.</p>
+     <textarea data-save="think3" placeholder="내 생각을 써 보세요"></textarea><button class="btn sm secondary" data-ans="ans3">예시 답안 보기</button>
+     <div class="ansbox hidden" id="ans3">용암은 처음에는 노란색을 띠지만 분화구에서 멀어짐에 따라 온도가 낮아지면서 붉은색으로 변한다.</div></div>
+   </div>
+  </div></div>
+ </div>
+ <div class="pager" data-pages="pg-intro" data-next-label="개념으로" data-next-screen="1"></div>
+</section>
+
+<!-- ================= 2. 개념 ================= -->
+<section class="screen" id="screen-concept">
+ <div class="pages" id="pg-con">
+  <!-- ① 시차 -->
+  <div class="page"><div class="fit">
+   <div class="core"><h3>⭐ 핵심 아이디어</h3><p>별은 너무 멀어 직접 잴 수 없지만, 별을 보는 <u>위치에 따른 시차</u>로 거리를, <u>밝기(등급)</u>로 거리와 실제 밝기를, <u>색</u>으로 표면 온도를 알아낼 수 있다.</p></div>
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">1</span><h3>시차</h3></div>
+     <p>멀리 있는 배경에 대하여 가까이 있는 물체는 관측 위치에 따라 서로 다른 위치에 있는 것처럼 보여요.</p>
+     <p>관측자의 위치가 달라질 때 먼 배경에 대하여 가까운 물체의 위치가 다르게 보이는 <span class="key">각도</span>를 <b>시차</b>라고 해요.</p>
+     <div class="cap blue">🌳 나무는 <b>가만히 있어요.</b> 움직인 것은 <b>나(관측자)</b>예요. 그리고 위치를 비교할 <b>먼 배경</b>이 있어야 시차를 알 수 있어요.</div>
+     <p class="muted">👉 아래 슬라이더로 관측자를 왼쪽·오른쪽으로 옮겨 보세요.</p></div>
+    <div class="col card"><div class="fig" id="cf1"></div>
+     <div class="slider-row"><label>🚶 관측자 위치</label><input type="range" id="cf1s" min="-100" max="100" value="-100"><b id="cf1v">왼쪽</b></div></div>
+   </div>
+  </div></div>
+  <!-- ② 시차와 거리 -->
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">2</span><h3>시차와 거리의 관계</h3></div>
+     <p>관측자가 같은 거리만큼 옮겨 가도, 물체가 <b>가까이</b> 있으면 위치가 크게 달라 보이고, <b>멀리</b> 있으면 조금만 달라 보여요.</p>
+     <div class="cap">📏 시차는 관측자와 물체 사이의 거리가 <b>가까울수록 크고, 멀수록 작다.</b></div>
+     <p>그래서 시차를 재면 물체까지의 거리를 알아낼 수 있어요. 별까지의 거리도 이 원리로 알아내요!</p>
+     <div class="readout"><div><small>나무까지 거리</small><b id="cf2d">-</b></div><div><small>시차 (상댓값)</small><b id="cf2p">-</b></div></div></div>
+    <div class="col card"><div class="fig" id="cf2"></div>
+     <div class="slider-row"><label>🌳 나무까지 거리</label><input type="range" id="cf2s" min="0" max="100" value="20"><b id="cf2v">가깝다</b></div></div>
+   </div>
+  </div></div>
+  <!-- ③ 연주 시차 -->
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">3</span><h3>연주 시차</h3></div>
+     <p>지구는 태양 주위를 <b>1년에 한 바퀴</b> 공전해요. 지구가 E₁에 있을 때 가까운 별 S를 보면 S₁에, <b>6개월 후</b> E₂에서 보면 S₂에 있는 것처럼 보여요.</p>
+     <div class="cap">📐 6개월 간격으로 관측한 별의 시차(∠E₁SE₂)의 <b>1/2</b>을 그 별의 <b>연주 시차</b>라고 해요.</div>
+     <p>연주 시차는 아주 작아서 <b>초(″)</b> 단위로 나타내요.</p>
+     <div class="card soft pad-s" style="margin:6px 0 0"><b>📏 각도의 단위</b><br>1°(도) = 60′(분) · 1′(분) = 60″(초) · 1° = 3600″</div>
+     <div class="row" style="margin-top:8px"><button class="chip on" data-cf3="S">⭐ 별 S (가까운 별)</button><button class="chip" data-cf3="T">✨ 별 T (먼 별)</button></div></div>
+    <div class="col card"><div class="fig tall" id="cf3"></div><p class="muted" style="text-align:center">그림은 실제보다 크게 과장했어요. 별을 눌러 보세요.</p></div>
+   </div>
+  </div></div>
+  <!-- ④ 연주 시차와 거리 -->
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">4</span><h3>연주 시차와 별까지의 거리</h3></div>
+     <p>연주 시차는 별까지의 거리가 <b>가까울수록 크고, 멀수록 작아요.</b> 별 T가 별 S보다 멀어서 별 T의 연주 시차가 더 작아요.</p>
+     <div class="cap">🌟 연주 시차가 <b>1″</b>인 별까지의 거리를 <b>1 pc(파섹)</b>이라고 해요.<br>1 pc은 약 <b>3.26 광년</b>이고, <b>1 광년</b>은 빛이 1년 동안 이동하는 <b>거리</b>예요.</div>
+     <div class="cap red">🔭 멀리 있는 별은 연주 시차가 너무 작아서 측정하기 어려워요. 그래서 연주 시차는 <b>비교적 가까이 있는 별</b>까지의 거리를 알아낼 때 이용해요.</div></div>
+    <div class="col card"><div class="fig" id="cf4"></div>
+     <div class="slider-row"><label>⭐ 별까지 거리</label><input type="range" id="cf4s" min="0" max="100" value="15"><b id="cf4v">가깝다</b></div>
+     <div class="readout"><div><small>연주 시차</small><b id="cf4p">-</b></div></div></div>
+   </div>
+  </div></div>
+  <!-- ⑤ 거리와 밝기 -->
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">5</span><h3>별까지의 거리와 밝기</h3></div>
+     <p>실제 밝기가 같은 가로등이라도 가까운 가로등이 더 밝게 보여요. 별도 마찬가지예요.</p>
+     <p>우주 공간에서 별빛은 넓게 퍼져 나가면서 점점 더 넓은 면적을 비춰요.</p>
+     <div class="cap">거리 <b>2배</b> → 빛을 받는 면적 <b>4배</b> → 같은 면적이 받는 빛 <b>1/4배</b><br>거리 <b>3배</b> → 면적 <b>9배</b> → 같은 면적이 받는 빛 <b>1/9배</b></div>
+     <div class="cap green">👁 우리 눈에 보이는 별의 밝기는 <b>거리의 제곱에 반비례</b>해서, 거리가 멀어질수록 어둡게 보여요.</div>
+     <div class="row"><button class="chip on" data-cf5="1">거리 r</button><button class="chip" data-cf5="2">거리 2r</button><button class="chip" data-cf5="3">거리 3r</button></div></div>
+    <div class="col card"><div class="fig" id="cf5"></div>
+     <div class="readout"><div><small>빛을 받는 칸 수</small><b id="cf5n">1칸</b></div><div><small>한 칸이 받는 빛</small><b id="cf5b">1배</b></div></div></div>
+   </div>
+  </div></div>
+  <!-- ⑥ 등급 -->
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">6</span><h3>별의 밝기와 등급 · 겉보기 등급</h3></div>
+     <p>고대 그리스의 <b>히파르코스</b>는 맨눈으로 가장 밝게 보이는 별을 <b>1 등성</b>, 가장 어둡게 보이는 별을 <b>6 등성</b>으로 정했어요.</p>
+     <p>오늘날에는 별의 밝기를 <b>등급</b>으로 나타내요. 우리 눈에 보이는 별의 밝기를 등급으로 나타낸 것이 <b>겉보기 등급</b>이에요.</p>
+     <div class="cap">⬇ 등급이 <b>작을수록</b> 밝아요. 1 등급보다 밝으면 0 등급, −1 등급…, 6 등급보다 어두우면 7 등급, 8 등급…</div>
+     <div class="cap blue">1 등급 별은 6 등급 별보다 <b>100배</b> 밝아요. 등급 사이 밝기 차이가 일정해서 1 등급 차이는 <b>약 2.5배</b>예요.</div>
+     <p class="muted">망원경과 측정 기술이 발달해서 음수나 소수점 등급도 쓰게 되었어요.</p></div>
+    <div class="col card"><div class="fig" id="cf6"></div>
+     <div class="row center"><button class="btn sm" id="cf6up">⬆ 한 등급 밝게</button><button class="btn sm secondary" id="cf6rs">↺ 6 등급으로</button></div>
+     <div class="fig" id="cf6line" style="margin-top:6px"></div></div>
+   </div>
+  </div></div>
+  <!-- ⑦ 절대 등급 -->
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">7</span><h3>절대 등급과 거리 비교</h3></div>
+     <p>겉보기 등급은 거리에 따라 달라져요. 실제로 밝은 별도 멀면 어둡게, 어두운 별도 가까우면 밝게 보여요. 그래서 실제 밝기는 <b>모든 별을 같은 거리에 두고</b> 비교해야 해요.</p>
+     <div class="cap">별이 모두 <b>10 pc</b>에 있다고 가정했을 때 별의 밝기를 등급으로 나타낸 것이 <b>절대 등급</b>이에요.</div>
+     <table class="rec"><tr><th>겉보기 등급 &lt; 절대 등급</th><th>겉보기 등급 = 절대 등급</th><th>겉보기 등급 &gt; 절대 등급</th></tr><tr><td>10 pc보다 <b>가까이</b></td><td><b>10 pc</b> 거리</td><td>10 pc보다 <b>멀리</b></td></tr></table>
+     <div class="row" style="margin-top:8px"><button class="chip on" id="cf7a">👁 지금 보이는 밝기</button><button class="chip" id="cf7b">📏 모두 10 pc로 옮기기</button></div></div>
+    <div class="col card"><div class="fig" id="cf7"></div><p class="muted" style="text-align:center" id="cf7m">천체의 크기와 거리 비율은 실제와 달라요.</p></div>
+   </div>
+  </div></div>
+  <!-- ⑧ 온도와 빛의 색 -->
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">8</span><h3>물체의 온도와 빛의 색</h3></div>
+     <p>전기난로를 켜면 니크롬선의 온도가 높아져요. 니크롬선은 온도가 낮을 때 <b>붉은색</b>을 띠다가 온도가 높아지면 점차 <b>노란색</b>으로 변해요.</p>
+     <div class="cap">🔥 물체의 온도가 높아질수록 물체가 <b>방출하는 빛의 색</b>이 달라지기 때문이에요.</div>
+     <p>화산의 용암, 대장간에서 달군 쇳덩이도 온도에 따라 색이 달라요. 별의 색도 <b>표면 온도</b>에 따라 달라져요!</p></div>
+    <div class="col card"><div class="fig" id="cf8"></div>
+     <div class="slider-row"><label>🌡 온도</label><input type="range" id="cf8s" min="0" max="100" value="30"><b id="cf8v">낮다</b></div></div>
+   </div>
+  </div></div>
+  <!-- ⑨ 별의 색 -->
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">9</span><h3>별의 색과 표면 온도</h3></div>
+     <p>표면 온도가 <b>낮은</b> 별은 파란색 빛보다 붉은색 빛을 많이, 표면 온도가 <b>높은</b> 별은 붉은색 빛보다 파란색 빛을 많이 방출해요.</p>
+     <div class="cap">🔴 표면 온도가 낮을수록 <b>붉은색</b> · 🔵 표면 온도가 높을수록 <b>파란색</b></div>
+     <div class="band-arrow"><span>적색</span><span>주황색</span><span>황색</span><span>황백색</span><span>백색</span><span>청백색</span><span>청색</span></div>
+     <p class="muted" style="text-align:center">표면 온도 낮다 ⟶ 높다</p>
+     <div class="cap blue">오리온자리의 청백색 <b>리겔</b>은 적색 <b>베텔게우스</b>보다 표면 온도가 높아요. 황색 별인 <b>태양</b>은 리겔보다 낮고 베텔게우스보다 높아요.</div></div>
+    <div class="col card"><div class="fig" id="cf9"></div><div class="cap blue" id="cf9m">👆 오리온자리의 별을 눌러 보세요.</div></div>
+   </div>
+  </div></div>
+  <!-- 보충: 베셀 -->
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">+</span><h3>최초로 연주 시차를 측정한 베셀 <span class="badge sup">보충 · 교과서 290쪽</span></h3></div>
+     <p>독일의 천문학자 <b>베셀</b>(1784~1846)은 1837년 8월부터 <b>6개월 간격</b>으로 백조자리 61번 별을 관측했어요.</p>
+     <p>이 별은 배경 별에 대해 위치가 달라졌고, 연주 시차가 <b>약 0.3″</b>라는 것을 알아냈어요. 이 값으로 계산한 거리는 <b>약 10.3 광년</b>으로, 최근 관측값인 약 11.4 광년과 크게 차이 나지 않아요.</p>
+     <div class="cap green">🌍 연주 시차 측정으로 <b>지구가 태양 주위를 공전한다</b>는 사실이 더욱 확실해졌고, 우주가 당시 사람들이 생각한 것보다 <b>훨씬 광활하다</b>는 것을 알게 되었어요.</div>
+     <textarea data-save="bessel" placeholder="📰 오늘의 과학자 — 베셀의 연주 시차 측정을 소개하는 신문 기사 제목을 지어 보세요"></textarea></div>
+    <div class="col card"><div class="fig" id="cfB"></div></div>
+   </div>
+  </div></div>
+  <!-- 오개념 1 -->
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>🚫 오개념 바로잡기 (1)</h2><span class="badge gold">카드를 눌러 실제 내용을 확인해요</span></div>
+   <div class="myth-grid" id="myth1"></div>
+  </div></div>
+  <!-- 오개념 2 -->
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>🚫 오개념 바로잡기 (2)</h2><span class="badge gold">카드를 눌러 실제 내용을 확인해요</span></div>
+   <div class="myth-grid" id="myth2"></div>
+  </div></div>
+ </div>
+ <div class="pager" data-pages="pg-con" data-prev-screen="0" data-next-label="탐구로" data-next-screen="2"></div>
+</section>
+
+<!-- ================= 3. 탐구 ================= -->
+<section class="screen" id="screen-experiment">
+ <nav class="tabs" id="expTabs"></nav>
+ <div class="pages" id="pg-exp">
+  <!-- 탭1 시차 해 보기 -->
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>해 보기 ① 시차와 거리의 관계 알아보기</h2><span class="badge gold">교과서 282쪽 · 붙임딱지 7개</span></div>
+   <div class="two">
+    <div class="col card"><div class="fig" id="t1fig"></div>
+     <div class="steps-list" id="t1steps"><span>1. 붙임딱지 붙이기</span><span>2. 팔 구부리고 관찰</span><span>3. 팔 펴고 관찰</span></div></div>
+    <div class="col card">
+     <div class="subtabs" data-group="t1"><button class="on" data-sub="op">🎮 조작</button><button data-sub="rec">📋 기록</button><button data-sub="sum">✍️ 정리</button><button data-sub="ext">📈 확장</button></div>
+     <div class="subpane on" data-group="t1" data-sub="op">
+      <div id="t1stick"><p><b>1단계.</b> 칠판에 붙임딱지 7개를 <b>20 cm 간격</b>으로 붙여요. 아래 딱지를 <b>1번부터 차례대로</b> 눌러 붙이세요.</p><div class="sticker-tray" id="t1tray"></div></div>
+      <div id="t1ctl" class="hidden">
+       <div class="row"><button class="chip on" id="t1bend">💪 팔 구부리기</button><button class="chip" id="t1str">🙆 팔 펴기</button></div>
+       <div class="row" style="margin-top:6px"><button class="btn sm secondary" id="t1L">🙈 왼쪽 눈 감기</button><button class="btn sm secondary" id="t1R">🙈 오른쪽 눈 감기</button><button class="btn sm secondary" id="t1B">👀 두 눈 뜨기</button></div>
+       <div class="readout"><div><small>연필 끝이 위치한 붙임딱지 번호</small><b id="t1read">-</b></div></div>
+       <button class="btn gold" id="t1rec">📋 기록하기</button>
+       <p class="muted">연필이 두 붙임딱지 사이에 있으면 1.5, 2.5처럼 기록해요.</p>
+      </div>
+     </div>
+     <div class="subpane" data-group="t1" data-sub="rec">
+      <table class="rec"><tr><th>구분</th><th>왼쪽 눈을 감을 때</th><th>오른쪽 눈을 감을 때</th></tr>
+       <tr><th>팔을 구부렸을 때<br>연필 끝 붙임딱지 번호</th><td id="t1r-b-L">-</td><td id="t1r-b-R">-</td></tr>
+       <tr><th>팔을 폈을 때<br>연필 끝 붙임딱지 번호</th><td id="t1r-s-L">-</td><td id="t1r-s-R">-</td></tr></table>
+      <div class="cap blue" id="t1recmsg">조작 탭에서 네 칸을 모두 기록해 보세요.</div>
+     </div>
+     <div class="subpane" data-group="t1" data-sub="sum">
+      <p><b>❶ 팔을 구부렸을 때와 폈을 때 중 시차가 더 크게 나타나는 때는?</b></p><textarea data-save="t1q1"></textarea>
+      <p><b>❷ 관측자와 물체 사이의 거리에 따라 시차는 어떻게 변할까?</b></p><textarea data-save="t1q2"></textarea>
+      <button class="btn sm secondary" data-ans="t1ans">예시 답안 보기</button>
+      <div class="ansbox hidden" id="t1ans">❶ 팔을 구부렸을 때가 팔을 폈을 때보다 시차가 더 크게 나타난다.<br>❷ 관측자와 물체 사이의 거리가 가까울수록 시차가 커지고, 멀수록 시차가 작아진다.</div>
+     </div>
+     <div class="subpane" data-group="t1" data-sub="ext">
+      <p><span class="badge ext">확장 · 가상 값</span> 팔 길이(눈에서 연필까지 거리)를 자유롭게 바꿔 보세요.</p>
+      <div class="slider-row"><label>✏️ 연필까지</label><input type="range" id="t1arm" min="15" max="70" value="25"><b id="t1armv">25 cm</b></div>
+      <div class="fig" id="t1graph"></div>
+     </div>
+    </div>
+   </div>
+  </div></div>
+  <!-- 탭2 연주 시차 관측소 -->
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>가상실험 ② 연주 시차 관측소</h2><span class="badge">교과서 283쪽</span><span class="badge ext">그림은 실제보다 크게 과장했어요</span></div>
+   <div class="two">
+    <div class="col card"><div class="fig" id="t2fig"></div></div>
+    <div class="col card">
+     <div class="subtabs" data-group="t2"><button class="on" data-sub="op">🎮 관측</button><button data-sub="rec">📋 기록</button><button data-sub="sum">✍️ 정리</button></div>
+     <div class="subpane on" data-group="t2" data-sub="op">
+      <div class="row"><b>관측할 별:</b><button class="chip on" data-t2star="0">별 A</button><button class="chip" data-t2star="1">별 B</button><button class="chip" data-t2star="2">별 C</button></div>
+      <div class="steps-list" id="t2steps"><span>① 첫 사진</span><span>② 공전</span><span>③ 둘째 사진</span><span>④ 비교</span></div>
+      <div class="slider-row"><label>🌍 관측 달</label><input type="range" id="t2mon" min="0" max="11" value="0"><b id="t2monv">1월</b></div>
+      <div class="row"><button class="btn sm secondary" id="t2play">▶ 공전 재생</button><button class="btn sm gold" id="t2shot">📸 사진 찍기</button><button class="btn sm secondary" id="t2reset">↺ 다시</button></div>
+      <div class="cap blue" id="t2msg">별을 고르고, 1월에 📸 첫 사진을 찍어 보세요.</div>
+     </div>
+     <div class="subpane" data-group="t2" data-sub="rec">
+      <table class="rec"><tr><th>별</th><th>배경 별에 대해 옮겨진 정도</th><th>연주 시차</th><th>지구에서 가까운 순서</th></tr>
+       <tr><th>A</th><td id="t2r0">-</td><td id="t2p0">-</td><td><select data-t2rank="0"><option value="">?</option><option>1</option><option>2</option><option>3</option></select></td></tr>
+       <tr><th>B</th><td id="t2r1">-</td><td id="t2p1">-</td><td><select data-t2rank="1"><option value="">?</option><option>1</option><option>2</option><option>3</option></select></td></tr>
+       <tr><th>C</th><td id="t2r2">-</td><td id="t2p2">-</td><td><select data-t2rank="2"><option value="">?</option><option>1</option><option>2</option><option>3</option></select></td></tr></table>
+      <div class="row" style="margin-top:6px"><button class="btn sm" id="t2chk">✔ 순서 확인</button></div>
+      <div class="cap" id="t2rankmsg">세 별을 모두 관측한 뒤 가까운 순서(1이 가장 가까움)를 골라 보세요.</div>
+      <details class="ext"><summary>🔢 확장 · 연주 시차 값으로 보기 (교과서에서는 계산하지 않아요)</summary>
+       <div class="slider-row"><label>별까지</label><input type="range" id="t2pc" min="10" max="100" value="10"><b id="t2pcv">1.0 pc</b></div>
+       <p>연주 시차 ≈ <b id="t2pcp">1.00″</b> — 거리가 2배가 되면 연주 시차는 절반이 돼요.</p></details>
+     </div>
+     <div class="subpane" data-group="t2" data-sub="sum">
+      <p><b>별 T의 연주 시차를 그림에 표시해 보자.</b> 연주 시차인 각을 고르세요. (교과서 283쪽)</p>
+      <div class="fig" id="t2quiz"></div>
+      <div class="row center"><button class="chip" data-t2q="a">ㄱ</button><button class="chip" data-t2q="b">ㄴ</button><button class="chip" data-t2q="c">ㄷ</button></div>
+      <div class="cap" id="t2qmsg">별 T와 태양, 지구가 이루는 각을 살펴봐요.</div>
+     </div>
+    </div>
+   </div>
+  </div></div>
+  <!-- 탭3 탐구 계획서 -->
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>탐구 계획서 · 광원으로부터의 거리에 따른 빛의 밝기 실험하기</h2><span class="badge gold">교과서 284~285쪽 · 디지털 탐구</span></div>
+   <div class="plan-grid">
+    <div class="card"><h3>❓ 문제 인식</h3><p>광원에서 멀어질수록 빛의 밝기는 어떻게 변할까?</p>
+     <h3 style="margin-top:8px">💡 가설 <span class="saved" id="saved-plan1"></span></h3><textarea data-save="plan1" placeholder="예) 광원에서 멀어질수록 빛의 밝기는 ~할 것이다."></textarea></div>
+    <div class="card"><h3>🔧 변인</h3>
+     <table class="rec"><tr><th>조작 변인</th><td>광원으로부터의 거리</td></tr><tr><th>통제 변인</th><td>같은 전등 · 같은 높이 · 주변 밝기(어둡게) · 같은 스마트 기기</td></tr><tr><th>종속 변인</th><td>빛의 밝기(lx, 럭스)</td></tr></table></div>
+    <div class="card"><h3>🧰 준비물 <span class="muted">(눌러서 챙기기)</span></h3><div id="t3mats"></div>
+     <h3 style="margin-top:8px">🦺 안전 점검</h3>
+     <label class="check-item"><input type="checkbox" class="t3safe">전구가 깨지지 않게 조심해서 다룬다.</label>
+     <label class="check-item"><input type="checkbox" class="t3safe">전등 빛을 오랫동안 바라보지 않는다.</label></div>
+    <div class="card"><h3>📝 실험 과정</h3>
+     <ol style="margin:0;padding-left:20px;font-size:14.5px;line-height:1.6"><li>스마트 기기에 빛의 밝기 측정 애플리케이션을 설치한다.</li><li>줄자를 1 m 길이로 책상 위에 일직선으로 놓는다.</li><li>줄자의 0 m 위치에 전등을 올려놓는다.</li><li>전등을 켜고, 교실을 어둡게 한다.</li><li>스마트 기기를 20 cm 위치에 세우고 빛의 밝기를 측정한다.</li><li>20 cm 간격으로 기기를 멀리 옮기면서 측정한다.</li></ol>
+     <h3 style="margin-top:8px">🔮 예상 결과</h3><textarea data-save="plan2" placeholder="거리가 멀어지면 밝기는?"></textarea>
+     <button class="btn gold" id="t3go" disabled>🔬 안전 점검 후 실험 시작</button></div>
+   </div>
+  </div></div>
+  <!-- 탭4 빛의 밝기 측정 -->
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>가상실험 ③ 빛의 밝기 측정</h2><span class="badge gold">디지털 탐구 · 교과서 285쪽</span></div>
+   <div class="two">
+    <div class="col card"><div class="fig" id="t4fig"></div>
+     <div class="slider-row"><label>📱 기기 위치</label><input type="range" id="t4d" min="10" max="100" step="1" value="20"><b id="t4dv">20 cm</b></div>
+     <div class="row"><button class="chip on" id="t4dark">🌑 교실 어둡게</button><button class="chip" id="t4light">💡 교실 밝게</button><span class="muted">줄자 위 숫자를 눌러도 옮겨져요</span></div></div>
+    <div class="col card">
+     <div class="subtabs" data-group="t4"><button class="on" data-sub="op">🎮 측정</button><button data-sub="pre">🔮 예측</button><button data-sub="gr">📈 그래프</button><button data-sub="sum">✍️ 정리</button></div>
+     <div class="subpane on" data-group="t4" data-sub="op">
+      <div class="readout"><div><small>빛의 밝기</small><b id="t4lux">-</b></div><div><small>거리</small><b id="t4dist">-</b></div></div>
+      <button class="btn gold" id="t4rec">📋 이 위치 기록하기</button>
+      <table class="rec" style="margin-top:8px"><tr><th>광원으로부터의 거리(cm)</th><th>20</th><th>40</th><th>60</th><th>80</th><th>100</th></tr>
+       <tr><th>빛의 밝기(lx)</th><td id="t4c20">-</td><td id="t4c40">-</td><td id="t4c60">-</td><td id="t4c80">-</td><td id="t4c100">-</td></tr></table>
+      <div class="cap blue" id="t4msg">기기를 20, 40, 60, 80, 100 cm에 놓고 기록해 보세요.</div>
+     </div>
+     <div class="subpane" data-group="t4" data-sub="pre">
+      <p><b>🔮 거리가 20 cm에서 40 cm로 2배가 되면 빛의 밝기는?</b></p>
+      <div class="row"><button class="chip" data-t4p="a">2배</button><button class="chip" data-t4p="b">그대로</button><button class="chip" data-t4p="c">약 1/2</button><button class="chip" data-t4p="d">약 1/4</button></div>
+      <div class="cap" id="t4pmsg">먼저 예측을 고른 뒤, 20 cm와 40 cm를 측정해 확인해 보세요.</div>
+     </div>
+     <div class="subpane" data-group="t4" data-sub="gr">
+      <div class="fig" id="t4graph"></div>
+      <label class="check-item"><input type="checkbox" id="t4ov">지도서 예시 자료와 겹쳐 보기 (회색 점선)</label>
+     </div>
+     <div class="subpane" data-group="t4" data-sub="sum">
+      <p><b>광원으로부터 스마트 기기까지의 거리가 멀어질수록 빛의 밝기는 어떻게 변할까?</b></p><textarea data-save="t4q1"></textarea>
+      <button class="btn sm secondary" data-ans="t4ans">예시 답안 보기</button>
+      <div class="ansbox hidden" id="t4ans">광원으로부터 거리가 멀어질수록 빛의 밝기는 감소한다. (거리가 2배가 되면 밝기는 약 1/4로 줄어든다 — 개념 ⑤와 연결)</div>
+      <div class="cap">💬 밝은 교실에서는 다른 빛이 섞여 값이 크게 나와요. 그래서 <b>주변을 어둡게</b> 하는 것이 중요한 통제 변인이에요.</div>
+     </div>
+    </div>
+   </div>
+  </div></div>
+  <!-- 탭5 빛이 퍼지는 면적 -->
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>가상실험 ④ 빛이 퍼지는 면적</h2><span class="badge">지도서 439쪽 「다른 탐구」</span></div>
+   <div class="two">
+    <div class="col card"><div class="fig" id="t5fig"></div>
+     <div class="slider-row"><label>🔦 종이까지</label><input type="range" id="t5d" min="6" max="40" step="1" value="12"><b id="t5dv">12 cm</b></div></div>
+    <div class="col card">
+     <p>3 mm 정사각형 구멍을 뚫은 검은 종이를 손전등에 붙이고, 1 cm 모눈이 그려진 종이를 비춰요.</p>
+     <div class="readout"><div><small>밝아진 칸 수</small><b id="t5n">1칸</b></div><div><small>한 칸의 밝기</small><b id="t5b">1</b></div></div>
+     <table class="rec"><tr><th>빛을 받는 넓이(cm²)</th><th>1</th><th>4</th><th>9</th></tr><tr><th>종이와 손전등 사이 거리(cm)</th><td id="t5c1">?</td><td id="t5c4">?</td><td id="t5c9">?</td></tr></table>
+     <div class="sel-row" style="margin-top:8px">거리 2배 → 면적 <select id="t5a"><option value="">?</option><option>2</option><option>4</option><option>8</option></select>배 → 한 칸의 밝기 <select id="t5b2"><option value="">?</option><option>1/2</option><option>1/4</option><option>2</option></select>배</div>
+     <div class="sel-row">거리 3배 → 면적 <select id="t5c"><option value="">?</option><option>3</option><option>6</option><option>9</option></select>배 → 한 칸의 밝기 <select id="t5d2"><option value="">?</option><option>1/3</option><option>1/9</option><option>3</option></select>배</div>
+     <button class="btn sm" id="t5chk">✔ 확인</button>
+     <div class="cap" id="t5msg">슬라이더로 1칸, 4칸, 9칸이 밝아지는 거리를 찾아 표를 채워 보세요.</div>
+    </div>
+   </div>
+  </div></div>
+  <!-- 탭6 별 옮기기 -->
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>가상실험 ⑤ 별 옮기기 — 겉보기 등급과 절대 등급</h2><span class="badge gold">분석해 보기 · 교과서 287쪽</span></div>
+   <div class="two">
+    <div class="col card"><div class="fig" id="t6fig"></div>
+     <div class="slider-row"><label>🚀 별 옮기기</label><input type="range" id="t6d" min="0" max="1000" value="500"><b id="t6dv">-</b></div></div>
+    <div class="col card">
+     <div class="subtabs" data-group="t6"><button class="on" data-sub="op">🎮 조작</button><button data-sub="mis">🎯 미션</button><button data-sub="ana">✍️ 분석해 보기</button></div>
+     <div class="subpane on" data-group="t6" data-sub="op">
+      <div class="row" id="t6stars"></div>
+      <div class="readout"><div><small>겉보기 등급 (변해요)</small><b id="t6m">-</b></div><div><small>절대 등급 (고정)</small><b id="t6M">-</b></div></div>
+      <div class="cap blue" id="t6msg">-</div>
+      <div class="row"><button class="btn sm secondary" id="t6home">🏠 원래 위치로</button><button class="btn sm gold" id="t6ten">📏 10 pc로 옮기기</button></div>
+      <details class="ext"><summary>🔢 확장 · 거리(pc)와 밝기 비 보기</summary><p id="t6ext">-</p>
+       <p>등급 차이 1 → 약 2.5배, 2 → 약 6.3배, 5 → 100배</p></details>
+     </div>
+     <div class="subpane" data-group="t6" data-sub="mis">
+      <div class="card soft pad-s" id="t6m1">🎯 미션 1. 시리우스를 10 pc로 옮기면 겉보기 등급은? <b class="st">⬜</b></div>
+      <div class="card soft pad-s" id="t6m2">🎯 미션 2. 북극성을 10 pc로 데려오면? 시리우스(원래 위치)보다 밝아질까? <b class="st">⬜</b></div>
+      <div class="card soft pad-s" id="t6m3">🎯 미션 3. 아무 별이나 골라 겉보기 등급과 절대 등급이 같아지는 위치를 찾아라! <b class="st">⬜</b></div>
+      <div class="cap" id="t6mm">조작 탭에서 별을 옮기면 미션이 저절로 확인돼요.</div>
+     </div>
+     <div class="subpane" data-group="t6" data-sub="ana">
+      <p><b>실제 밝기는 북극성이 시리우스보다 밝지만, 밤하늘에서는 시리우스가 북극성보다 밝게 보이는 까닭을 별까지의 거리와 관련지어 설명해 보자.</b></p>
+      <table class="rec"><tr><th></th><th>겉보기 등급</th><th>절대 등급</th></tr><tr><th>시리우스</th><td>−1.5</td><td>1.4</td></tr><tr><th>북극성</th><td>2.1</td><td>−3.7</td></tr></table>
+      <textarea data-save="t6q1" style="margin-top:6px"></textarea>
+      <button class="btn sm secondary" data-ans="t6ans">예시 답안 보기</button>
+      <div class="ansbox hidden" id="t6ans">시리우스는 10 pc보다 가까이 있어 실제보다 밝게 보이고, 북극성은 10 pc보다 멀리 있어 실제보다 어둡게 보인다.</div>
+     </div>
+    </div>
+   </div>
+  </div></div>
+  <!-- 탭7 니크롬선 -->
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>해 보기 ⑥ 물체의 색과 온도의 관계 — 니크롬선</h2><span class="badge gold">교과서 288쪽</span></div>
+   <div class="two">
+    <div class="col card"><div class="fig" id="t7fig"></div>
+     <div class="slider-row"><label>🔌 전원 단계</label><input type="range" id="t7p" min="0" max="100" value="0"><b id="t7pv">꺼짐</b></div>
+     <p class="muted">⚠ 실제 전기난로는 화상·화재 위험이 있어요. 여기서는 가상으로만 관찰해요.</p></div>
+    <div class="col card">
+     <div class="subtabs" data-group="t7"><button class="on" data-sub="op">🎮 관찰</button><button data-sub="sum">✍️ 정리</button></div>
+     <div class="subpane on" data-group="t7" data-sub="op">
+      <div class="readout"><div><small>니크롬선의 색</small><b id="t7col">-</b></div><div><small>온도</small><b id="t7t">-</b></div></div>
+      <p><b>방출하는 빛의 양 비교</b></p><div class="fig" id="t7bars"></div>
+      <p class="muted">관찰한 색을 차례대로 기록해요.</p>
+      <div class="row" id="t7log"></div>
+     </div>
+     <div class="subpane" data-group="t7" data-sub="sum">
+      <p><b>❶ 니크롬선의 색과 온도의 관계를 설명해 보자.</b></p><textarea data-save="t7q1"></textarea>
+      <p><b>❷ 온도계가 없던 옛날, 대장장이는 쇳덩이의 온도를 어떻게 추정했을까?</b> <span class="muted">(스스로 확인하기 289쪽)</span></p><textarea data-save="t7q2"></textarea>
+      <button class="btn sm secondary" data-ans="t7ans">예시 답안 보기</button>
+      <div class="ansbox hidden" id="t7ans">❶ 니크롬선의 온도가 낮을 때는 붉은색을 띠고, 온도가 높아질수록 노란색으로 바뀐다.<br>❷ 쇳덩이를 가열하면서 달구어진 쇳덩이의 색을 관찰하여 두드리기에 적절한 온도를 추정했다.</div>
+     </div>
+    </div>
+   </div>
+  </div></div>
+  <!-- 탭8 가상 천체 관측 -->
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>가상실험 ⑦ 가상 천체 관측 프로그램 — 별의 색 비교</h2><span class="badge gold">해 보기 과정 2 · 교과서 288쪽</span></div>
+   <div class="two">
+    <div class="col card dark"><canvas id="t8cv" height="360" aria-label="가상 밤하늘"></canvas>
+     <div class="row" style="margin-top:6px"><button class="chip on" id="t8win">❄ 겨울 하늘</button><button class="chip" id="t8sum">☀ 여름 하늘</button><button class="chip" id="t8lines">✦ 별자리 선</button></div></div>
+    <div class="col card">
+     <div class="subtabs" data-group="t8"><button class="on" data-sub="find">🔍 별 찾기</button><button data-sub="sort">🌡 온도 순서</button><button data-sub="sum">✍️ 정리</button></div>
+     <div class="subpane on" data-group="t8" data-sub="find">
+      <div class="row" id="t8list"></div>
+      <div class="two even" style="margin-top:6px;align-items:center"><div><canvas id="t8zoom" height="150" aria-label="확대 창"></canvas></div>
+       <div><p id="t8name"><b>별을 고르세요</b></p><div class="row" id="t8colors"></div></div></div>
+      <div class="cap" id="t8msg">목록에서 별을 고르면 하늘에서 찾아 확대해 줘요. 색 이름을 맞혀 보세요!</div>
+     </div>
+     <div class="subpane" data-group="t8" data-sub="sort">
+      <p>색을 맞힌 별과 태양을 <b>표면 온도가 낮은 별부터 높은 별 순서</b>로 눌러 줄을 세워요.</p>
+      <div class="row" id="t8pool"></div>
+      <div class="band-arrow" style="margin-top:8px"><span>낮다</span><span>표면 온도</span><span>높다</span></div>
+      <div class="row" id="t8order" style="min-height:52px"></div>
+      <div class="row"><button class="btn sm" id="t8chk">✔ 확인</button><button class="btn sm secondary" id="t8clr">↺ 다시</button></div>
+      <div class="cap" id="t8smsg">별의 색을 단서로 생각해 보세요.</div>
+      <details class="ext"><summary>🌡 확장 · 참고: 이런 값이에요 (외우지 않아요)</summary>
+       <p style="font-size:14px">적색 3500 K 이하 · 주황색 3500~5000 · 황색 5000~6000 · 황백색 6000~7500 · 백색 7500~10000 · 청백색 10000~28000 · 청색 28000 K 이상<br>베텔게우스 약 3400 K · 리겔 약 12100 K (지도서 442~443쪽)</p></details>
+     </div>
+     <div class="subpane" data-group="t8" data-sub="sum">
+      <p><b>별의 색이 다른 까닭을 니크롬선 결과와 관련지어 설명해 보자.</b></p><textarea data-save="t8q1"></textarea>
+      <button class="btn sm secondary" data-ans="t8ans">예시 답안 보기</button>
+      <div class="ansbox hidden" id="t8ans">별의 색은 별의 표면 온도에 따라 달라진다. 별의 표면 온도가 낮을수록 붉은색을 띠고, 표면 온도가 높아질수록 파란색을 띤다. (시리우스는 백색, 안타레스는 적색, 알데바란은 주황색)</div>
+     </div>
+    </div>
+   </div>
+  </div></div>
+ </div>
+ <div class="pager" data-pages="pg-exp" data-prev-screen="1" data-next-label="스티커로" data-next-screen="3"></div>
+</section>
+
+<!-- ================= 4. 스티커 ================= -->
+<section class="screen" id="screen-sticker">
+ <div class="pages" id="pg-stk">
+  <div class="page"><div class="fit">
+   <div class="stk-head"><h2>🏷 스티커 붙이기</h2><div class="board-tabs" id="boardTabs"></div><div class="sticker-status"><span id="stkCount">0 / 0</span> · 시도 <span id="stkTry">0</span>회</div></div>
+   <div class="stk-two">
+    <div class="card" style="position:relative"><h3 id="stkTitle">-</h3><div id="stkBoard"></div><div id="stkStamp"></div><p class="muted" id="stkSum"></p></div>
+    <div>
+     <div class="card"><h3>🗂 스티커 보관함</h3><p class="muted">스티커를 고르고 → 빈칸을 눌러 붙여요. 붙은 스티커를 누르면 떼어져요. 어디에도 붙지 않는 함정 스티커도 있어요!</p><div class="sticker-tray" id="stkTray"></div>
+      <div class="hintbox" id="stkHints"></div></div>
+     <div class="row"><button class="btn secondary sm" id="stkReset">↺ 처음부터</button><button class="btn gold" id="stkCheck">✔ 확인하기</button><button class="btn hidden" id="stkNext">다음 판 ▶</button></div>
+    </div>
+   </div>
+  </div></div>
+ </div>
+ <div class="pager" data-prev-screen="2" data-next-label="실생활로" data-next-screen="4"></div>
+</section>
+
+<!-- ================= 5. 실생활 ================= -->
+<section class="screen" id="screen-life">
+ <div class="pages" id="pg-life">
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>🏙 실생활 속 별의 특성</h2><span class="badge gold">카드를 눌러 "왜 그럴까?"를 확인해요</span><span class="sticker-status" id="lifeCount">0 / 8</span></div>
+   <div class="life-grid" id="lifeGrid"></div>
+  </div></div>
+ </div>
+ <div class="pager" data-prev-screen="3" data-next-label="개념 확인으로" data-next-screen="5"></div>
+</section>
+
+<!-- ================= 6. 개념 확인 ================= -->
+<section class="screen" id="screen-quiz">
+ <div class="pages" id="pg-quiz">
+  <div class="page"><div class="fit">
+   <div class="card q-card">
+    <div class="q-top"><span class="q-type" id="qType">-</span><b id="qNum">1 / 10</b><div class="q-bar"><i id="qBar"></i></div></div>
+    <div class="q-text" id="qText">-</div>
+    <div class="q-fig" id="qFig"></div>
+    <div class="opts" id="qOpts"></div>
+    <div id="fb"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn hidden" id="qNext">다음 문제 →</button></div>
+   </div>
+  </div></div>
+ </div>
+ <div class="pager static"><button class="btn secondary" data-go="4">← 실생활</button><span class="pg-mid"><span class="pg-lbl">개념 확인 10문항</span></span><span style="width:110px"></span></div>
+</section>
+
+<!-- 결과 -->
+<section class="screen" id="screen-result">
+ <div class="pages" id="pg-res">
+  <div class="page"><div class="fit">
+   <div class="res-two">
+    <div class="card"><div class="trophy" id="trophy">🏆</div><div class="stars" id="stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+     <div class="score"><b id="scoreBig">0</b><span> / 10</span></div><p style="text-align:center;font-weight:800" id="resultMsg"></p><p class="muted" style="text-align:center" id="resultTime"></p>
+     <div id="wrongBox"></div></div>
+    <div class="card"><h3>✅ 학습목표 자가 점검 — 이제 나는…</h3>
+     <label class="check-item"><input type="checkbox" data-save-check="g1">시차와 거리의 관계를 설명할 수 있다.</label>
+     <label class="check-item"><input type="checkbox" data-save-check="g2">연주 시차를 이용하여 별까지의 거리를 비교할 수 있다.</label>
+     <label class="check-item"><input type="checkbox" data-save-check="g3">별까지의 거리와 밝기의 관계를 설명할 수 있다.</label>
+     <label class="check-item"><input type="checkbox" data-save-check="g4">별의 밝기와 등급(겉보기 등급·절대 등급)을 설명할 수 있다.</label>
+     <label class="check-item"><input type="checkbox" data-save-check="g5">별의 색과 표면 온도와의 관계를 설명할 수 있다.</label>
+     <div class="cap">📸 이 화면을 캡처해서 선생님께 제출하세요!</div>
+     <div class="row"><button class="btn gold hidden" id="retryWrong">✖ 틀린 문제만 다시</button><button class="btn secondary" id="retryAll">↺ 처음부터 다시 풀기</button><button class="btn secondary" data-go="0">🏠 처음 화면</button></div></div>
+   </div>
+  </div></div>
+ </div>
+</section>
+
+<footer>Made by Lee Jae Kwang</footer>
+</div>
+
+<canvas id="penCv" aria-hidden="true"></canvas>
+<div class="pen-bar hidden" id="penBar">
+ <span class="pen-lbl">✏️</span>
+ <button class="pcol on" data-c="#1b1d4a" style="--c:#1b1d4a" aria-label="검정"></button>
+ <button class="pcol" data-c="#e03131" style="--c:#e03131" aria-label="빨강"></button>
+ <button class="pcol" data-c="#1c7ed6" style="--c:#1c7ed6" aria-label="파랑"></button>
+ <button class="pcol" data-c="#2b8a3e" style="--c:#2b8a3e" aria-label="초록"></button>
+ <button class="pcol" data-c="#f08c00" style="--c:#f08c00" aria-label="주황"></button>
+ <button class="pcol" data-c="#7048e8" style="--c:#7048e8" aria-label="보라"></button>
+ <button class="pcol hl" data-c="rgba(255,230,0,0.45)" style="--c:rgba(255,230,0,0.6)" aria-label="형광펜">형광</button>
+ <span class="pen-sep"></span>
+ <button class="ptool on" data-w="4">가늘게</button><button class="ptool" data-w="9">굵게</button>
+ <button class="ptool" id="penEraser">🧽 지우개</button><button class="ptool" id="penUndo">↶ 되돌리기</button><button class="ptool" id="penClear">🗑 모두 지우기</button>
+ <button class="ptool close" id="penClose">✖ 펜 끄기</button>
+</div>
+<div class="modal hidden" id="modal"><div class="card modal-box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+'use strict';
+/* ============ 저장 ============ */
+const LSP='vlab-star-';
+function lsGet(k,d){try{const v=localStorage.getItem(LSP+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(LSP+k,JSON.stringify(v));}catch(e){}}
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDUCED=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}})();
+const SVGNS='http://www.w3.org/2000/svg';
+function fmt(n,d=1){ return (Math.round(n*Math.pow(10,d))/Math.pow(10,d)).toFixed(d).replace('-','−'); }
+function fmtS(n){ let t=(Math.round(n*100)/100).toFixed(2); if(t.endsWith('0')) t=t.slice(0,-1); return t.replace('-','−'); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+
+/* ============ 효과음 (Web Audio 합성, 외부 파일 없음) ============ */
+const SND={ctx:null,on:lsGet('sound',true),master:null,buf:null};
+function audio(){ if(!SND.on) return null;
+  try{ if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; SND.ctx=new C(); SND.master=SND.ctx.createGain(); SND.master.gain.value=.5; SND.master.connect(SND.ctx.destination);}
+    if(SND.ctx.state==='suspended') SND.ctx.resume(); return SND.ctx; }catch(e){return null;} }
+function tone(f,dur,o={}){ const c=audio(); if(!c) return; const t=c.currentTime+(o.when||0), vol=o.vol||.22;
+  const os=c.createOscillator(), g=c.createGain(); os.type=o.type||'sine'; os.frequency.setValueAtTime(f,t); if(o.to) os.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+(o.attack||.006)); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  os.connect(g); g.connect(SND.master); os.start(t); os.stop(t+dur+.05); }
+function noise(dur,o={}){ const c=audio(); if(!c) return;
+  if(!SND.buf){SND.buf=c.createBuffer(1,Math.floor(c.sampleRate*1.5),c.sampleRate); const d=SND.buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;}
+  const t=c.currentTime+(o.when||0); const s=c.createBufferSource(); s.buffer=SND.buf; s.loop=true;
+  const fl=c.createBiquadFilter(); fl.type=o.type||'bandpass'; fl.Q.value=o.q||1; fl.frequency.setValueAtTime(o.f1||800,t); fl.frequency.exponentialRampToValueAtTime(o.f2||2000,t+dur);
+  const g=c.createGain(), a=o.attack!=null?o.attack:dur*.4; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(o.vol||.15,t+a); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(fl); fl.connect(g); g.connect(SND.master); s.start(t); s.stop(t+dur+.05); }
+function sfx(n){ try{ switch(n){
+  case 'tap': tone(660,.07,{type:'triangle',vol:.13}); break;
+  case 'tick': tone(1250,.035,{type:'square',vol:.04}); break;
+  case 'pick': tone(520,.1,{vol:.2,to:900}); break;
+  case 'stick': tone(320,.09,{type:'square',vol:.07,to:150}); noise(.09,{vol:.15,f1:2200,f2:600,attack:.004}); break;
+  case 'peel': noise(.18,{vol:.12,f1:900,f2:3500,attack:.01}); break;
+  case 'correct': tone(784,.12,{type:'triangle',vol:.26}); tone(1047,.24,{type:'triangle',vol:.26,when:.1}); break;
+  case 'wrong': tone(230,.28,{type:'sawtooth',vol:.09,to:130}); break;
+  case 'combo': [523,659,784,1047].forEach((f,i)=>tone(f,.15,{type:'triangle',vol:.22,when:i*.07})); break;
+  case 'fanfare': [[523,0,.15],[659,.12,.15],[784,.24,.15],[1047,.36,.2],[784,.58,.14],[1047,.7,.6]].forEach(a=>tone(a[0],a[2],{type:'triangle',vol:.25,when:a[1]})); break;
+  case 'pop': tone(380+Math.random()*320,.07,{vol:.2,to:1300}); break;
+  case 'whoosh': noise(.3,{vol:.08,f1:400,f2:2600,q:.7}); break;
+  case 'stamp': tone(110,.2,{type:'square',vol:.12,to:55}); noise(.16,{vol:.2,f1:900,f2:200,attack:.003}); break;
+  case 'unlock': tone(660,.1,{type:'triangle',vol:.2}); tone(990,.28,{type:'triangle',vol:.2,when:.09}); break;
+  case 'sparkle': [1319,1568,2093].forEach((f,i)=>tone(f,.12,{type:'sine',vol:.11,when:i*.06})); break;
+  case 'ding': tone(1568,.5,{type:'sine',vol:.16}); tone(2349,.4,{type:'sine',vol:.06,when:.02}); break;
+  case 'shutter': noise(.05,{vol:.25,f1:5000,f2:2000,attack:.002}); noise(.07,{vol:.2,f1:3000,f2:1200,attack:.002,when:.09}); break;
+  case 'orbit': tone(220,.6,{vol:.07,to:330}); break;
+  case 'heat': for(let i=0;i<6;i++) tone(250+Math.random()*350,.08,{vol:.1,to:700+Math.random()*500,when:i*.12}); break;
+  case 'click': tone(190,.05,{type:'square',vol:.08,to:120}); noise(.05,{vol:.15,f1:3000,f2:1200,attack:.002}); break;
+  case 'beep': tone(1760,.07,{type:'square',vol:.05}); break;
+  case 'zoom': tone(300,.45,{vol:.12,to:1500}); noise(.4,{vol:.05,f1:600,f2:5000}); break;
+  case 'twinkle': tone(1800+Math.random()*900,.18,{type:'sine',vol:.07}); break;
+}}catch(e){} }
+
+/* ============ 애니메이션 루프 & 효과 ============ */
+const TASKS=[]; let loopOn=false, lastT=0;
+function addTask(fn){TASKS.push(fn);}
+function kick(){ if(!loopOn){loopOn=true; lastT=performance.now(); requestAnimationFrame(loop);} }
+function loop(t){ const dt=clamp((t-lastT)/1000,.001,.05); lastT=t; let any=false;
+  for(const f of TASKS){ try{ if(f(dt,t)) any=true; }catch(e){ console.error(e); } }
+  const fxAny=fxStep(); if(any||fxAny) requestAnimationFrame(loop); else loopOn=false; }
+const FX={cv:null,ctx:null,parts:[],dpr:1,dirty:false};
+const FXCOL=['#ffcc3d','#ff8a3d','#ffffff','#8fb8ff','#ff5a7a','#7ae0d0','#c9a7ff'];
+function fxResize(){ if(!FX.cv) return; FX.dpr=Math.min(2,window.devicePixelRatio||1); FX.cv.width=Math.round(innerWidth*FX.dpr); FX.cv.height=Math.round(innerHeight*FX.dpr); }
+function confetti(x,y,o={}){ let n=o.count||40; if(REDUCED) n=Math.ceil(n/4); const sp=o.speed||9, cols=o.colors||FXCOL, shapes=o.shapes||['s','c','r'];
+  for(let i=0;i<n;i++){ const a=(o.angle!=null?o.angle:-Math.PI/2)+(Math.random()-.5)*(o.spread!=null?o.spread:Math.PI*2); const v=sp*(.4+Math.random()*.8);
+    FX.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:o.g!=null?o.g:.25,rot:Math.random()*6,vr:(Math.random()-.5)*.4,s:(o.size||8)*(.6+Math.random()*.8),shape:shapes[i%shapes.length],col:cols[i%cols.length],life:1,dec:o.decay||(.01+Math.random()*.008),drag:o.drag||.985}); }
+  kick(); }
+function burstAt(el,o={}){ if(!el) return; const r=el.getBoundingClientRect(); confetti(r.left+r.width/2,r.top+r.height/2,o); }
+function fireworks(){ const W=innerWidth,H=innerHeight; for(let k=0;k<5;k++) setTimeout(()=>{ confetti(W*(.15+Math.random()*.7),H*(.18+Math.random()*.35),{count:55,speed:11,g:.16}); sfx('pop'); },k*260); }
+function starPath(c,r){ c.beginPath(); for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2, rr=i%2?r*.45:r; c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);} c.closePath(); c.fill(); }
+function fxStep(){ const P=FX.parts, c=FX.ctx; if(!c) return false;
+  if(!P.length){ if(FX.dirty){ c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,FX.cv.width,FX.cv.height); FX.dirty=false; } return false; }
+  FX.dirty=true; c.setTransform(FX.dpr,0,0,FX.dpr,0,0); c.clearRect(0,0,innerWidth,innerHeight);
+  for(let i=P.length-1;i>=0;i--){ const p=P[i]; p.vx*=p.drag; p.vy=p.vy*p.drag+p.g; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life-=p.dec;
+    if(p.life<=0||p.y>innerHeight+40){P.splice(i,1);continue;}
+    c.save(); c.globalAlpha=Math.min(1,p.life*1.6); c.translate(p.x,p.y); c.rotate(p.rot); c.fillStyle=p.col; const s=p.s;
+    if(p.shape==='c'){c.beginPath();c.arc(0,0,s/2,0,7);c.fill();} else if(p.shape==='s') starPath(c,s*.7); else c.fillRect(-s/2,-s/2,s,s*.62);
+    c.restore(); }
+  return true; }
+function floatAt(el,txt,color){ if(!el) return; const r=el.getBoundingClientRect(); const d=document.createElement('div'); d.className='float-txt'; d.textContent=txt; d.style.left=(r.left+r.width/2)+'px'; d.style.top=r.top+'px'; d.style.color=color||'#12a874'; document.body.appendChild(d); setTimeout(()=>d.remove(),1200); }
+let toastTimer=null;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2300); }
+
+/* ============ 캔버스·SVG 도우미 ============ */
+function prepCanvas(cv){ const w=cv.clientWidth; if(!w) return null; const H=+cv.getAttribute('height'); const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv._w!==w||cv._dpr!==dpr){ cv.style.height=H+'px'; cv.width=Math.round(w*dpr); cv.height=Math.round(H*dpr); cv._w=w; cv._dpr=dpr; }
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H}; }
+function visible(el){ return !!(el && el.offsetParent!==null); }
+/* 흑체 색 근사 (Tanner Helland 근사식) — 온도 K → rgb */
+function bbRGB(T){ const t=T/100; let r,g,b;
+  if(t<=66){ r=255; g=99.4708025861*Math.log(t)-161.1195681661; b=t<=19?0:138.5177312231*Math.log(t-10)-305.0447927307; }
+  else { r=329.698727446*Math.pow(t-60,-0.1332047592); g=288.1221695283*Math.pow(t-60,-0.0755148492); b=255; }
+  return [clamp(r,0,255),clamp(g,0,255),clamp(b,0,255)].map(Math.round); }
+function rgbStr(a,al){ return al==null?`rgb(${a[0]},${a[1]},${a[2]})`:`rgba(${a[0]},${a[1]},${a[2]},${al})`; }
+/* 플랑크 복사 상대 세기 (파장 nm) */
+function planck(lnm,T){ const l=lnm*1e-9, h=6.626e-34, c=3e8, k=1.381e-23; return 1/(Math.pow(l,5)*(Math.exp(h*c/(l*k*T))-1)); }
+
+/* ============ 화면 이동 ============ */
+const SCREENS=['screen-intro','screen-concept','screen-experiment','screen-sticker','screen-life','screen-quiz','screen-result'];
+const STEP_NAMES=['도입','개념','탐구','스티커','실생활','개념 확인'];
+let cur=-1; const enterHooks={};
+function renderSteps(){ const box=$('stepIndicator');
+  if(!box.children.length){ STEP_NAMES.forEach((n,k)=>{ const b=document.createElement('button'); b.className='step-dot'; b.innerHTML='<i>'+(k+1)+'</i><span>'+n+'</span>'; b.setAttribute('aria-label',(k+1)+'단계 '+n);
+    b.addEventListener('click',()=>{ sfx('tap'); goTo(k===5?(qz&&qz.done?6:5):k); }); box.appendChild(b); }); }
+  const pos=Math.min(cur,6); [...box.children].forEach((b,k)=>{ b.classList.toggle('active',k===pos||(pos===6&&k===5)); b.classList.toggle('done',k<pos); }); }
+function goTo(i){ if(i===cur) return; const prev=cur;
+  SCREENS.forEach((id,k)=>$(id).classList.toggle('active',k===i)); cur=i; renderSteps();
+  if(prev>=0) sfx('whoosh'); if(i<=5) lsSet('progress',i);
+  if(enterHooks[i]) enterHooks[i](); afterView(); kick(); }
+
+/* ============ 한 화면 레이아웃: 쪽 넘김 · 자동 맞춤 ============ */
+const PAGE={}; const pageHooks={};
+function pagesOf(id){ return [...$(id).querySelectorAll(':scope > .page')]; }
+function showPage(id,i,silent){ const P=pagesOf(id); if(!P.length) return; i=clamp(i,0,P.length-1); PAGE[id]=i; P.forEach((p,k)=>p.classList.toggle('active',k===i)); if(!silent) sfx('whoosh'); lsSet('page-'+id,i);
+  if(pageHooks[id]) pageHooks[id](i); updatePagers(); afterView(); }
+function fitPage(pg){ const f=pg.querySelector(':scope > .fit'); if(!f) return; const H=pg.clientHeight; if(!H) return;
+  f.style.transform='none'; const h=f.scrollHeight; let s=h>H+1?H/h:1; pg.classList.toggle('scrolly',s<.6); if(s<.6) s=1;
+  f.style.transform=s<1?`scale(${s})`:'none'; pg._sig=h+'x'+pg.clientWidth+'x'+H; f.dataset.s=s; }
+function fitNow(){ document.querySelectorAll('.screen.active .page.active').forEach(fitPage); }
+function fitCheck(){ document.querySelectorAll('.screen.active .page.active').forEach(pg=>{ const f=pg.querySelector(':scope > .fit'); if(!f) return; const s=+f.dataset.s||1; const h=f.scrollHeight; if(pg._sig!==h+'x'+pg.clientWidth+'x'+pg.clientHeight) fitPage(pg); }); }
+function afterView(){ requestAnimationFrame(()=>{ fitNow(); penRedraw(); kick(); }); setTimeout(fitNow,420); }
+function pagerBtns(pg){ let html='';
+  if(pg.dataset.pages){ const id=pg.dataset.pages, n=pagesOf(id).length, i=PAGE[id]||0;
+    html=`<button class="btn secondary pg-prev">${i===0?'← 이전 단계':'◀ 이전'}</button><span class="pg-mid">${Array.from({length:n},(_,k)=>`<button class="dot${k===i?' on':''}" data-k="${k}" aria-label="${k+1}쪽"></button>`).join('')}<span class="pg-lbl">${i+1} / ${n}</span></span><button class="btn pg-next">${i===n-1?pg.dataset.nextLabel+' →':'다음 ▶'}</button>`; }
+  else html=`<button class="btn secondary pg-prev">← 이전 단계</button><span class="pg-mid"></span><button class="btn pg-next">${pg.dataset.nextLabel} →</button>`;
+  pg.innerHTML=html;
+  if(pg.dataset.prevScreen==null&&pg.dataset.pages&&(PAGE[pg.dataset.pages]||0)===0) pg.querySelector('.pg-prev').style.visibility='hidden';
+  pg.querySelector('.pg-prev').onclick=()=>{ if(pg.dataset.pages){ const id=pg.dataset.pages, i=PAGE[id]||0; if(i>0) return showPage(id,i-1); } if(pg.dataset.prevScreen!=null) goTo(+pg.dataset.prevScreen); };
+  pg.querySelector('.pg-next').onclick=()=>{ if(pg.dataset.pages){ const id=pg.dataset.pages, i=PAGE[id]||0, n=pagesOf(id).length; if(i<n-1) return showPage(id,i+1); } if(pg.dataset.nextScreen!=null) goTo(+pg.dataset.nextScreen); };
+  pg.querySelectorAll('.dot').forEach(d=>d.onclick=()=>showPage(pg.dataset.pages,+d.dataset.k)); }
+function updatePagers(){ document.querySelectorAll('.pager:not(.static)').forEach(pagerBtns); }
+function buildPagers(){ document.querySelectorAll('.pager[data-pages]').forEach(pg=>{ const id=pg.dataset.pages; showPage(id,lsGet('page-'+id,0),true); }); document.querySelectorAll('.pages').forEach(p=>{ if(!p.querySelector('.page.active')){ const f=p.querySelector('.page'); if(f) f.classList.add('active'); } }); updatePagers(); }
+function buildSubtabs(){ document.querySelectorAll('.subtabs').forEach(st=>{ const g=st.dataset.group; st.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ st.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll(`.subpane[data-group="${g}"]`).forEach(p=>p.classList.toggle('on',p.dataset.sub===b.dataset.sub)); sfx('tap'); if(subHooks[g]) subHooks[g](b.dataset.sub); afterView(); })); }); }
+const subHooks={};
+function openSub(g,s){ const b=document.querySelector(`.subtabs[data-group="${g}"] button[data-sub="${s}"]`); if(b) b.click(); }
+
+/* ============ 펜 쓰기 ============ */
+const PEN={on:false,c:'#1b1d4a',w:4,erase:false,S:{},cur:null,pid:null};
+function penKey(){ const sc=SCREENS[cur]||'x'; let k=sc; const sec=$(sc); const pgs=sec&&sec.querySelector('.pages[id]'); if(pgs) k+=':'+(PAGE[pgs.id]||0); if(sc==='screen-quiz'&&qz) k+=':'+qz.i; if(sc==='screen-sticker') k+=':'+STK.cur; return k; }
+function penSize(){ const cv=$('penCv'), d=Math.min(2,window.devicePixelRatio||1); cv.width=innerWidth*d; cv.height=innerHeight*d; cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px'; PEN.ctx=cv.getContext('2d'); PEN.ctx.setTransform(d,0,0,d,0,0); penRedraw(); }
+function penStroke(ctx,s){ const W=innerWidth,H=innerHeight; if(s.p.length<1) return; ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
+  if(s.e){ ctx.globalCompositeOperation='destination-out'; ctx.strokeStyle='#000'; ctx.lineWidth=s.w*5; } else { ctx.strokeStyle=s.c; ctx.lineWidth=s.c.startsWith('rgba')?s.w*3.2:s.w; }
+  ctx.beginPath(); ctx.moveTo(s.p[0][0]*W,s.p[0][1]*H); if(s.p.length===1) ctx.lineTo(s.p[0][0]*W+.1,s.p[0][1]*H+.1); for(let i=1;i<s.p.length;i++) ctx.lineTo(s.p[i][0]*W,s.p[i][1]*H); ctx.stroke(); ctx.restore(); }
+function penRedraw(){ const ctx=PEN.ctx; if(!ctx) return; ctx.clearRect(0,0,innerWidth,innerHeight); (PEN.S[penKey()]||[]).forEach(s=>penStroke(ctx,s)); if(PEN.cur) penStroke(ctx,PEN.cur); }
+function penSet(on){ PEN.on=on; document.body.classList.toggle('pen-on',on); $('penBar').classList.toggle('hidden',!on); sfx(on?'pop':'tap'); if(on) toast('✏️ 펜 모드 — 화면에 자유롭게 써 보세요. 끝나면 ✖ 펜 끄기'); }
+function buildPen(){ const cv=$('penCv'); penSize(); addEventListener('resize',penSize);
+  $('penBtn').addEventListener('click',()=>penSet(!PEN.on)); $('penClose').addEventListener('click',()=>penSet(false));
+  document.querySelectorAll('.pcol').forEach(b=>b.addEventListener('click',()=>{ PEN.c=b.dataset.c; PEN.erase=false; document.querySelectorAll('.pcol').forEach(x=>x.classList.toggle('on',x===b)); $('penEraser').classList.remove('on'); sfx('tap'); }));
+  document.querySelectorAll('.ptool[data-w]').forEach(b=>b.addEventListener('click',()=>{ PEN.w=+b.dataset.w; document.querySelectorAll('.ptool[data-w]').forEach(x=>x.classList.toggle('on',x===b)); sfx('tap'); }));
+  $('penEraser').addEventListener('click',()=>{ PEN.erase=!PEN.erase; $('penEraser').classList.toggle('on',PEN.erase); document.querySelectorAll('.pcol').forEach(x=>x.classList.toggle('on',!PEN.erase&&x.dataset.c===PEN.c)); sfx('tap'); });
+  $('penUndo').addEventListener('click',()=>{ const L=PEN.S[penKey()]; if(L&&L.length){ L.pop(); penRedraw(); sfx('peel'); } });
+  $('penClear').addEventListener('click',()=>{ PEN.S[penKey()]=[]; penRedraw(); sfx('peel'); toast('🗑 이 화면의 펜 글씨를 모두 지웠어요'); });
+  const pt=e=>[e.clientX/innerWidth,e.clientY/innerHeight];
+  cv.addEventListener('pointerdown',e=>{ if(!PEN.on||PEN.pid!=null) return; e.preventDefault(); PEN.pid=e.pointerId; try{ cv.setPointerCapture(e.pointerId); }catch(_){} PEN.cur={c:PEN.c,w:PEN.w,e:PEN.erase,p:[pt(e)]}; penRedraw(); });
+  cv.addEventListener('pointermove',e=>{ if(e.pointerId!==PEN.pid||!PEN.cur) return; e.preventDefault(); const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e]; evs.forEach(v=>PEN.cur.p.push(pt(v))); penRedraw(); });
+  const end=e=>{ if(e.pointerId!==PEN.pid) return; PEN.pid=null; if(PEN.cur){ const k=penKey(); (PEN.S[k]=PEN.S[k]||[]).push(PEN.cur); PEN.cur=null; penRedraw(); } };
+  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end); }
+
+/* ============ 배경 별 ============ */
+const SKY={stars:[]};
+function buildSky(){ const cv=$('skyBg'); const rs=()=>{ const d=Math.min(2,devicePixelRatio||1); cv.width=innerWidth*d; cv.height=innerHeight*d; cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px'; SKY.d=d; drawSky(0); };
+  for(let i=0;i<110;i++) SKY.stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,p:Math.random()*6.28,s:.5+Math.random()*1.5});
+  rs(); addEventListener('resize',rs);
+  if(!REDUCED) setInterval(()=>drawSky(performance.now()/1000),120); }
+function drawSky(t){ const cv=$('skyBg'), c=cv.getContext('2d'); c.setTransform(SKY.d,0,0,SKY.d,0,0); c.clearRect(0,0,innerWidth,innerHeight);
+  SKY.stars.forEach(s=>{ c.globalAlpha=.35+.45*(.5+.5*Math.sin(t*s.s+s.p)); c.fillStyle='#fff'; c.beginPath(); c.arc(s.x*innerWidth,s.y*innerHeight,s.r,0,7); c.fill(); }); c.globalAlpha=1; }
+</script>
+<script>
+/* ================= 도입 히어로 밤하늘 ================= */
+const HERO={stars:[],sel:null};
+function buildHero(){ const C=[[255,170,120],[255,210,150],[255,240,200],[255,255,255],[205,220,255],[170,195,255]];
+  for(let i=0;i<70;i++) HERO.stars.push({x:Math.random(),y:Math.random(),m:Math.random()*5+1,c:C[Math.floor(Math.random()*C.length)],p:Math.random()*6.28});
+  [['베텔게우스',.28,.3,0,[255,140,90],'적색'],['리겔',.62,.72,.1,[185,205,255],'청백색'],['시리우스',.78,.36,-1.5,[235,240,255],'백색'],['알데바란',.15,.62,.9,[255,185,120],'주황색'],['카펠라',.48,.16,.1,[255,240,190],'황색']].forEach(a=>HERO.stars.push({name:a[0],x:a[1],y:a[2],m:a[3],c:a[4],col:a[5],p:Math.random()*6.28}));
+  const cv=$('heroCv'); cv.addEventListener('click',e=>{ const r=cv.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height; let best=null,bd=.06;
+    HERO.stars.forEach(s=>{ const d=Math.hypot(s.x-x,(s.y-y)*.75); if(d<bd){bd=d;best=s;} }); HERO.sel=best; if(best){ sfx('twinkle'); } kick(); });
+  addTask(heroTask); }
+function heroTask(dt,t){ const cv=$('heroCv'); if(!visible(cv)) return false; const P=prepCanvas2(cv); if(!P) return false; const {ctx:c,W,H}=P; const T=t/1000;
+  const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#060a2a'); g.addColorStop(1,'#1b1660'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(140,120,255,.08)'; c.beginPath(); c.ellipse(W*.5,H*.5,W*.7,H*.16,-.5,0,7); c.fill();
+  HERO.stars.forEach(s=>{ const b=Math.pow(2.512,-s.m), r=Math.max(.7,Math.min(9,2.4*Math.pow(b,.32)*3)); const tw=.75+.25*Math.sin(T*2+s.p);
+    const x=s.x*W,y=s.y*H; const gr=c.createRadialGradient(x,y,0,x,y,r*4); gr.addColorStop(0,rgbStr(s.c,.9*tw)); gr.addColorStop(.25,rgbStr(s.c,.35*tw)); gr.addColorStop(1,rgbStr(s.c,0));
+    c.fillStyle=gr; c.beginPath(); c.arc(x,y,r*4,0,7); c.fill(); c.fillStyle=rgbStr([255,255,255],tw); c.beginPath(); c.arc(x,y,r*.55,0,7); c.fill(); });
+  if(HERO.sel){ const s=HERO.sel, x=s.x*W, y=s.y*H; c.strokeStyle='#ffcc3d'; c.lineWidth=2; c.beginPath(); c.arc(x,y,16,0,7); c.stroke();
+    const txt=s.name?`${s.name} · ${s.col} · 겉보기 등급 ${fmt(s.m,1)}`:`이름 없는 별 · 겉보기 등급 약 ${fmt(s.m,0)}`; c.font='bold 15px sans-serif'; const w=c.measureText(txt).width+18;
+    const bx=clamp(x-w/2,6,W-w-6), by=y>H*.6?y-46:y+22; c.fillStyle='rgba(255,255,255,.95)'; c.beginPath(); c.roundRect?c.roundRect(bx,by,w,26,8):c.rect(bx,by,w,26); c.fill(); c.fillStyle='#1d2147'; c.fillText(txt,bx+9,by+18); }
+  return true; }
+function prepCanvas2(cv){ const w=cv.clientWidth, h=cv.clientHeight; if(!w||!h) return null; const dpr=Math.min(2,devicePixelRatio||1);
+  if(cv._w!==w||cv._h!==h){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv._w=w; cv._h=h; } const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H:h}; }
+
+/* ================= 개념 ①② 시차 그림 ================= */
+function bgScene(){ return `<rect x="0" y="0" width="520" height="360" rx="16" fill="#eef4ff"/>
+  <polygon points="0,92 60,40 120,80 170,30 240,86 300,46 360,84 420,36 520,90 520,100 0,100" fill="#a9b8e6"/>
+  <rect x="0" y="92" width="520" height="16" fill="#cfe0b8"/>
+  <g><rect x="225" y="52" width="70" height="44" fill="#f7d9a8" stroke="#a8875a"/><polygon points="220,54 260,34 300,54" fill="#c0603a"/><rect x="253" y="74" width="14" height="22" fill="#8a5a3a"/><text x="260" y="27" text-anchor="middle" font-size="13" font-weight="800" fill="#33397a">학교</text></g>
+  <rect x="80" y="62" width="40" height="34" fill="#d6dcf5" stroke="#8d97c5"/><rect x="400" y="60" width="44" height="36" fill="#d6dcf5" stroke="#8d97c5"/>
+  <text x="18" y="125" font-size="12" fill="#5b6088" font-weight="700">먼 배경</text>`; }
+function treeG(x,y,s=1){ return `<g transform="translate(${x},${y}) scale(${s})"><rect x="-4" y="0" width="8" height="18" fill="#8a5a3a"/><circle cx="0" cy="-8" r="16" fill="#3fa34d"/><circle cx="-9" cy="-2" r="10" fill="#4cb55a"/><circle cx="9" cy="-2" r="10" fill="#4cb55a"/></g>`; }
+function personG(x,y,c='#4b5cf0'){ return `<g transform="translate(${x},${y})"><circle cx="0" cy="-22" r="8" fill="#ffd2a6"/><rect x="-8" y="-13" width="16" height="20" rx="6" fill="${c}"/><circle cx="0" cy="-22" r="10" fill="none"/></g>`; }
+const OBS_Y=332, BG_Y=96, TX=260;
+function bgHit(ox,ty){ return ox+(TX-ox)*(OBS_Y-BG_Y)/(OBS_Y-ty); }
+function drawCF1(){ const p=+$('cf1s').value/100, ox=260+150*p, ty=210; const hx=bgHit(ox,ty);
+  const where=hx<222?'학교의 <b>왼쪽</b>':hx>298?'학교의 <b>오른쪽</b>':'<b>학교 앞</b>';
+  $('cf1').innerHTML=`<svg viewBox="0 0 520 360" role="img" aria-label="관측자 위치에 따라 나무가 배경에 대해 다른 위치에 보이는 모습">${bgScene()}
+   <line x1="${ox}" y1="${OBS_Y-26}" x2="${hx}" y2="${BG_Y}" stroke="#e8590c" stroke-width="3" stroke-dasharray="7 6"/>
+   <g opacity=".45">${treeG(hx,BG_Y-14,.7)}</g><circle cx="${hx}" cy="${BG_Y-14}" r="22" fill="none" stroke="#e8590c" stroke-width="2.5"/>
+   ${treeG(TX,ty)}<text x="${TX+24}" y="${ty+12}" font-size="13" font-weight="800" fill="#2b6b33">나무 (정지)</text>
+   ${personG(ox,OBS_Y)}<text x="${ox}" y="${OBS_Y+22}" text-anchor="middle" font-size="13" font-weight="800" fill="#33397a">관측자</text>
+   <rect x="300" y="132" width="210" height="34" rx="10" fill="#fff" stroke="#e8590c"/><text x="405" y="154" text-anchor="middle" font-size="14" font-weight="800" fill="#e8590c">나무가 ${where.replace(/<\/?b>/g,'')}에 보여요</text></svg>`;
+  $('cf1v').textContent=p<-.3?'왼쪽':p>.3?'오른쪽':'가운데'; }
+function drawCF2(){ const v=+$('cf2s').value/100, d=lerp(60,215,v), ty=OBS_Y-d; const a=170,b=350; const ha=bgHit(a,ty), hb=bgHit(b,ty);
+  const ang=2*Math.atan(90/d)*180/Math.PI;
+  const ar=26, a1=Math.atan2(OBS_Y-ty,a-TX), a2=Math.atan2(OBS_Y-ty,b-TX);
+  const p1=[TX+ar*Math.cos(a1),ty+ar*Math.sin(a1)], p2=[TX+ar*Math.cos(a2),ty+ar*Math.sin(a2)];
+  $('cf2').innerHTML=`<svg viewBox="0 0 520 360" role="img" aria-label="나무까지 거리에 따른 시차">${bgScene()}
+   <line x1="${a}" y1="${OBS_Y-26}" x2="${ha}" y2="${BG_Y}" stroke="#4b5cf0" stroke-width="2.5" stroke-dasharray="6 5"/>
+   <line x1="${b}" y1="${OBS_Y-26}" x2="${hb}" y2="${BG_Y}" stroke="#e8590c" stroke-width="2.5" stroke-dasharray="6 5"/>
+   ${treeG(TX,ty)}
+   <path d="M${p1[0]},${p1[1]} A${ar},${ar} 0 0 0 ${p2[0]},${p2[1]}" fill="none" stroke="#e03131" stroke-width="4"/>
+   <text x="${TX}" y="${ty+52}" text-anchor="middle" font-size="14" font-weight="900" fill="#e03131">시차</text>
+   ${personG(a,OBS_Y,'#4b5cf0')}${personG(b,OBS_Y,'#e8590c')}<text x="260" y="${OBS_Y+22}" text-anchor="middle" font-size="13" font-weight="800" fill="#33397a">관측자가 왼쪽 ↔ 오른쪽으로 이동</text></svg>`;
+  $('cf2v').textContent=v<.34?'가깝다':v<.67?'중간':'멀다'; $('cf2d').textContent=v<.34?'가깝다':v<.67?'중간':'멀다';
+  $('cf2p').textContent=Math.round(ang/77*100); }
+
+/* ================= 개념 ③④ 연주 시차 ================= */
+function annualSVG(o){ // o: {stars:[{y,label,col,hl}], showE:true, labels}
+  const sun=[260,330], E1=[392,330], E2=[128,330], CY=34;
+  let s=`<rect x="0" y="0" width="520" height="400" rx="16" fill="#0d1240"/>`;
+  for(let i=0;i<40;i++){ const x=(i*97)%510+5, y=(i*53)%30+8; s+=`<circle cx="${x}" cy="${y}" r="${(i%3)*.5+.6}" fill="#fff" opacity=".7"/>`; }
+  s+=`<line x1="10" y1="${CY}" x2="510" y2="${CY}" stroke="#7b84d8" stroke-width="2" stroke-dasharray="4 5"/><text x="506" y="${CY+46}" text-anchor="end" fill="#aab2ff" font-size="12.5" font-weight="800">↑ 천구 (멀리 있는 배경 별)</text>`;
+  s+=`<ellipse cx="${sun[0]}" cy="${sun[1]}" rx="132" ry="42" fill="none" stroke="#5a64b8" stroke-width="2" stroke-dasharray="5 5"/>`;
+  s+=`<circle cx="${sun[0]}" cy="${sun[1]}" r="17" fill="#ffcc3d"/><text x="${sun[0]}" y="${sun[1]+36}" text-anchor="middle" fill="#ffe08a" font-size="13" font-weight="800">태양</text>`;
+  o.stars.forEach(st=>{ const S=[260,st.y]; const x1=E1[0]+(S[0]-E1[0])*(E1[1]-CY)/(E1[1]-S[1]), x2=E2[0]+(S[0]-E2[0])*(E2[1]-CY)/(E2[1]-S[1]);
+    const op=st.hl?1:.35, col=st.col||'#ffd84a';
+    s+=`<g opacity="${op}"><line x1="${E1[0]}" y1="${E1[1]}" x2="${x1}" y2="${CY}" stroke="${col}" stroke-width="2" stroke-dasharray="6 4"/><line x1="${E2[0]}" y1="${E2[1]}" x2="${x2}" y2="${CY}" stroke="${col}" stroke-width="2" stroke-dasharray="6 4"/>
+      <line x1="${S[0]}" y1="${S[1]}" x2="${sun[0]}" y2="${sun[1]}" stroke="#ffffff" stroke-width="1.5" opacity=".55"/>
+      <circle cx="${x1}" cy="${CY}" r="6" fill="${col}"/><circle cx="${x2}" cy="${CY}" r="6" fill="${col}"/>
+      <text x="${x1}" y="${CY+22}" text-anchor="middle" fill="${col}" font-size="13" font-weight="900">${st.label}₁</text><text x="${x2}" y="${CY+22}" text-anchor="middle" fill="${col}" font-size="13" font-weight="900">${st.label}₂</text>`;
+    if(st.hl){ const r=30, aSun=Math.PI/2, aE1=Math.atan2(E1[1]-S[1],E1[0]-S[0]), aE2=Math.atan2(E2[1]-S[1],E2[0]-S[0]);
+      const P=(a,rr)=>[S[0]+rr*Math.cos(a),S[1]+rr*Math.sin(a)];
+      const q1=P(aE2,r+12), q2=P(aE1,r+12), m1=P(aSun,r), m2=P(aE1,r);
+      if(o.full!==false) s+=`<path d="M${q1[0]},${q1[1]} A${r+12},${r+12} 0 0 0 ${q2[0]},${q2[1]}" fill="none" stroke="#7ae0d0" stroke-width="3"/><text x="${S[0]-r-30}" y="${S[1]+r+8}" fill="#7ae0d0" font-size="13" font-weight="900">시차</text>`;
+      s+=`<path d="M${S[0]},${S[1]} L${m1[0]},${m1[1]} A${r},${r} 0 0 0 ${m2[0]},${m2[1]} Z" fill="rgba(255,90,122,.55)" stroke="#ff5a7a" stroke-width="2.5"/><text x="${S[0]+r+6}" y="${S[1]+r+4}" fill="#ff8aa2" font-size="13" font-weight="900">연주 시차</text>`; }
+    s+=`<circle cx="${S[0]}" cy="${S[1]}" r="9" fill="${col}" class="tapable" data-star="${st.label}"/><text x="${S[0]-16}" y="${S[1]+5}" text-anchor="end" fill="${col}" font-size="14" font-weight="900">별 ${st.label}</text></g>`; });
+  s+=`<circle cx="${E1[0]}" cy="${E1[1]}" r="11" fill="#4dabf7"/><circle cx="${E2[0]}" cy="${E2[1]}" r="11" fill="#4dabf7"/>
+   <text x="${E1[0]}" y="${E1[1]+30}" text-anchor="middle" fill="#a5d8ff" font-size="13" font-weight="800">${o.e1||'지구 E₁'}</text><text x="${E2[0]}" y="${E2[1]+30}" text-anchor="middle" fill="#a5d8ff" font-size="13" font-weight="800">${o.e2||'6개월 후 E₂'}</text>`;
+  return `<svg viewBox="0 0 520 400" role="img" aria-label="별의 연주 시차 모식도">${s}</svg>`; }
+let CF3='S';
+function drawCF3(){ $('cf3').innerHTML=annualSVG({stars:[{y:118,label:'T',col:'#9fd0ff',hl:CF3==='T'},{y:196,label:'S',col:'#ffd84a',hl:CF3==='S'}]});
+  $('cf3').querySelectorAll('[data-star]').forEach(c=>c.addEventListener('click',()=>{ CF3=c.dataset.star; sfx('twinkle'); syncCF3(); })); }
+function syncCF3(){ document.querySelectorAll('[data-cf3]').forEach(b=>b.classList.toggle('on',b.dataset.cf3===CF3)); drawCF3(); }
+function drawCF4(){ const v=+$('cf4s').value/100, y=lerp(230,78,v); $('cf4').innerHTML=annualSVG({stars:[{y,label:'X',col:'#ffd84a',hl:true}],full:false});
+  const d=330-y, ang=Math.atan(132/d); const rel=ang/Math.atan(132/100); $('cf4v').textContent=v<.34?'가깝다':v<.67?'중간':'멀다'; $('cf4p').textContent=rel>.75?'크다':rel>.5?'중간':'작다'; }
+
+/* ================= 개념 ⑤ 거리와 밝기 ================= */
+let CF5=1;
+function drawCF5(){ const sx=40, sy=150; let s=`<rect x="0" y="0" width="520" height="300" rx="16" fill="#0d1240"/>`;
+  const plane=k=>{ const x=40+135*k, h=30*k; return {x,top:sy-h/2,h}; };
+  const p3=plane(3); s+=`<polygon points="${sx},${sy} ${p3.x},${p3.top} ${p3.x},${p3.top+p3.h}" fill="rgba(255,220,120,.12)"/>`;
+  s+=`<line x1="${sx}" y1="${sy}" x2="${p3.x}" y2="${p3.top}" stroke="#ffd84a" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${sx}" y1="${sy}" x2="${p3.x}" y2="${p3.top+p3.h}" stroke="#ffd84a" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  for(let k=1;k<=3;k++){ const p=plane(k), c=30, on=k===CF5, al=1/(k*k); s+=`<g opacity="${on?1:.45}">`;
+    for(let i=0;i<k;i++) for(let j=0;j<k;j++) s+=`<rect x="${p.x-c*k/2+i*c}" y="${p.top+j*c}" width="${c}" height="${c}" fill="rgba(255,214,90,${on?al:.12})" stroke="#ffd84a" stroke-width="1.2"/>`;
+    s+=`<text x="${p.x}" y="${p.top+p.h+22}" text-anchor="middle" fill="#ffe08a" font-size="14" font-weight="900">${k===1?'r':k+'r'}</text><text x="${p.x}" y="${p.top-10}" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">${k*k}칸 · 한 칸 ${k===1?'1':'1/'+k*k}배</text></g>`; }
+  s+=`<circle cx="${sx}" cy="${sy}" r="12" fill="#ffcc3d"/><circle cx="${sx}" cy="${sy}" r="22" fill="rgba(255,204,61,.25)"/><text x="${sx}" y="${sy+40}" text-anchor="middle" fill="#ffe08a" font-size="13" font-weight="800">별</text>`;
+  $('cf5').innerHTML=`<svg viewBox="0 0 520 300" role="img" aria-label="거리에 따라 별빛이 퍼지는 면적">${s}</svg>`;
+  $('cf5n').textContent=CF5*CF5+'칸'; $('cf5b').textContent=CF5===1?'1배':'1/'+CF5*CF5+'배';
+  document.querySelectorAll('[data-cf5]').forEach(b=>b.classList.toggle('on',+b.dataset.cf5===CF5)); }
+
+/* ================= 개념 ⑥ 등급 사다리 ================= */
+let CF6=0;
+function starGlow(x,y,b,col='255,236,170'){ const r=Math.max(3,5*Math.pow(b,.33)); return `<circle cx="${x}" cy="${y}" r="${r*2.6}" fill="rgba(${col},.18)"/><circle cx="${x}" cy="${y}" r="${r*1.5}" fill="rgba(${col},.4)"/><circle cx="${x}" cy="${y}" r="${r*.75}" fill="#fff"/>`; }
+function drawCF6(){ let s=`<rect x="0" y="0" width="520" height="230" rx="16" fill="#0d1240"/>`;
+  for(let k=0;k<6;k++){ const mag=6-k, x=50+k*84, b=Math.pow(2.512,k), on=k===CF6;
+    s+=`<g opacity="${k<=CF6?1:.35}">${starGlow(x,105,b)}</g><text x="${x}" y="190" text-anchor="middle" font-size="15" font-weight="900" fill="${on?'#ffcc3d':'#c9ccf5'}">${mag} 등급</text>`;
+    if(on) s+=`<circle cx="${x}" cy="105" r="40" fill="none" stroke="#ffcc3d" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+    if(k<5) s+=`<text x="${x+42}" y="160" text-anchor="middle" font-size="11.5" font-weight="800" fill="#7ae0d0">약 2.5배</text>`; }
+  s+=`<path d="M50,30 L50,22 L470,22 L470,30" fill="none" stroke="#ff8aa2" stroke-width="2"/><text x="260" y="17" text-anchor="middle" font-size="13" font-weight="900" fill="#ff8aa2">1 등급은 6 등급보다 100배 밝다</text>
+   <text x="18" y="216" font-size="12" fill="#9aa0d8" font-weight="700">어둡다</text><text x="502" y="216" text-anchor="end" font-size="12" fill="#9aa0d8" font-weight="700">밝다</text>`;
+  const times=['1','약 2.5','약 6.3','약 16','약 40','100'][CF6];
+  s+=`<text x="260" y="222" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">지금 ${6-CF6} 등급 — 6 등급보다 ${times}배 밝아요</text>`;
+  $('cf6').innerHTML=`<svg viewBox="0 0 520 230" role="img" aria-label="별의 밝기와 등급">${s}</svg>`; }
+function drawCF6line(){ const objs=[['북극성',2.1],['시리우스',-1.5],['목성',-2.9],['보름달',-12.5],['태양',-26.8]]; const X=m=>30+(6-m)/33*460;
+  let s=`<rect x="0" y="0" width="520" height="100" rx="14" fill="#f3f5fc"/><line x1="30" y1="52" x2="490" y2="52" stroke="#33397a" stroke-width="3"/>`;
+  [6,0,-10,-20].forEach(m=>s+=`<line x1="${X(m)}" y1="46" x2="${X(m)}" y2="58" stroke="#33397a" stroke-width="2"/><text x="${X(m)}" y="72" text-anchor="middle" font-size="12" fill="#5b6088">${String(m).replace('-','−')}</text>`);
+  objs.forEach((o,i)=>{ const x=X(o[1]), up=i%2===0; s+=`<circle cx="${x}" cy="52" r="6" fill="#ffcc3d" stroke="#b07d00"/><text x="${x}" y="${up?34:92}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1d2147">${o[0]} ${String(o[1]).replace('-','−')}</text>`; });
+  s+=`<text x="30" y="16" font-size="12" font-weight="800" fill="#5b6088">◀ 어둡게 보인다</text><text x="490" y="16" text-anchor="end" font-size="12" font-weight="800" fill="#5b6088">밝게 보인다 ▶  (겉보기 등급)</text>`;
+  $('cf6line').innerHTML=`<svg viewBox="0 0 520 100" role="img" aria-label="여러 천체의 겉보기 등급">${s}</svg>`; }
+
+/* ================= 개념 ⑦ 10 pc로 옮기기 ================= */
+const CF7S=[{n:'태양',m:-26.8,M:4.8,x:100,c:'255,226,120'},{n:'시리우스',m:-1.5,M:1.4,x:160,c:'235,242,255'},{n:'북극성',m:2.1,M:-3.7,x:350,c:'255,246,215'},{n:'데네브',m:1.3,M:-8.7,x:470,c:'225,235,255'}];
+const CF7={t:0,target:0};
+function magR(m){ return clamp(3+(5-m)*1.55,3,26); }
+function drawCF7(){ const t=CF7.t; let s=`<rect x="0" y="0" width="520" height="300" rx="16" fill="#0d1240"/>
+   <line x1="250" y1="20" x2="250" y2="270" stroke="#ffcc3d" stroke-width="2.5" stroke-dasharray="8 6"/><text x="250" y="290" text-anchor="middle" fill="#ffe08a" font-size="14" font-weight="900">10 pc</text>
+   <circle cx="26" cy="150" r="12" fill="#4dabf7"/><text x="26" y="180" text-anchor="middle" fill="#a5d8ff" font-size="12" font-weight="800">지구</text>
+   <text x="130" y="290" text-anchor="middle" fill="#9aa0d8" font-size="12">가까이</text><text x="400" y="290" text-anchor="middle" fill="#9aa0d8" font-size="12">멀리 →</text>`;
+  CF7S.forEach((st,i)=>{ const y0=[150,92,200,120][i], y1=[60,120,180,240][i]; const x=lerp(st.x,250,t), y=lerp(y0,y1,t), m=lerp(st.m,st.M,t), r=magR(m);
+    s+=`<circle cx="${x}" cy="${y}" r="${r*1.9}" fill="rgba(${st.c},.18)"/><circle cx="${x}" cy="${y}" r="${r}" fill="rgba(${st.c},.95)"/><text x="${x}" y="${y-r-8}" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">${st.n}</text>
+     <text x="${x}" y="${y+r+16}" text-anchor="middle" fill="#ffe08a" font-size="12" font-weight="800">${t<.5?'겉보기':'절대'} ${fmt(m,1)}</text>`; });
+  $('cf7').innerHTML=`<svg viewBox="0 0 520 300" role="img" aria-label="별의 겉보기 등급과 절대 등급">${s}</svg>`; }
+function cf7Task(dt){ if(Math.abs(CF7.t-CF7.target)<.001) return false; CF7.t+=clamp(CF7.target-CF7.t,-dt*.9,dt*.9); if(visible($('cf7'))) drawCF7(); return true; }
+
+/* ================= 개념 ⑧ 온도와 색 ================= */
+function heatName(T){ return T<800?'어두운 붉은색':T<1150?'붉은색':T<1500?'주황색':'노란색'; }
+function heaterSVG(T,id){ const on=T>650, col=on?bbRGB(T):[120,110,110], glow=on?clamp((T-650)/1300,0,1):0;
+  let z=''; for(let i=0;i<8;i++) z+=(i?' L':'M')+(70+i*48)+','+(i%2?150:110);
+  return `<svg viewBox="0 0 520 270" role="img" aria-label="전기난로 니크롬선">
+   <rect x="0" y="0" width="520" height="270" rx="16" fill="#23263f"/><rect x="40" y="70" width="440" height="130" rx="14" fill="#3a3d58" stroke="#8b8fb0" stroke-width="3"/>
+   <rect x="52" y="82" width="416" height="106" rx="10" fill="#1a1c2c"/>
+   ${on?`<rect x="52" y="82" width="416" height="106" rx="10" fill="${rgbStr(col,.25*glow)}"/>`:''}
+   ${[0,1,2].map(k=>`<path d="${z}" transform="translate(0,${k*0-0})" fill="none" stroke="${rgbStr(col,on?.35:0)}" stroke-width="${16}" stroke-linejoin="round" opacity="${glow}"/>`).join('')}
+   <path d="${z}" fill="none" stroke="${rgbStr(col)}" stroke-width="7" stroke-linejoin="round"/>
+   ${Array.from({length:9},(_,i)=>`<line x1="${60+i*50}" y1="82" x2="${60+i*50}" y2="188" stroke="#55597a" stroke-width="2"/>`).join('')}
+   <rect x="200" y="210" width="120" height="40" rx="10" fill="#3a3d58"/><circle cx="235" cy="230" r="9" fill="${on?'#ff6b6b':'#555'}"/><text x="290" y="235" text-anchor="middle" fill="#ddd" font-size="13" font-weight="800">전원</text>
+   <text x="260" y="45" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">${on?'니크롬선: '+heatName(T):'전원 꺼짐 — 회색'}</text></svg>`; }
+function drawCF8(){ const v=+$('cf8s').value/100, T=lerp(700,2000,v); $('cf8').innerHTML=heaterSVG(T); $('cf8v').textContent=v<.34?'낮다':v<.67?'중간':'높다'; }
+
+/* ================= 개념 ⑨ 오리온자리 ================= */
+const ORI=[{n:'베텔게우스',x:150,y:80,c:[255,130,80],r:11,msg:'🔴 베텔게우스는 <b>적색</b> 별이에요 → 표면 온도가 <b>낮은</b> 별'},{n:'벨라트릭스',x:340,y:96,c:[190,210,255],r:7,msg:'🔵 벨라트릭스는 <b>청백색</b>이라 표면 온도가 높은 편이에요.'},
+ {n:'',x:212,y:192,c:[190,210,255],r:6},{n:'',x:252,y:182,c:[200,215,255],r:6},{n:'',x:292,y:172,c:[200,215,255],r:6},{n:'사이프',x:186,y:300,c:[190,205,255],r:6,msg:'사이프도 청백색 별이에요.'},
+ {n:'리겔',x:370,y:296,c:[175,200,255],r:11,msg:'🔵 리겔은 <b>청백색</b> 별이에요 → 베텔게우스보다 표면 온도가 <b>높은</b> 별'}];
+function drawCF9(sel){ let s=`<rect x="0" y="0" width="520" height="360" rx="16" fill="#080c30"/>`;
+  for(let i=0;i<50;i++){ s+=`<circle cx="${(i*131)%515}" cy="${(i*71)%355}" r="${(i%3)*.4+.5}" fill="#fff" opacity=".5"/>`; }
+  const L=[[0,2],[1,4],[2,3],[3,4],[2,5],[4,6],[0,1]]; L.forEach(l=>s+=`<line x1="${ORI[l[0]].x}" y1="${ORI[l[0]].y}" x2="${ORI[l[1]].x}" y2="${ORI[l[1]].y}" stroke="#4a54a8" stroke-width="1.5"/>`);
+  ORI.forEach((o,i)=>{ s+=`<g class="tapable" data-ori="${i}"><circle cx="${o.x}" cy="${o.y}" r="${o.r*3}" fill="${rgbStr(o.c,.18)}"/><circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="${rgbStr(o.c)}"/>${o.n?`<text x="${o.x+o.r+8}" y="${o.y+5}" fill="#fff" font-size="14" font-weight="800">${o.n}</text>`:''}${sel===i?`<circle cx="${o.x}" cy="${o.y}" r="${o.r+12}" fill="none" stroke="#ffcc3d" stroke-width="2.5"/>`:''}</g>`; });
+  s+=`<g class="tapable" data-ori="sun"><circle cx="460" cy="40" r="20" fill="#ffd84a"/><circle cx="460" cy="40" r="30" fill="rgba(255,216,74,.2)"/><text x="460" y="84" text-anchor="middle" fill="#ffe08a" font-size="13" font-weight="800">태양(비교)</text>${sel==='sun'?'<circle cx="460" cy="40" r="34" fill="none" stroke="#ffcc3d" stroke-width="2.5"/>':''}</g>
+   <text x="20" y="345" fill="#8f97d8" font-size="12">오리온자리를 구성하는 별</text>`;
+  $('cf9').innerHTML=`<svg viewBox="0 0 520 360" role="img" aria-label="오리온자리를 구성하는 별">${s}</svg>`;
+  $('cf9').querySelectorAll('[data-ori]').forEach(g=>g.addEventListener('click',()=>{ const k=g.dataset.ori; sfx('twinkle');
+    if(k==='sun'){ $('cf9m').innerHTML='🟡 태양은 <b>황색</b> 별이에요 → 리겔보다 표면 온도가 낮고, 베텔게우스보다 높아요.'; drawCF9('sun'); return; }
+    const o=ORI[+k]; $('cf9m').innerHTML=o.msg||'오리온자리 허리띠의 별들은 청백색이에요.'; drawCF9(+k); })); }
+
+/* ================= 보충: 베셀 ================= */
+function drawCFB(){ $('cfB').innerHTML=annualSVG({stars:[{y:150,label:'61',col:'#ffd84a',hl:true}],e1:'1837년 8월',e2:'6개월 후'}).replace('aria-label="별의 연주 시차 모식도"','aria-label="베셀이 백조자리 61번 별의 연주 시차를 측정한 방법"').replace('</svg>','<text x="20" y="390" fill="#ff8aa2" font-size="14" font-weight="900">연주 시차 약 0.3″ → 약 10.3 광년</text></svg>'); }
+
+/* ================= 오개념 ================= */
+const MYTHS=[
+ ['시차는 물체가 움직여서 생긴다.','물체는 그대로이고 <b>관측자의 위치</b>가 바뀌어서 생기는 겉보기 현상이에요.','지도서 436쪽 유의점'],
+ ['연주 시차가 클수록 멀리 있는 별이다.','연주 시차가 <b>클수록 가까운</b> 별이에요.',''],
+ ['연주 시차로 모든 별까지의 거리를 잴 수 있다.','먼 별은 연주 시차가 너무 작아 <b>비교적 가까운 별</b>에만 써요.',''],
+ ['등급 숫자가 클수록 밝은 별이다.','등급이 <b>작을수록</b> 밝아요. 아주 밝으면 0 등급, 음수 등급도 있어요.',''],
+ ['1 등급 차이는 2배(또는 정확히 2.5배) 밝다.','<b>약 2.5배</b>이고, 5 등급 차이가 100배예요.','지도서 438쪽 유의점'],
+ ['밝게 보이는 별이 실제로도 밝은 별이다.','겉보기 밝기는 거리에도 달려 있어요. 시리우스가 북극성보다 밝게 보이지만 실제로는 <b>북극성</b>이 더 밝아요.',''],
+ ['별이 지구에서 멀어지면 절대 등급도 커진다.','절대 등급은 10 pc 기준이라 <b>변하지 않고</b>, 겉보기 등급만 커져요.','스스로 확인하기 287쪽'],
+ ['붉은 별이 더 뜨겁다. (빨강 = 뜨거움)','별은 <b>파란색일수록 표면 온도가 높고</b>, 붉은색일수록 낮아요.',''],
+ ['별의 색이 다른 원리는 온도에 따라 색이 바뀌는 열 변색 물감과 같다.','열 변색 물감은 색소가 바뀌는 것이고, 별은 <b>표면 온도에 따라 스스로 방출하는 빛의 색</b>이 다른 거예요.','지도서 442쪽 유의점'],
+ ['광년은 시간의 단위다.','광년은 빛이 1년 동안 가는 <b>거리</b>의 단위예요. pc(파섹)도 거리 단위예요.','']];
+function buildMyths(){ const mk=(arr,off)=>arr.map((m,i)=>`<div class="myth" data-myth="${off+i}"><div class="no">❌ ${m[0]}</div><div class="yes">✅ ${m[1]}</div>${m[2]?`<div class="src">${m[2]}</div>`:''}<div class="tapme">👆 눌러서 확인</div></div>`).join('');
+  $('myth1').innerHTML=mk(MYTHS.slice(0,6),0); $('myth2').innerHTML=mk(MYTHS.slice(6),6);
+  document.querySelectorAll('.myth').forEach(m=>m.addEventListener('click',()=>{ const o=m.classList.toggle('open'); sfx(o?'sparkle':'tap'); if(o) burstAt(m,{count:10,speed:4,size:6}); afterView(); })); }
+
+function buildConcepts(){
+  $('cf1s').addEventListener('input',drawCF1); $('cf2s').addEventListener('input',drawCF2); $('cf4s').addEventListener('input',drawCF4); $('cf8s').addEventListener('input',drawCF8);
+  document.querySelectorAll('[data-cf3]').forEach(b=>b.addEventListener('click',()=>{ CF3=b.dataset.cf3; sfx('twinkle'); syncCF3(); }));
+  document.querySelectorAll('[data-cf5]').forEach(b=>b.addEventListener('click',()=>{ CF5=+b.dataset.cf5; sfx('tap'); drawCF5(); }));
+  $('cf6up').addEventListener('click',()=>{ if(CF6<5){ CF6++; sfx('ding'); drawCF6(); burstAt($('cf6'),{count:8,speed:4,shapes:['s'],colors:['#ffcc3d','#fff']}); } else toast('1 등급까지 왔어요! 6 등급보다 100배 밝아요.'); });
+  $('cf6rs').addEventListener('click',()=>{ CF6=0; sfx('tap'); drawCF6(); });
+  $('cf7a').addEventListener('click',()=>{ CF7.target=0; $('cf7a').classList.add('on'); $('cf7b').classList.remove('on'); $('cf7m').textContent='지금 지구에서 보이는 밝기(겉보기 등급)예요.'; sfx('whoosh'); kick(); });
+  $('cf7b').addEventListener('click',()=>{ CF7.target=1; $('cf7b').classList.add('on'); $('cf7a').classList.remove('on'); $('cf7m').textContent='모두 10 pc에 두니 태양·시리우스는 어두워지고, 북극성·데네브는 밝아져요 = 절대 등급!'; sfx('whoosh'); kick(); });
+  addTask(cf7Task);
+  drawCF1(); drawCF2(); drawCF3(); drawCF4(); drawCF5(); drawCF6(); drawCF6line(); drawCF7(); drawCF8(); drawCF9(); drawCFB(); buildMyths(); }
+</script>
+<script>
+/* ================= 탐구 탭 ================= */
+const EXP_TABS=['시차 해 보기','연주 시차','탐구 계획서','빛의 밝기','빛의 면적','별 옮기기','니크롬선','천체 관측'];
+function buildExpTabs(){ $('expTabs').innerHTML=EXP_TABS.map((n,i)=>`<button class="tab" data-tabi="${i}"><span class="tn">${i+1}</span>${n}</button>`).join('');
+  $('expTabs').querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ sfx('tap'); showPage('pg-exp',+b.dataset.tabi,true); }));
+  pageHooks['pg-exp']=i=>{ $('expTabs').querySelectorAll('.tab').forEach((b,k)=>b.classList.toggle('on',k===i)); const b=$('expTabs').children[i]; if(b&&b.scrollIntoView) try{ b.scrollIntoView({inline:'nearest',block:'nearest'}); }catch(e){}
+    [drawT1,drawT2,()=>{},drawT4,drawT5,drawT6,drawT7,()=>{ drawT8(); drawT8zoom(); }][i](); kick(); }; }
+
+/* ---------- 탭1 시차 해 보기 ---------- */
+const T1={placed:lsGet('t1placed',0),arm:'b',eye:'B',custom:null,rec:lsGet('t1rec',{})};
+const EYE_SEP=6.5, BOARD_D=400;
+function t1d(){ return T1.custom!=null?T1.custom:(T1.arm==='b'?25:55); }
+function t1pos(eye,d){ // 칠판 위 연필 끝 위치(cm, 붙임딱지 4번 기준, 오른쪽 +)
+  if(eye==='B') return 0; const eyeX=eye==='L'?EYE_SEP/2:-EYE_SEP/2; // 왼쪽 눈을 감으면 오른쪽 눈(+)으로 봄
+  return eyeX*(1-BOARD_D/d); }
+function t1num(eye,d){ return 4+t1pos(eye,d)/20; }
+function round5(x){ return Math.round(x*2)/2; }
+function drawT1(){ const d=t1d(), pos=t1pos(T1.eye,d), px=260+pos*3; let s=`<rect x="0" y="0" width="520" height="340" rx="16" fill="#f1e7d6"/>
+  <rect x="20" y="22" width="480" height="150" rx="8" fill="#2f5d4a" stroke="#8a6a3a" stroke-width="8"/>`;
+  for(let k=1;k<=7;k++){ const x=80+(k-1)*60; if(k<=T1.placed) s+=`<g><rect x="${x-17}" y="70" width="34" height="34" rx="6" fill="#fff3a8" stroke="#c9a400" transform="rotate(${(k%3-1)*3} ${x} 87)"/><text x="${x}" y="94" text-anchor="middle" font-size="20" font-weight="900" fill="#5a4300">${k}</text></g>`;
+    else s+=`<rect x="${x-17}" y="70" width="34" height="34" rx="6" fill="none" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/>`; }
+  if(T1.placed>=2) s+=`<line x1="80" y1="128" x2="140" y2="128" stroke="#fff" stroke-width="2"/><text x="110" y="148" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">20 cm</text>`;
+  if(T1.placed>=7){ const len=lerp(250,150,(d-15)/55), top=118; const bx=260, by=340;
+    if(T1.eye==='B'){ [-1,1].forEach(sg=>{ const gx=260+sg*Math.abs(t1pos('L',d))*3; s+=`<line x1="${gx}" y1="${top}" x2="${lerp(gx,bx,.85)}" y2="${top+len}" stroke="#f2b84b" stroke-width="10" stroke-linecap="round" opacity=".35"/>`; }); s+=`<text x="260" y="196" text-anchor="middle" font-size="14" font-weight="800" fill="#5a4300">두 눈으로 보면 연필이 둘로 겹쳐 보여요 — 한쪽 눈을 감아 보세요!</text>`; }
+    else { s+=`<line x1="${px}" y1="${top}" x2="${lerp(px,bx,.85)}" y2="${top+len}" stroke="#f2b84b" stroke-width="12" stroke-linecap="round"/><polygon points="${px-6},${top+6} ${px+6},${top+6} ${px},${top-10}" fill="#3b2c00"/>
+      <circle cx="${px}" cy="${top-12}" r="14" fill="none" stroke="#e03131" stroke-width="3"/><rect x="${px-24}" y="30" width="48" height="24" rx="8" fill="#fff"/><text x="${px}" y="48" text-anchor="middle" font-size="15" font-weight="900" fill="#e03131">${fmt(round5(t1num(T1.eye,d)),1)}</text>`; }
+    s+=`<ellipse cx="${bx}" cy="${by}" rx="40" ry="22" fill="#ffd2a6"/>
+     <g transform="translate(456,212)"><rect x="-44" y="-18" width="88" height="40" rx="12" fill="#fff"/><text x="-20" y="8" text-anchor="middle" font-size="20">${T1.eye==='L'?'😑':'👁'}</text><text x="20" y="8" text-anchor="middle" font-size="20">${T1.eye==='R'?'😑':'👁'}</text><text x="0" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#5b6088">왼눈 · 오른눈</text></g>
+     <text x="22" y="226" font-size="13" font-weight="800" fill="#5b6088">${T1.custom!=null?'연필까지 '+d+' cm (확장)':T1.arm==='b'?'💪 팔을 구부렸을 때':'🙆 팔을 폈을 때'}</text>`; }
+  $('t1fig').innerHTML=`<svg viewBox="0 0 520 340" role="img" aria-label="칠판의 붙임딱지와 연필로 시차 관찰">${s}</svg>`;
+  $('t1stick').classList.toggle('hidden',T1.placed>=7); $('t1ctl').classList.toggle('hidden',T1.placed<7);
+  $('t1tray').innerHTML=Array.from({length:7},(_,i)=>i+1).filter(k=>k>T1.placed).map(k=>`<button class="sticker" data-t1s="${k}" style="--tilt:${(k%3-1)*2}deg">${k}</button>`).join('');
+  $('t1tray').querySelectorAll('[data-t1s]').forEach(b=>b.addEventListener('click',()=>{ const k=+b.dataset.t1s; if(k!==T1.placed+1){ sfx('wrong'); toast(`${T1.placed+1}번 딱지부터 차례대로 붙여요`); return; } T1.placed=k; lsSet('t1placed',k); sfx('stick'); if(k===7){ sfx('unlock'); toast('붙임딱지를 모두 붙였어요! 이제 연필을 들고 관찰해요.'); } drawT1(); afterView(); }));
+  const st=[...$('t1steps').children]; const done1=T1.placed>=7, done2=T1.rec['b-L']!=null&&T1.rec['b-R']!=null, done3=T1.rec['s-L']!=null&&T1.rec['s-R']!=null;
+  st[0].className=done1?'done':'now'; st[1].className=done2?'done':done1?'now':''; st[2].className=done3?'done':(done1&&done2)?'now':'';
+  $('t1read').textContent=T1.eye==='B'?'한쪽 눈을 감아요':fmt(round5(t1num(T1.eye,d)),1)+' 번';
+  $('t1bend').classList.toggle('on',T1.custom==null&&T1.arm==='b'); $('t1str').classList.toggle('on',T1.custom==null&&T1.arm==='s');
+  ['b-L','b-R','s-L','s-R'].forEach(k=>{ const c=$('t1r-'+k); const v=T1.rec[k]; c.textContent=v!=null?fmt(v,1):'-'; c.classList.toggle('fill',v!=null); });
+  drawT1graph(); }
+function drawT1graph(){ const X=d=>50+(d-15)/55*440, Y=n=>170-n/7*150; let p=''; for(let d=15;d<=70;d++){ const n=Math.abs(t1num('R',d)-t1num('L',d)); p+=(d===15?'M':'L')+X(d).toFixed(1)+','+Y(n).toFixed(1); }
+  const d=t1d(), n=Math.abs(t1num('R',d)-t1num('L',d));
+  $('t1graph').innerHTML=`<svg viewBox="0 0 520 200" role="img" aria-label="연필까지 거리와 시차 그래프"><rect width="520" height="200" rx="12" fill="#f3f5fc"/><line x1="50" y1="170" x2="495" y2="170" stroke="#33397a" stroke-width="2"/><line x1="50" y1="15" x2="50" y2="170" stroke="#33397a" stroke-width="2"/>
+   <path d="${p}" fill="none" stroke="#4b5cf0" stroke-width="3"/><circle cx="${X(d)}" cy="${Y(n)}" r="7" fill="#e03131"/>
+   <text x="270" y="194" text-anchor="middle" font-size="12" font-weight="800" fill="#5b6088">눈에서 연필까지 거리 (cm) →</text><text x="56" y="24" font-size="12" font-weight="800" fill="#5b6088">↑ 두 번호의 차이 (붙임딱지 칸)</text>
+   ${[15,25,40,55,70].map(v=>`<text x="${X(v)}" y="184" text-anchor="middle" font-size="11" fill="#5b6088">${v}</text>`).join('')}<text x="${X(d)+10}" y="${Y(n)-8}" font-size="13" font-weight="900" fill="#e03131">${fmt(n,1)}칸</text></svg>`; }
+function buildT1(){ $('t1bend').addEventListener('click',()=>{ T1.arm='b'; T1.custom=null; $('t1arm').value=25; $('t1armv').textContent='25 cm'; sfx('tap'); drawT1(); });
+  $('t1str').addEventListener('click',()=>{ T1.arm='s'; T1.custom=null; $('t1arm').value=55; $('t1armv').textContent='55 cm'; sfx('tap'); drawT1(); });
+  [['t1L','L'],['t1R','R'],['t1B','B']].forEach(a=>$(a[0]).addEventListener('click',()=>{ T1.eye=a[1]; sfx(a[1]==='B'?'tap':'pick'); drawT1(); }));
+  $('t1rec').addEventListener('click',()=>{ if(T1.eye==='B'){ toast('한쪽 눈을 감고 기록해요'); sfx('wrong'); return; } if(T1.custom!=null){ toast('표에는 팔을 구부렸을 때·폈을 때만 기록해요 (확장 모드 해제)'); return; }
+    const k=T1.arm+'-'+T1.eye; T1.rec[k]=round5(t1num(T1.eye,t1d())); lsSet('t1rec',T1.rec); sfx('stick'); floatAt($('t1rec'),'기록 ✓','#12a874'); drawT1();
+    if(['b-L','b-R','s-L','s-R'].every(x=>T1.rec[x]!=null)){ sfx('combo'); burstAt($('t1fig'),{count:30}); $('t1recmsg').innerHTML='✅ 팔을 구부렸을 때 번호 차이 <b>'+fmt(T1.rec['b-R']-T1.rec['b-L'],1)+'</b>칸, 팔을 폈을 때 <b>'+fmt(T1.rec['s-R']-T1.rec['s-L'],1)+'</b>칸 → 가까울수록 시차가 커요! ✍️ 정리 탭에 써 보세요.'; } });
+  $('t1arm').addEventListener('input',e=>{ T1.custom=+e.target.value; $('t1armv').textContent=T1.custom+' cm'; if(T1.eye==='B') T1.eye='L'; drawT1(); }); }
+
+/* ---------- 탭2 연주 시차 관측소 ---------- */
+const T2STARS=[{n:'A',y:180,col:'#ffd84a'},{n:'B',y:118,col:'#ff9f6b'},{n:'C',y:44,col:'#9fd0ff'}];
+const T2BG=[60,95,140,175,205,230,290,318,350,385,420,455];
+const T2={star:0,mon:0,shots:[],play:false,res:lsGet('t2res',{}),fmon:0};
+const T2SUN=[260,240], T2R=40, T2K=150;
+function t2earth(m){ const th=-m/12*2*Math.PI; return [T2SUN[0]+T2R*Math.cos(th),T2SUN[1]+T2R*Math.sin(th)*.55]; }
+function t2view(si,m){ const st=T2STARS[si], e=t2earth(m); const phi=Math.atan2(260-e[0],e[1]-st.y); return 260+phi*T2K; }
+function drawT2(){ const m=T2.fmon, e=t2earth(m), st=T2STARS[T2.star]; let s=`<rect x="0" y="0" width="520" height="420" rx="16" fill="#0d1240"/>`;
+  T2BG.forEach((x,i)=>s+=`<circle cx="${x}" cy="${10+(i%3)*4}" r="2" fill="#fff" opacity=".8"/>`);
+  s+=`<text x="510" y="30" text-anchor="end" fill="#aab2ff" font-size="12" font-weight="800">배경 별 (아주 멀리)</text>`;
+  s+=`<ellipse cx="${T2SUN[0]}" cy="${T2SUN[1]}" rx="${T2R}" ry="${T2R*.55}" fill="none" stroke="#5a64b8" stroke-dasharray="4 4" stroke-width="2"/><circle cx="${T2SUN[0]}" cy="${T2SUN[1]}" r="10" fill="#ffcc3d"/>`;
+  T2STARS.forEach((t,i)=>s+=`<g opacity="${i===T2.star?1:.4}"><circle cx="260" cy="${t.y}" r="${i===T2.star?8:6}" fill="${t.col}"/><text x="274" y="${t.y+5}" fill="${t.col}" font-size="14" font-weight="900">별 ${t.n}</text></g>`);
+  s+=`<line x1="${e[0]}" y1="${e[1]}" x2="260" y2="${st.y}" stroke="${st.col}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  T2.shots.forEach((p,i)=>{ const pe=t2earth(p.m); s+=`<circle cx="${pe[0]}" cy="${pe[1]}" r="7" fill="none" stroke="#7ae0d0" stroke-width="2"/><text x="${pe[0]}" y="${pe[1]+(pe[1]>T2SUN[1]?24:-12)}" text-anchor="middle" fill="#7ae0d0" font-size="11" font-weight="800">📸${p.m+1}월</text>`; });
+  s+=`<circle cx="${e[0]}" cy="${e[1]}" r="8" fill="#4dabf7"/><text x="${e[0]+(e[0]>=260?14:-14)}" y="${e[1]+4}" text-anchor="${e[0]>=260?'start':'end'}" fill="#a5d8ff" font-size="12" font-weight="800">지구 ${Math.round(m)%12+1}월</text>`;
+  // 망원경 뷰
+  s+=`<rect x="20" y="282" width="480" height="126" rx="12" fill="#04061c" stroke="#3b4290" stroke-width="2"/><text x="30" y="300" fill="#8f97d8" font-size="12" font-weight="800">🔭 망원경으로 본 모습 (눈금 1칸)</text>`;
+  for(let x=40;x<=480;x+=10) s+=`<line x1="${x}" y1="392" x2="${x}" y2="${x%50===0?380:386}" stroke="#3b4290"/>`;
+  T2BG.forEach((x,i)=>s+=`<circle cx="${x+5}" cy="${325+(i*17)%50}" r="2.2" fill="#fff"/>`);
+  T2.shots.forEach((p,i)=>{ s+=`<circle cx="${p.x}" cy="345" r="8" fill="${st.col}" opacity=".45"/><text x="${p.x}" y="368" text-anchor="middle" fill="#7ae0d0" font-size="11" font-weight="800">${p.m+1}월</text>`; });
+  if(T2.shots.length===2&&Math.abs(T2.shots[0].m-T2.shots[1].m)===6){ const a=T2.shots[0].x,b=T2.shots[1].x; s+=`<line x1="${a}" y1="330" x2="${b}" y2="330" stroke="#ff5a7a" stroke-width="3"/><text x="${(a+b)/2}" y="322" text-anchor="middle" fill="#ff8aa2" font-size="12" font-weight="900">옮겨진 정도 ${fmt(Math.abs(a-b)/10,1)}칸 → 절반이 연주 시차</text>`; }
+  const vx=t2view(T2.star,m); s+=`<circle cx="${vx}" cy="345" r="7" fill="${st.col}"/><circle cx="${vx}" cy="345" r="14" fill="none" stroke="${st.col}" opacity=".5"/>`;
+  $('t2fig').innerHTML=`<svg viewBox="0 0 520 420" role="img" aria-label="지구 공전과 별의 연주 시차 관측">${s}</svg>`;
+  $('t2monv').textContent=(Math.round(m)%12+1)+'월'; document.querySelectorAll('[data-t2star]').forEach(b=>b.classList.toggle('on',+b.dataset.t2star===T2.star));
+  const st2=[...$('t2steps').children], n=T2.shots.length, ok=n===2&&Math.abs(T2.shots[0].m-T2.shots[1].m)===6; st2.forEach((x,k)=>x.className=k<[0,1,3,4][ok?3:n===2?2:n]?'done':k===[0,1,3,4][ok?3:n===2?2:n]?'now':'');
+  for(let i=0;i<3;i++){ const r=T2.res[i]; $('t2r'+i).textContent=r?fmt(r,1)+'칸':'-'; $('t2p'+i).textContent=r?fmt(r/2,1)+'칸 ('+(r>14?'크다':r>8?'중간':'작다')+')':'-'; } }
+function t2task(dt){ if(!T2.play) return false; T2.fmon=(T2.fmon+dt*1.6)%12; T2.mon=Math.floor(T2.fmon); $('t2mon').value=T2.mon; if(visible($('t2fig'))) drawT2(); return true; }
+function buildT2(){ addTask(t2task);
+  document.querySelectorAll('[data-t2star]').forEach(b=>b.addEventListener('click',()=>{ T2.star=+b.dataset.t2star; T2.shots=[]; sfx('twinkle'); $('t2msg').innerHTML=`별 ${T2STARS[T2.star].n}을(를) 골랐어요. 📸 첫 사진을 찍어 보세요.`; drawT2(); }));
+  $('t2mon').addEventListener('input',e=>{ T2.play=false; $('t2play').textContent='▶ 공전 재생'; T2.mon=+e.target.value; T2.fmon=T2.mon; sfx('tick'); drawT2(); });
+  $('t2play').addEventListener('click',()=>{ T2.play=!T2.play; $('t2play').textContent=T2.play?'⏸ 멈춤':'▶ 공전 재생'; if(T2.play) sfx('orbit'); else { T2.mon=Math.round(T2.fmon)%12; T2.fmon=T2.mon; $('t2mon').value=T2.mon; drawT2(); } kick(); });
+  $('t2reset').addEventListener('click',()=>{ T2.shots=[]; T2.play=false; $('t2play').textContent='▶ 공전 재생'; T2.mon=0; T2.fmon=0; $('t2mon').value=0; sfx('peel'); $('t2msg').textContent='1월에 📸 첫 사진을 찍어 보세요.'; drawT2(); });
+  $('t2shot').addEventListener('click',()=>{ if(T2.play){ T2.play=false; $('t2play').textContent='▶ 공전 재생'; } T2.mon=Math.round(T2.fmon)%12; T2.fmon=T2.mon; $('t2mon').value=T2.mon;
+    if(T2.shots.length>=2) T2.shots=[]; sfx('shutter'); const x=t2view(T2.star,T2.mon); T2.shots.push({m:T2.mon,x});
+    if(T2.shots.length===1) $('t2msg').innerHTML=`📸 ${T2.mon+1}월 사진 완료! 이제 지구를 공전시켜 <b>6개월 뒤</b>(${(T2.mon+6)%12+1}월)에 두 번째 사진을 찍어요.`;
+    else { const dm=Math.abs(T2.shots[0].m-T2.shots[1].m);
+      if(dm!==6){ sfx('wrong'); $('t2msg').innerHTML=`⚠ 두 사진의 간격이 ${Math.min(dm,12-dm)}개월이에요. <b>6개월 간격</b>이어야 지구가 태양의 반대편에 있어 시차가 가장 크게 나타나요. 다시 찍어 보세요.`; }
+      else { const sh=Math.abs(T2.shots[0].x-T2.shots[1].x)/10; T2.res[T2.star]=sh; lsSet('t2res',T2.res); sfx('correct'); burstAt($('t2fig'),{count:18,speed:6});
+        $('t2msg').innerHTML=`✅ 별 ${T2STARS[T2.star].n}은 배경 별에 대해 <b>${fmt(sh,1)}칸</b> 옮겨졌어요. 그 절반(${fmt(sh/2,1)}칸)이 연주 시차예요. 다른 별도 관측해 보세요!`; } }
+    drawT2(); });
+  $('t2chk').addEventListener('click',()=>{ if(Object.keys(T2.res).length<3){ toast('세 별을 모두 6개월 간격으로 관측해 주세요'); sfx('wrong'); return; }
+    const sel=[0,1,2].map(i=>document.querySelector(`[data-t2rank="${i}"]`).value); if(sel.some(v=>!v)){ toast('순서를 모두 골라 주세요'); return; }
+    const ok=sel[0]==='1'&&sel[1]==='2'&&sel[2]==='3'; sfx(ok?'combo':'wrong');
+    $('t2rankmsg').className='cap '+(ok?'green':'red'); $('t2rankmsg').innerHTML=ok?'✅ 정답! 연주 시차가 가장 큰 별 A가 가장 가깝고, 연주 시차가 가장 작은 별 C가 가장 멀어요.':'🤔 연주 시차가 <b>클수록 가까운</b> 별이에요. 기록표의 연주 시차를 다시 비교해 보세요.'; if(ok) burstAt($('t2chk'),{count:24}); });
+  $('t2pc').addEventListener('input',e=>{ const d=+e.target.value/10; $('t2pcv').textContent=fmt(d,1)+' pc'; $('t2pcp').textContent=(1/d).toFixed(2)+'″'; });
+  drawT2quiz();
+  document.querySelectorAll('[data-t2q]').forEach(b=>b.addEventListener('click',()=>{ const ok=b.dataset.t2q==='a'; document.querySelectorAll('[data-t2q]').forEach(x=>x.classList.remove('ok','no')); b.classList.add(ok?'ok':'no'); sfx(ok?'correct':'wrong');
+    $('t2qmsg').className='cap '+(ok?'green':'red'); $('t2qmsg').innerHTML=ok?'✅ 맞아요! 별 T에서 본 <b>태양과 지구 E₁ 사이의 각</b>(시차의 1/2)이 연주 시차예요. ㄴ은 시차 전체, ㄷ은 태양에서 잰 각이에요.':b.dataset.t2q==='b'?'🤔 ㄴ은 6개월 간격으로 관측한 시차 전체예요. 연주 시차는 그 <b>절반</b>이에요.':'🤔 ㄷ은 태양에 있는 각이에요. 연주 시차는 <b>별에서</b> 본 각이에요.'; })); }
+function drawT2quiz(){ const T=[260,70], sun=[260,250], E1=[400,250], E2=[120,250]; const P=(o,a,r)=>[o[0]+r*Math.cos(a),o[1]+r*Math.sin(a)];
+  const aS=Math.PI/2, aE1=Math.atan2(E1[1]-T[1],E1[0]-T[0]), aE2=Math.atan2(E2[1]-T[1],E2[0]-T[0]);
+  const a1=P(T,aS,46), a2=P(T,aE1,46), b1=P(T,aE2,70), b2=P(T,aE1,70); const c1=P(sun,-Math.PI/2,30), c2=P(sun,0,30);
+  $('t2quiz').innerHTML=`<svg viewBox="0 0 520 290" role="img" aria-label="별 T의 연주 시차 고르기"><rect width="520" height="290" rx="14" fill="#0d1240"/>
+   <line x1="${T[0]}" y1="${T[1]}" x2="${E1[0]}" y2="${E1[1]}" stroke="#9fd0ff" stroke-width="2"/><line x1="${T[0]}" y1="${T[1]}" x2="${E2[0]}" y2="${E2[1]}" stroke="#9fd0ff" stroke-width="2"/><line x1="${T[0]}" y1="${T[1]}" x2="${sun[0]}" y2="${sun[1]}" stroke="#fff" stroke-width="1.5" opacity=".6"/><line x1="${sun[0]}" y1="${sun[1]}" x2="${E1[0]}" y2="${E1[1]}" stroke="#fff" stroke-width="1.5" opacity=".4"/>
+   <path d="M${b1[0]},${b1[1]} A70,70 0 0 0 ${b2[0]},${b2[1]}" fill="none" stroke="#7ae0d0" stroke-width="3"/><text x="${T[0]-70}" y="${T[1]+66}" fill="#7ae0d0" font-size="18" font-weight="900">ㄴ</text>
+   <path d="M${T[0]},${T[1]} L${a1[0]},${a1[1]} A46,46 0 0 0 ${a2[0]},${a2[1]} Z" fill="rgba(255,90,122,.5)" stroke="#ff5a7a" stroke-width="2"/><text x="${T[0]+22}" y="${T[1]+40}" fill="#ff8aa2" font-size="18" font-weight="900">ㄱ</text>
+   <path d="M${sun[0]},${sun[1]} L${c1[0]},${c1[1]} A30,30 0 0 1 ${c2[0]},${c2[1]} Z" fill="rgba(255,204,61,.45)" stroke="#ffcc3d" stroke-width="2"/><text x="${sun[0]+30}" y="${sun[1]-26}" fill="#ffe08a" font-size="18" font-weight="900">ㄷ</text>
+   <circle cx="${T[0]}" cy="${T[1]}" r="8" fill="#9fd0ff"/><text x="${T[0]+14}" y="${T[1]-6}" fill="#9fd0ff" font-size="14" font-weight="900">별 T</text><circle cx="${sun[0]}" cy="${sun[1]}" r="12" fill="#ffcc3d"/><text x="${sun[0]}" y="${sun[1]+30}" text-anchor="middle" fill="#ffe08a" font-size="13" font-weight="800">태양</text>
+   <circle cx="${E1[0]}" cy="${E1[1]}" r="9" fill="#4dabf7"/><text x="${E1[0]}" y="${E1[1]+28}" text-anchor="middle" fill="#a5d8ff" font-size="13" font-weight="800">E₁</text><circle cx="${E2[0]}" cy="${E2[1]}" r="9" fill="#4dabf7"/><text x="${E2[0]}" y="${E2[1]+28}" text-anchor="middle" fill="#a5d8ff" font-size="13" font-weight="800">E₂</text></svg>`; }
+
+/* ---------- 탭3 탐구 계획서 ---------- */
+function buildT3(){ const mats=['📱 스마트 기기','💡 전등','📏 줄자','📲 빛의 밝기 측정 애플리케이션']; const on=lsGet('t3mats',[]);
+  $('t3mats').innerHTML=mats.map((m,i)=>`<span class="mat${on.includes(i)?' on':''}" data-mat="${i}">${m}</span>`).join('');
+  $('t3mats').querySelectorAll('.mat').forEach(b=>b.addEventListener('click',()=>{ b.classList.toggle('on'); sfx('pop'); lsSet('t3mats',[...$('t3mats').querySelectorAll('.mat.on')].map(x=>+x.dataset.mat)); }));
+  const safe=[...document.querySelectorAll('.t3safe')]; const sv=lsGet('t3safe',[false,false]); safe.forEach((c,i)=>c.checked=!!sv[i]);
+  const upd=()=>{ $('t3go').disabled=!safe.every(c=>c.checked); lsSet('t3safe',safe.map(c=>c.checked)); }; safe.forEach(c=>c.addEventListener('change',()=>{ upd(); if(c.checked) sfx('pop'); })); upd();
+  $('t3go').addEventListener('click',()=>{ sfx('unlock'); showPage('pg-exp',3); }); }
+
+/* ---------- 탭4 빛의 밝기 측정 ---------- */
+const T4={d:20,dark:true,rec:lsGet('t4rec',{}),pred:lsGet('t4pred',null)};
+const GUIDE=[[20,2256],[40,569],[60,275],[80,167],[100,109]];
+function luxAt(d,dark){ const seed=Math.sin(Math.round(d)*12.9898)*43758.5453; const n=(seed-Math.floor(seed)-.5)*.04; return 2256*Math.pow(20/d,2)*(1+n)+(dark?0:300); }
+function drawT4(){ const d=T4.d, X=v=>60+v*4.2, px=X(d), lux=luxAt(d,T4.dark); let s=`<rect width="520" height="260" rx="16" fill="${T4.dark?'#11143a':'#dfe6ff'}"/>`;
+  s+=`<polygon points="62,120 ${X(100)+20},40 ${X(100)+20},200" fill="rgba(255,226,120,${T4.dark?.18:.08})"/>`;
+  s+=`<rect x="20" y="186" width="480" height="20" rx="4" fill="#c79a5c"/><rect x="60" y="176" width="420" height="12" fill="#ffe28a" stroke="#b08a00"/>`;
+  for(let v=0;v<=100;v+=10) s+=`<line x1="${X(v)}" y1="176" x2="${X(v)}" y2="${v%20?182:188}" stroke="#5a4300"/>`;
+  for(let v=0;v<=100;v+=20) s+=`<g class="tapable" data-t4go="${v}"><rect x="${X(v)-16}" y="210" width="32" height="26" rx="8" fill="${v&&Math.abs(d-v)<.5?'#ffcc3d':'rgba(255,255,255,.85)'}"/><text x="${X(v)}" y="228" text-anchor="middle" font-size="13" font-weight="800" fill="#33397a">${v}</text></g>`;
+  s+=`<text x="${X(100)+10}" y="250" text-anchor="end" font-size="12" fill="${T4.dark?'#c9ccf5':'#5b6088'}" font-weight="800">cm</text>`;
+  s+=`<g><rect x="44" y="132" width="32" height="44" rx="6" fill="#6b6f8f"/><circle cx="60" cy="118" r="16" fill="#fff6c8"/><circle cx="60" cy="118" r="30" fill="rgba(255,240,170,.35)"/><text x="60" y="160" text-anchor="middle" font-size="11" fill="#fff" font-weight="800">전등</text></g>`;
+  s+=`<g id="t4phone" class="tapable" style="cursor:grab"><rect x="${px-22}" y="96" width="44" height="80" rx="8" fill="#1d2147" stroke="#9aa3ff" stroke-width="2"/><rect x="${px-18}" y="104" width="36" height="56" rx="4" fill="#e9fbff"/>
+   <text x="${px}" y="124" text-anchor="middle" font-size="12" font-weight="900" fill="#0b6e68">${Math.round(lux)}</text><text x="${px}" y="140" text-anchor="middle" font-size="11" font-weight="800" fill="#0b6e68">lx</text><text x="${px}" y="154" text-anchor="middle" font-size="9" fill="#5b6088">☀ 조도</text></g>`;
+  s+=`<text x="260" y="26" text-anchor="middle" font-size="15" font-weight="900" fill="${T4.dark?'#ffe08a':'#33397a'}">${T4.dark?'🌑 교실을 어둡게 했어요':'💡 교실이 밝아요 — 다른 빛이 섞여요!'}</text>`;
+  $('t4fig').innerHTML=`<svg viewBox="0 0 520 260" role="img" aria-label="전등과 스마트 기기로 빛의 밝기 측정">${s}</svg>`;
+  $('t4lux').textContent=Math.round(lux)+' lx'; $('t4dist').textContent=Math.round(d)+' cm'; $('t4dv').textContent=Math.round(d)+' cm';
+  $('t4fig').querySelectorAll('[data-t4go]').forEach(g=>g.addEventListener('click',()=>{ const v=+g.dataset.t4go; if(!v) return; T4.d=v; $('t4d').value=v; sfx('tick'); drawT4(); }));
+  const ph=$('t4phone'); ph.addEventListener('pointerdown',e=>{ e.preventDefault(); const svg=$('t4fig').querySelector('svg'); const mv=ev=>{ const r=svg.getBoundingClientRect(); const x=(ev.clientX-r.left)/r.width*520; T4.d=clamp(Math.round((x-60)/4.2),10,100); $('t4d').value=T4.d; drawT4(); };
+    const up=()=>{ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); }; addEventListener('pointermove',mv); addEventListener('pointerup',up); });
+  [20,40,60,80,100].forEach(v=>{ const c=$('t4c'+v), r=T4.rec[v]; c.textContent=r?Math.round(r.lux)+(r.dark?'':'*'):'-'; c.classList.toggle('fill',!!r); });
+  drawT4graph(); }
+function drawT4graph(){ const X=v=>50+v*4.4, Y=l=>180-Math.min(l,2600)/2600*165; let curve=''; for(let v=19;v<=100;v++) curve+=(v===19?'M':'L')+X(v).toFixed(1)+','+Y(2256*Math.pow(20/v,2)).toFixed(1);
+  const pts=[20,40,60,80,100].filter(v=>T4.rec[v]).map(v=>`<circle cx="${X(v)}" cy="${Y(T4.rec[v].lux)}" r="7" fill="#e03131"/><text x="${X(v)}" y="${Y(T4.rec[v].lux)-12}" text-anchor="middle" font-size="11" font-weight="800" fill="#a51d1d">${Math.round(T4.rec[v].lux)}</text>`).join('');
+  const ov=$('t4ov').checked?`<polyline points="${GUIDE.map(g=>X(g[0])+','+Y(g[1])).join(' ')}" fill="none" stroke="#868e96" stroke-width="2.5" stroke-dasharray="6 5"/>${GUIDE.map(g=>`<circle cx="${X(g[0])}" cy="${Y(g[1])}" r="4" fill="#868e96"/>`).join('')}`:'';
+  const n=Object.keys(T4.rec).length;
+  $('t4graph').innerHTML=`<svg viewBox="0 0 520 210" role="img" aria-label="거리와 빛의 밝기 그래프"><rect width="520" height="210" rx="12" fill="#f3f5fc"/><line x1="50" y1="180" x2="500" y2="180" stroke="#33397a" stroke-width="2"/><line x1="50" y1="12" x2="50" y2="180" stroke="#33397a" stroke-width="2"/>
+   ${[20,40,60,80,100].map(v=>`<text x="${X(v)}" y="195" text-anchor="middle" font-size="11" fill="#5b6088">${v}</text>`).join('')}${[0,1000,2000].map(l=>`<text x="44" y="${Y(l)+4}" text-anchor="end" font-size="10" fill="#5b6088">${l}</text>`).join('')}
+   ${n>=3?`<path d="${curve}" fill="none" stroke="#4b5cf0" stroke-width="2.5" opacity=".7"/>`:''}${ov}${pts}
+   <text x="280" y="208" text-anchor="middle" font-size="11" font-weight="800" fill="#5b6088">광원으로부터의 거리 (cm)</text><text x="56" y="22" font-size="11" font-weight="800" fill="#5b6088">빛의 밝기 (lx)</text>${n<3?'<text x="280" y="100" text-anchor="middle" font-size="14" fill="#8a90b5" font-weight="800">세 곳 이상 기록하면 곡선이 나타나요</text>':''}</svg>`; }
+function t4predCheck(){ if(!T4.pred||!T4.rec[20]||!T4.rec[40]){ return; } const ok=T4.pred==='d'; const r=T4.rec[40].lux/T4.rec[20].lux;
+  $('t4pmsg').className='cap '+(ok?'green':'red'); $('t4pmsg').innerHTML=`측정 결과: 40 cm의 밝기는 20 cm의 <b>약 ${fmt(r,2)}배</b>(≈ 1/4)예요. ${ok?'✅ 예측이 맞았어요!':'🤔 예측과 달라요. 거리가 2배면 빛이 4배 넓은 면적에 퍼져요.'}`; }
+function buildT4(){ $('t4d').addEventListener('input',e=>{ T4.d=+e.target.value; drawT4(); });
+  $('t4dark').addEventListener('click',()=>{ T4.dark=true; $('t4dark').classList.add('on'); $('t4light').classList.remove('on'); sfx('click'); drawT4(); });
+  $('t4light').addEventListener('click',()=>{ T4.dark=false; $('t4light').classList.add('on'); $('t4dark').classList.remove('on'); sfx('click'); drawT4(); });
+  $('t4ov').addEventListener('change',drawT4graph);
+  $('t4rec').addEventListener('click',()=>{ const v=Math.round(T4.d); if(v%20!==0){ toast('20 cm 간격(20, 40, 60, 80, 100 cm)에 기기를 놓아 주세요'); sfx('wrong'); return; }
+    T4.rec[v]={lux:luxAt(v,T4.dark),dark:T4.dark}; lsSet('t4rec',T4.rec); sfx('beep'); floatAt($('t4rec'),v+' cm 기록 ✓');
+    $('t4msg').className='cap '+(T4.dark?'blue':'red'); $('t4msg').innerHTML=T4.dark?`${v} cm에서 ${Math.round(T4.rec[v].lux)} lx를 기록했어요.`:'⚠ 밝은 교실에서 잰 값(*)은 다른 빛이 섞여 있어요. 교실을 어둡게 하고 다시 재 보세요!';
+    if([20,40,60,80,100].every(x=>T4.rec[x]&&T4.rec[x].dark)){ sfx('combo'); burstAt($('t4graph'),{count:24}); $('t4msg').className='cap green'; $('t4msg').innerHTML='✅ 다섯 곳을 모두 측정했어요! 📈 그래프 탭에서 경향을 확인해 보세요.'; }
+    drawT4(); t4predCheck(); });
+  document.querySelectorAll('[data-t4p]').forEach(b=>{ if(T4.pred===b.dataset.t4p) b.classList.add('on'); b.addEventListener('click',()=>{ T4.pred=b.dataset.t4p; lsSet('t4pred',T4.pred); document.querySelectorAll('[data-t4p]').forEach(x=>x.classList.toggle('on',x===b)); sfx('pick'); if(T4.rec[20]&&T4.rec[40]) t4predCheck(); else $('t4pmsg').textContent='예측 완료! 🎮 측정 탭에서 20 cm와 40 cm를 기록해 확인해 보세요.'; }); });
+  subHooks.t4=s=>{ if(s==='gr') drawT4graph(); }; }
+
+/* ---------- 탭5 빛이 퍼지는 면적 ---------- */
+const T5={d:12,found:lsGet('t5found',{})};
+function drawT5(){ const d=T5.d, L=d/12; let s=`<rect width="520" height="330" rx="16" fill="#11143a"/>`;
+  const px=40+d*11, half=L*.5*11*2.2; s+=`<polygon points="44,70 ${px},${70-half} ${px},${70+half}" fill="rgba(255,226,120,.25)"/><rect x="14" y="56" width="34" height="28" rx="6" fill="#868e96"/><rect x="44" y="62" width="8" height="16" fill="#222"/>
+   <line x1="${px}" y1="14" x2="${px}" y2="126" stroke="#bfc6ff" stroke-width="5"/><text x="${(44+px)/2}" y="140" text-anchor="middle" fill="#c9ccf5" font-size="13" font-weight="800">↔ ${d} cm</text><text x="20" y="106" fill="#c9ccf5" font-size="11" font-weight="700">손전등</text><text x="${px+8}" y="20" fill="#c9ccf5" font-size="11" font-weight="700">모눈 종이</text>`;
+  const C=20, gx=260-4*C, gy=150; s+=`<rect x="${gx}" y="${gy}" width="${8*C}" height="${8*C}" fill="#000"/>`;
+  const side=L*C, lx=260-side/2, ly=gy+4*C-side/2, al=clamp(1/(L*L),0,1);
+  s+=`<rect x="${lx}" y="${ly}" width="${side}" height="${side}" fill="rgba(255,226,120,${.15+.85*al})"/>`;
+  for(let i=0;i<=8;i++) s+=`<line x1="${gx+i*C}" y1="${gy}" x2="${gx+i*C}" y2="${gy+8*C}" stroke="#555" stroke-width="1"/><line x1="${gx}" y1="${gy+i*C}" x2="${gx+8*C}" y2="${gy+i*C}" stroke="#555" stroke-width="1"/>`;
+  s+=`<text x="260" y="${gy+8*C+18}" text-anchor="middle" fill="#c9ccf5" font-size="12" font-weight="800">앞에서 본 모눈 종이 (1칸 = 1 cm × 1 cm)</text>`;
+  $('t5fig').innerHTML=`<svg viewBox="0 0 520 330" role="img" aria-label="손전등 빛이 퍼지는 면적">${s}</svg>`;
+  const area=L*L; $('t5n').textContent=(Math.abs(area-Math.round(area))<.08?Math.round(area):fmt(area,1))+'칸'; $('t5b').textContent=area<1.05&&area>.95?'1':'약 1/'+fmt(area,1).replace('.0',''); $('t5dv').textContent=d+' cm';
+  [[1,12],[4,24],[9,36]].forEach(a=>{ if(d===a[1]&&!T5.found[a[0]]){ T5.found[a[0]]=a[1]; lsSet('t5found',T5.found); sfx('correct'); floatAt($('t5fig'),a[0]+'칸을 찾았어요!'); } $('t5c'+a[0]).textContent=T5.found[a[0]]?T5.found[a[0]]:'?'; $('t5c'+a[0]).classList.toggle('fill',!!T5.found[a[0]]); }); }
+function buildT5(){ $('t5d').addEventListener('input',e=>{ T5.d=+e.target.value; sfx('tick'); drawT5(); });
+  $('t5chk').addEventListener('click',()=>{ const ok=$('t5a').value==='4'&&$('t5b2').value==='1/4'&&$('t5c').value==='9'&&$('t5d2').value==='1/9'; sfx(ok?'combo':'wrong');
+    $('t5msg').className='cap '+(ok?'green':'red'); $('t5msg').innerHTML=ok?'✅ 정답! 거리가 멀어질수록 빛이 넓은 면적에 퍼져 <b>같은 면적이 받는 빛의 양이 줄어요</b>. 별빛도 똑같아요 (그림 VIII-3).':'🤔 표에서 거리가 12 → 24 cm(2배)일 때 칸 수가 몇 배가 되었는지 보세요.'; if(ok) burstAt($('t5chk'),{count:24}); }); }
+
+/* ---------- 탭6 별 옮기기 ---------- */
+const T6S=[{n:'태양',M:4.8,home:4.848e-6,c:'255,226,120'},{n:'시리우스',M:1.4,home:2.63,c:'235,242,255'},{n:'북극성',M:-3.7,home:144.5,c:'255,246,215'},{n:'데네브',M:-8.7,home:1000,c:'225,235,255'},{n:'리겔',M:-7.8,home:385,c:'205,220,255'}];
+const T6={i:1,d:2.63,anim:null,mis:lsGet('t6mis',{})};
+function t6m(){ return T6S[T6.i].M+5*Math.log10(T6.d/10); }
+const T6X=d=>d<1?32:50+Math.log10(d)/3*440;
+function drawT6(){ const st=T6S[T6.i], m=t6m(), M=st.M; let s=`<rect width="520" height="290" rx="16" fill="#0d1240"/>`;
+  s+=`<rect x="16" y="12" width="488" height="128" rx="12" fill="#04061c" stroke="#3b4290"/><text x="28" y="30" fill="#8f97d8" font-size="12" font-weight="800">🔭 지구에서 보이는 모습</text>`;
+  [[90,2],[150,5],[420,3.5],[470,6],[380,1]].forEach(a=>{ const r=magR(a[1]); s+=`<circle cx="${a[0]}" cy="${60+(a[0]%50)}" r="${r*.45}" fill="#fff" opacity=".7"/>`; });
+  const r=magR(m); s+=`<circle cx="260" cy="76" r="${r*2.2}" fill="rgba(${st.c},.16)"/><circle cx="260" cy="76" r="${r}" fill="rgba(${st.c},.95)"/><text x="260" y="132" text-anchor="middle" fill="#ffe08a" font-size="15" font-weight="900">${st.n} · 겉보기 등급 ${fmtS(m)}</text>`;
+  s+=`<line x1="40" y1="215" x2="500" y2="215" stroke="#5a64b8" stroke-width="3"/>`;
+  [1,10,100,1000].forEach(d=>s+=`<line x1="${T6X(d)}" y1="208" x2="${T6X(d)}" y2="222" stroke="#5a64b8" stroke-width="2"/>`);
+  s+=`<line x1="${T6X(10)}" y1="160" x2="${T6X(10)}" y2="250" stroke="#ffcc3d" stroke-width="2.5" stroke-dasharray="7 5"/><text x="${T6X(10)}" y="268" text-anchor="middle" fill="#ffe08a" font-size="14" font-weight="900">10 pc</text>
+   <circle cx="20" cy="215" r="9" fill="#4dabf7"/><text x="20" y="240" text-anchor="middle" fill="#a5d8ff" font-size="11" font-weight="800">지구</text><text x="110" y="268" text-anchor="middle" fill="#9aa0d8" font-size="12">← 가까이</text><text x="430" y="268" text-anchor="middle" fill="#9aa0d8" font-size="12">멀리 →</text>`;
+  const hx=T6X(st.home); s+=`<circle cx="${hx}" cy="215" r="6" fill="none" stroke="#fff" stroke-dasharray="2 2"/><text x="${hx}" y="200" text-anchor="middle" fill="#c9ccf5" font-size="10">원래</text>`;
+  const x=T6X(T6.d); s+=`<circle cx="${x}" cy="215" r="11" fill="rgba(${st.c},1)" stroke="#ffcc3d" stroke-width="2"/><text x="${x}" y="188" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">${st.n}</text>`;
+  $('t6fig').innerHTML=`<svg viewBox="0 0 520 290" role="img" aria-label="별을 옮기며 겉보기 등급 변화 관찰">${s}</svg>`;
+  $('t6m').textContent=fmtS(m); $('t6M').textContent=fmtS(M);
+  const rel=Math.abs(m-M)<.15?'eq':m<M?'lt':'gt';
+  $('t6msg').innerHTML=rel==='eq'?'겉보기 등급 = 절대 등급 → <b>10 pc</b> 거리에 있어요. 실제 밝기 그대로 보여요.':rel==='lt'?'겉보기 등급 &lt; 절대 등급 → 10 pc보다 <b>가까워요</b>. 실제보다 <b>밝게</b> 보여요.':'겉보기 등급 &gt; 절대 등급 → 10 pc보다 <b>멀어요</b>. 실제보다 <b>어둡게</b> 보여요.';
+  $('t6dv').textContent=T6.d<1?'아주 가까이':rel==='eq'?'10 pc':rel==='lt'?'가까이':'멀리';
+  const ratio=Math.pow(2.512,M-m); $('t6ext').innerHTML=`거리 ≈ <b>${T6.d<1?'1 AU (약 0.000005 pc)':fmt(T6.d,T6.d<10?1:0)+' pc'}</b> · 10 pc에 있을 때보다 <b>${ratio>=1?'약 '+(ratio>1e4?ratio.toExponential(1):fmt(ratio,ratio<10?1:0))+'배 밝게':'약 1/'+fmt(1/ratio,1/ratio<10?1:0)+' 밝기로'}</b> 보여요.`;
+  $('t6stars').innerHTML=T6S.map((x,k)=>`<button class="chip${k===T6.i?' on':''}" data-t6="${k}">${x.n}</button>`).join('');
+  $('t6stars').querySelectorAll('[data-t6]').forEach(b=>b.addEventListener('click',()=>{ T6.i=+b.dataset.t6; T6.d=T6S[T6.i].home; t6slider(); sfx('twinkle'); drawT6(); }));
+  t6missions(); }
+function t6slider(){ $('t6d').value=T6.d<1?0:Math.round(Math.log10(T6.d)/3*1000); }
+function t6missions(){ const m=t6m(), st=T6S[T6.i]; const set=k=>{ if(!T6.mis[k]){ T6.mis[k]=1; lsSet('t6mis',T6.mis); sfx('combo'); burstAt($('t6'+k),{count:16}); toast('🎯 미션 달성!'); } };
+  if(st.n==='시리우스'&&Math.abs(T6.d-10)<.6) set('m1'); if(st.n==='북극성'&&Math.abs(T6.d-10)<.6) set('m2'); if(Math.abs(m-st.M)<.15) set('m3');
+  ['m1','m2','m3'].forEach(k=>{ $('t6'+k).querySelector('.st').textContent=T6.mis[k]?'✅':'⬜'; });
+  if(T6.mis.m1&&T6.mis.m2&&T6.mis.m3) $('t6mm').innerHTML='✅ 미션 완료! 시리우스는 10 pc에서 <b>1.4 등급</b>으로 어두워지고, 북극성은 <b>−3.7 등급</b>으로 시리우스(−1.5)보다 밝아져요. 10 pc에서는 겉보기 등급 = 절대 등급!'; }
+function t6task(dt){ if(!T6.anim) return false; const a=T6.anim; a.t=Math.min(1,a.t+dt*1.2); const e=a.t<.5?2*a.t*a.t:1-Math.pow(-2*a.t+2,2)/2; T6.d=Math.pow(10,lerp(a.from,a.to,e)); t6slider(); if(visible($('t6fig'))) drawT6(); if(a.t>=1){ T6.anim=null; sfx('ding'); } return !!T6.anim; }
+function buildT6(){ addTask(t6task); $('t6d').addEventListener('input',e=>{ T6.anim=null; T6.d=Math.pow(10,+e.target.value/1000*3); sfx('tick'); drawT6(); });
+  $('t6ten').addEventListener('click',()=>{ T6.anim={t:0,from:Math.log10(Math.max(T6.d,1)),to:1}; sfx('zoom'); kick(); });
+  $('t6home').addEventListener('click',()=>{ T6.anim=null; T6.d=T6S[T6.i].home; t6slider(); sfx('whoosh'); drawT6(); }); }
+
+/* ---------- 탭7 니크롬선 ---------- */
+const T7={p:0,log:[]};
+function t7T(){ return T7.p<=0?300:lerp(760,2000,T7.p/100); }
+function drawT7(){ const T=t7T(); $('t7fig').innerHTML=heaterSVG(T); const on=T>650; const lv=T7.p<=0?'꺼짐':T7.p<34?'약':T7.p<67?'중':'강'; $('t7pv').textContent=lv;
+  $('t7col').textContent=on?heatName(T):'회색 (빛 없음)'; $('t7t').textContent=T7.p<=0?'실온':T7.p<34?'낮다':T7.p<67?'중간':'높다';
+  const R=on?planck(650,T):0, B=on?planck(450,T):0, mx=Math.max(R,1e-30), hb=on?B/mx:0;
+  $('t7bars').innerHTML=`<svg viewBox="0 0 520 130" role="img" aria-label="빨간빛과 파란빛의 양 비교"><rect width="520" height="130" rx="12" fill="#f3f5fc"/>
+   <text x="20" y="44" font-size="14" font-weight="800" fill="#c92a2a">빨간빛</text><rect x="100" y="28" width="${on?380:0}" height="22" rx="6" fill="#ff6b6b"/>
+   <text x="20" y="94" font-size="14" font-weight="800" fill="#1c7ed6">파란빛</text><rect x="100" y="78" width="${Math.max(on?2:0,380*hb)}" height="22" rx="6" fill="#4dabf7"/>
+   <text x="260" y="122" text-anchor="middle" font-size="12" fill="#5b6088" font-weight="700">${on?'온도가 높아질수록 파란빛의 비율이 늘어나요':'전원을 켜 보세요'}</text></svg>`;
+  $('t7log').innerHTML=T7.log.map(c=>`<span class="badge" style="background:${c[1]};color:#2b1500;font-size:14px">${c[0]}</span>`).join(' → ')||'<span class="muted">아직 없어요</span>'; }
+function buildT7(){ $('t7p').addEventListener('input',e=>{ const prev=heatName(t7T()), wasOn=t7T()>650; T7.p=+e.target.value; const T=t7T();
+    if(T>650){ const n=heatName(T); if((!wasOn||n!==prev)&&!T7.log.some(x=>x[0]===n)){ T7.log.push([n,rgbStr(bbRGB(T))]); sfx('heat'); } } drawT7(); }); }
+
+/* ---------- 탭8 가상 천체 관측 ---------- */
+const T8S=[{n:'시리우스',sky:'w',x:.2,y:.78,c:[235,242,255],col:'백색',r:7},{n:'베텔게우스',sky:'w',x:.42,y:.28,c:[255,130,80],col:'적색',r:6},{n:'리겔',sky:'w',x:.62,y:.66,c:[175,200,255],col:'청백색',r:6},{n:'알데바란',sky:'w',x:.8,y:.18,c:[255,170,100],col:'주황색',r:5.5},{n:'안타레스',sky:'s',x:.48,y:.45,c:[255,115,75],col:'적색',r:6.5}];
+const T8BG={w:[[.5,.31,3],[.47,.47,3],[.52,.45,3],[.57,.43,3],[.45,.63,3],[.86,.13,2.5],[.76,.25,2],[.73,.12,2],[.12,.72,2.5],[.25,.9,2]],s:[[.38,.3,2.5],[.42,.36,2.5],[.53,.53,3],[.58,.62,2.5],[.6,.73,2.5],[.55,.82,2.5],[.47,.85,2.5],[.4,.8,2.5],[.36,.26,2]]};
+const T8L={w:[[1,0],[0,4],[4,3],[3,2],[2,1],[1,'b2'],[1,'b3'],[2,'b6'],[3,'b6']],s:[]};
+const T8={sky:'w',lines:false,sel:null,found:lsGet('t8found',{}),order:[]};
+const T8COLS=['적색','주황색','황색','백색','청백색'];
+function t8pos(s,W,H){ return [s.x*W,s.y*H]; }
+function drawT8(){ const cv=$('t8cv'); if(!visible(cv)) return; const P=prepCanvas(cv); if(!P) return; const {ctx:c,W,H}=P; const tt=performance.now()/1000;
+  const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,T8.sky==='w'?'#050826':'#0a0a2a'); g.addColorStop(1,T8.sky==='w'?'#16195a':'#2a1450'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  for(let i=0;i<90;i++){ const x=(i*137.5%1)*W, y=((i*0.618)%1)*H; c.fillStyle='rgba(255,255,255,.5)'; c.fillRect((i*97)%W,(i*53)%H,1.2,1.2); }
+  if(T8.lines){ c.strokeStyle='rgba(120,140,255,.5)'; c.lineWidth=1.5; if(T8.sky==='w'){ const O=[T8S[1],T8BG.w[0],T8BG.w[3],T8S[2],T8BG.w[4],T8BG.w[1]];
+      const pt=p=>Array.isArray(p)?[p[0]*W,p[1]*H]:[p.x*W,p.y*H]; [[0,1],[0,4+0],[1,3],[2,3],[4,5],[5,2]].forEach(()=>{}); c.beginPath(); const a=pt(T8S[1]),b=pt(T8BG.w[0]),d=pt(T8BG.w[1]),e=pt(T8BG.w[2]),f=pt(T8BG.w[3]),h=pt(T8BG.w[4]),r=pt(T8S[2]);
+      c.moveTo(a[0],a[1]); c.lineTo(d[0],d[1]); c.lineTo(e[0],e[1]); c.lineTo(f[0],f[1]); c.lineTo(b[0],b[1]); c.lineTo(a[0],a[1]); c.moveTo(d[0],d[1]); c.lineTo(h[0],h[1]); c.moveTo(f[0],f[1]); c.lineTo(r[0],r[1]); c.stroke();
+      c.fillStyle='rgba(170,180,255,.8)'; c.font='bold 13px sans-serif'; c.fillText('오리온자리',.52*W,.2*H); c.fillText('큰개자리',.08*W,.95*H); c.fillText('황소자리',.84*W,.08*H); }
+    else { const pts=T8BG.s.slice(0,2).concat([[T8S[4].x,T8S[4].y]],T8BG.s.slice(2)); c.beginPath(); pts.forEach((p,i)=>{ const x=p[0]*W,y=p[1]*H; i?c.lineTo(x,y):c.moveTo(x,y); }); c.stroke(); c.fillStyle='rgba(170,180,255,.8)'; c.font='bold 13px sans-serif'; c.fillText('전갈자리',.62*W,.4*H); } }
+  T8BG[T8.sky].forEach(b=>{ c.fillStyle='rgba(230,235,255,.9)'; c.beginPath(); c.arc(b[0]*W,b[1]*H,b[2],0,7); c.fill(); });
+  T8S.filter(s=>s.sky===T8.sky).forEach(s=>{ const [x,y]=t8pos(s,W,H); const gr=c.createRadialGradient(x,y,0,x,y,s.r*4); gr.addColorStop(0,rgbStr(s.c,1)); gr.addColorStop(.3,rgbStr(s.c,.5)); gr.addColorStop(1,rgbStr(s.c,0)); c.fillStyle=gr; c.beginPath(); c.arc(x,y,s.r*4,0,7); c.fill();
+    if(T8.found[s.n]){ c.fillStyle='#fff'; c.font='bold 13px sans-serif'; c.fillText(s.n,x+10,y-8); }
+    if(T8.sel===s){ c.strokeStyle='#ffcc3d'; c.lineWidth=2.5; c.beginPath(); c.arc(x,y,16+3*Math.sin(tt*4),0,7); c.stroke(); } });
+  c.fillStyle='rgba(255,255,255,.6)'; c.font='bold 12px sans-serif'; c.fillText(T8.sky==='w'?'❄ 겨울철 남쪽 하늘':'☀ 여름철 남쪽 하늘',10,18); }
+function drawT8zoom(){ const cv=$('t8zoom'); const P=prepCanvas(cv); if(!P) return; const {ctx:c,W,H}=P; c.fillStyle='#04061c'; c.fillRect(0,0,W,H);
+  if(T8.sel){ const s=T8.sel, x=W/2,y=H/2, R=Math.min(W,H)*.32; const g=c.createRadialGradient(x,y,0,x,y,R*1.6); g.addColorStop(0,'#fff'); g.addColorStop(.25,rgbStr(s.c,1)); g.addColorStop(.6,rgbStr(s.c,.4)); g.addColorStop(1,rgbStr(s.c,0)); c.fillStyle=g; c.beginPath(); c.arc(x,y,R*1.6,0,7); c.fill(); }
+  else { c.fillStyle='#8f97d8'; c.font='bold 14px sans-serif'; c.textAlign='center'; c.fillText('🔍 확대 창',W/2,H/2); c.textAlign='left'; } }
+function t8task(){ if(!visible($('t8cv'))) return false; drawT8(); return !!T8.sel; }
+function t8select(s){ if(s.sky!==T8.sky){ T8.sky=s.sky; $('t8win').classList.toggle('on',s.sky==='w'); $('t8sum').classList.toggle('on',s.sky==='s'); toast(s.sky==='s'?'안타레스는 여름철 별이라 여름 하늘로 이동했어요':'겨울 하늘로 이동했어요'); }
+  T8.sel=s; sfx('zoom'); $('t8name').innerHTML=`<b>${s.n}</b>${T8.found[s.n]?` — <span class="badge gold">${s.col}</span>`:'의 색은?'}`;
+  $('t8colors').innerHTML=T8COLS.map(c=>`<button class="chip${T8.found[s.n]&&c===s.col?' ok':''}" data-t8c="${c}">${c}</button>`).join('');
+  $('t8colors').querySelectorAll('[data-t8c]').forEach(b=>b.addEventListener('click',()=>{ const ok=b.dataset.t8c===s.col; b.classList.add(ok?'ok':'no'); sfx(ok?'correct':'wrong');
+    if(ok){ T8.found[s.n]=1; lsSet('t8found',T8.found); burstAt(b,{count:14}); $('t8name').innerHTML=`<b>${s.n}</b> — <span class="badge gold">${s.col}</span>`; buildT8pool(); }
+    $('t8msg').innerHTML=ok?`✅ ${s.n}은(는) <b>${s.col}</b>이에요. ${Object.keys(T8.found).length}/5개 별의 색을 찾았어요.`:'🤔 확대 창의 색을 다시 살펴보세요.'; }));
+  drawT8zoom(); renderT8list(); kick(); }
+function renderT8list(){ $('t8list').innerHTML=T8S.map((s,k)=>`<button class="chip${T8.sel===s?' on':''}" data-t8s="${k}">${T8.found[s.n]?'✔ ':''}${s.n}</button>`).join('');
+  $('t8list').querySelectorAll('[data-t8s]').forEach(b=>b.addEventListener('click',()=>t8select(T8S[+b.dataset.t8s]))); }
+const SUNI={n:'태양',col:'황색',c:[255,226,120]};
+const COLRANK={'적색':0,'주황색':1,'황색':2,'황백색':3,'백색':4,'청백색':5,'청색':6};
+function buildT8pool(){ const pool=[SUNI].concat(T8S.filter(s=>T8.found[s.n])); const left=pool.filter(p=>!T8.order.includes(p));
+  $('t8pool').innerHTML=left.map(p=>`<button class="sticker" data-t8p="${p.n}"><span class="sw" style="background:${rgbStr(p.c)}"></span>${p.n}</button>`).join('')||'<span class="muted">모두 줄을 세웠어요</span>';
+  $('t8order').innerHTML=T8.order.map((p,i)=>`<span class="sticker" style="--tilt:0deg"><b>${i+1}</b> <span class="sw" style="background:${rgbStr(p.c)}"></span>${p.n}</span>`).join('');
+  $('t8pool').querySelectorAll('[data-t8p]').forEach(b=>b.addEventListener('click',()=>{ T8.order.push(pool.find(p=>p.n===b.dataset.t8p)); sfx('stick'); buildT8pool(); afterView(); })); }
+function buildT8(){ addTask(t8task); renderT8list(); buildT8pool();
+  $('t8win').addEventListener('click',()=>{ T8.sky='w'; $('t8win').classList.add('on'); $('t8sum').classList.remove('on'); sfx('whoosh'); drawT8(); });
+  $('t8sum').addEventListener('click',()=>{ T8.sky='s'; $('t8sum').classList.add('on'); $('t8win').classList.remove('on'); sfx('whoosh'); drawT8(); });
+  $('t8lines').addEventListener('click',()=>{ T8.lines=!T8.lines; $('t8lines').classList.toggle('on',T8.lines); sfx('tap'); drawT8(); });
+  $('t8cv').addEventListener('click',e=>{ const r=$('t8cv').getBoundingClientRect(); const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height; let best=null,bd=.07; T8S.filter(s=>s.sky===T8.sky).forEach(s=>{ const d=Math.hypot(s.x-x,s.y-y); if(d<bd){bd=d;best=s;} }); if(best) t8select(best); });
+  $('t8clr').addEventListener('click',()=>{ T8.order=[]; sfx('peel'); buildT8pool(); });
+  $('t8chk').addEventListener('click',()=>{ const pool=[SUNI].concat(T8S.filter(s=>T8.found[s.n])); if(pool.length<3){ toast('별 찾기 탭에서 별의 색을 2개 이상 맞혀 주세요'); sfx('wrong'); return; }
+    if(T8.order.length<pool.length){ toast('모든 별을 줄 세워 주세요'); return; }
+    let ok=true; for(let i=1;i<T8.order.length;i++) if(COLRANK[T8.order[i].col]<COLRANK[T8.order[i-1].col]) ok=false; sfx(ok?'combo':'wrong');
+    $('t8smsg').className='cap '+(ok?'green':'red'); $('t8smsg').innerHTML=ok?'✅ 정답! 적색 → 주황색 → 황색 → 백색 → 청백색 순서로 표면 온도가 높아져요. (같은 적색 별끼리는 순서가 바뀌어도 괜찮아요)':'🤔 붉은 별일수록 표면 온도가 <b>낮고</b>, 파란 별일수록 <b>높아요</b>. 다시 해 보세요.'; if(ok) burstAt($('t8chk'),{count:28}); });
+  subHooks.t8=s=>{ if(s==='sort') buildT8pool(); if(s==='find') drawT8zoom(); }; }
+
+function buildExperiments(){ buildExpTabs(); buildT1(); buildT2(); buildT3(); buildT4(); buildT5(); buildT6(); buildT7(); buildT8(); }
+</script>
+<script>
+/* ================= 스티커 붙이기 ================= */
+function boardFig1(){ const sun=[260,300], E1=[392,300], E2=[128,300], S=[260,190], CY=34; const x1=E1[0]+(S[0]-E1[0])*(E1[1]-CY)/(E1[1]-S[1]), x2=E2[0]+(S[0]-E2[0])*(E2[1]-CY)/(E2[1]-S[1]);
+  const T=[260,110], t1=E1[0]+(T[0]-E1[0])*(E1[1]-CY)/(E1[1]-T[1]), t2=E2[0]+(T[0]-E2[0])*(E2[1]-CY)/(E2[1]-T[1]);
+  const P=(o,a,r)=>[o[0]+r*Math.cos(a),o[1]+r*Math.sin(a)], aE1=Math.atan2(E1[1]-S[1],E1[0]-S[0]), aE2=Math.atan2(E2[1]-S[1],E2[0]-S[0]);
+  const q1=P(S,aE2,44), q2=P(S,aE1,44), m1=P(S,Math.PI/2,30), m2=P(S,aE1,30);
+  return `<svg viewBox="0 0 520 400" role="img" aria-label="연주 시차 그림"><rect width="520" height="400" rx="14" fill="#0d1240"/>
+   <line x1="10" y1="${CY}" x2="510" y2="${CY}" stroke="#7b84d8" stroke-width="2" stroke-dasharray="4 5"/>
+   <ellipse cx="${sun[0]}" cy="${sun[1]}" rx="132" ry="40" fill="none" stroke="#5a64b8" stroke-width="2" stroke-dasharray="5 5"/>
+   <g opacity=".45"><line x1="${E1[0]}" y1="${E1[1]}" x2="${t1}" y2="${CY}" stroke="#9fd0ff" stroke-dasharray="5 4"/><line x1="${E2[0]}" y1="${E2[1]}" x2="${t2}" y2="${CY}" stroke="#9fd0ff" stroke-dasharray="5 4"/><circle cx="${T[0]}" cy="${T[1]}" r="7" fill="#9fd0ff"/><text x="${T[0]+12}" y="${T[1]+5}" fill="#9fd0ff" font-size="13" font-weight="800">별 T (먼 별)</text></g>
+   <line x1="${E1[0]}" y1="${E1[1]}" x2="${x1}" y2="${CY}" stroke="#ffd84a" stroke-width="2" stroke-dasharray="6 4"/><line x1="${E2[0]}" y1="${E2[1]}" x2="${x2}" y2="${CY}" stroke="#ffd84a" stroke-width="2" stroke-dasharray="6 4"/>
+   <line x1="${S[0]}" y1="${S[1]}" x2="${sun[0]}" y2="${sun[1]}" stroke="#fff" opacity=".5"/>
+   <path d="M${q1[0]},${q1[1]} A44,44 0 0 0 ${q2[0]},${q2[1]}" fill="none" stroke="#7ae0d0" stroke-width="3"/>
+   <path d="M${S[0]},${S[1]} L${m1[0]},${m1[1]} A30,30 0 0 0 ${m2[0]},${m2[1]} Z" fill="rgba(255,90,122,.55)" stroke="#ff5a7a" stroke-width="2"/>
+   <line x1="${S[0]-44}" y1="${S[1]+28}" x2="150" y2="214" stroke="#7ae0d0" stroke-width="1.5"/><line x1="${S[0]+16}" y1="${S[1]+24}" x2="370" y2="214" stroke="#ff8aa2" stroke-width="1.5"/>
+   <circle cx="${S[0]}" cy="${S[1]}" r="9" fill="#ffd84a"/><text x="${S[0]+14}" y="${S[1]-8}" fill="#ffd84a" font-size="13" font-weight="800">별 S (가까운 별)</text>
+   <circle cx="${sun[0]}" cy="${sun[1]}" r="16" fill="#ffcc3d"/><circle cx="${E1[0]}" cy="${E1[1]}" r="10" fill="#4dabf7"/><circle cx="${E2[0]}" cy="${E2[1]}" r="10" fill="#4dabf7"/></svg>`; }
+const BOARDS=[
+ {title:'판 1 · 연주 시차 그림 완성하기 (1차시)',type:'abs',summary:'6개월 간격으로 관측한 시차의 1/2이 연주 시차 — 가까운 별일수록 연주 시차가 크다!',
+  slots:[{id:'sun',ans:'태양',x:50,y:85,h:['그림 가운데의 밝은 천체','지구가 이 천체 주위를 공전해요']},{id:'e1',ans:'지구 (E₁)',x:79,y:85,h:['처음 관측한 지구의 위치','오른쪽의 파란 행성']},
+   {id:'e2',ans:'6개월 후 지구 (E₂)',x:21,y:85,h:['태양의 반대편으로 간 지구','공전 궤도의 절반 = 6개월']},{id:'cel',ans:'천구',x:82,y:14,h:['별이 겹쳐 보이는 아주 먼 배경','멀리 있는 배경 별들이 있는 곳']},
+   {id:'par',ans:'시차',x:26,y:54,h:['E₁과 E₂에서 별을 본 두 선 사이의 각 전체','청록색 큰 호']},{id:'ann',ans:'연주 시차',x:73,y:54,h:['시차의 절반인 각','태양 쪽 선과 E₁ 쪽 선 사이의 분홍색 각']}],
+  rel:[{id:'big',ans:'크다',pre:'가까운 별 S → 연주 시차가',h:['S는 T보다 가까워요','가까울수록 시차가 커요']},{id:'small',ans:'작다',pre:'먼 별 T → 연주 시차가',h:['T는 S보다 멀어요','멀수록 시차가 작아요']}],
+  stickers:['태양','지구 (E₁)','6개월 후 지구 (E₂)','천구','시차','연주 시차','크다','작다'],traps:['1년 후 지구','시차의 2배','광년 = 시간 단위']},
+ {title:'판 2 · 겉보기 등급과 절대 등급으로 거리 비교 (2~3차시)',type:'table',summary:'겉보기 등급 < 절대 등급이면 10 pc보다 가깝고, > 이면 10 pc보다 멀다!',
+  rows:[['시리우스','−1.5','1.4'],['북극성','2.1','−3.7'],['태양','−26.8','4.8'],['별 X','3.0','3.0']],cols:['겉보기 ○ 절대','10 pc와 비교','실제보다'],
+  ans:[['<','가깝다','밝게'],['>','멀다','어둡게'],['<','가깝다','밝게'],['=','10 pc에 있다','그대로']],
+  h:[['두 등급 숫자를 비교해요','−1.5와 1.4 중 어느 쪽이 작나요?'],['겉보기 < 절대이면?','10 pc보다 가까워요'],['가까우면 실제보다?','밝게 보여요'],
+     ['2.1과 −3.7 비교','겉보기 > 절대'],['겉보기 등급이 절대 등급보다 큰가요, 작은가요?','겉보기 등급 > 절대 등급이면 10 pc보다 멀어요'],['멀면 실제보다?','어둡게 보여요'],
+     ['−26.8과 4.8 비교','겉보기 < 절대'],['태양은 지구에서 아주 가까워요','10 pc보다 가깝다'],['아주 가까우면?','밝게 보여요'],
+     ['3.0과 3.0','두 등급이 같아요'],['겉보기 = 절대이면?','10 pc 거리에 있어요'],['10 pc에 있으면?','실제 밝기 그대로']],
+  stickers:['<','<','>','=','가깝다','가깝다','멀다','10 pc에 있다','밝게','밝게','어둡게','그대로'],traps:['등급이 클수록 밝다','멀어지면 절대 등급도 커진다','1 등급 차이 = 2배']},
+ {title:'판 3 · 별의 색과 표면 온도 띠 만들기 (4차시)',type:'band',summary:'표면 온도가 낮을수록 붉은색, 높을수록 파란색 — 리겔 > 태양 > 베텔게우스!',
+  colors:['적색','주황색','황색','황백색','백색','청백색','청색'],sw:{'적색':'#ff5a3c','주황색':'#ff9d3c','황색':'#ffd84a','황백색':'#fff3b0','백색':'#ffffff','청백색':'#cfe3ff','청색':'#8fb8ff','초록색':'#40c057'},
+  stars:[{id:'betel',ans:'베텔게우스',under:0},{id:'sun',ans:'태양',under:2},{id:'rigel',ans:'리겔',under:5}],
+  stickers:['적색','주황색','황색','황백색','백색','청백색','청색','베텔게우스','태양','리겔'],traps:['초록색','열 변색 물감']}];
+function boardSlots(bi){ const B=BOARDS[bi]; if(B.type==='abs') return B.slots.concat(B.rel).map(s=>({id:s.id,ans:s.ans,h:s.h}));
+  if(B.type==='table'){ const out=[]; B.rows.forEach((r,i)=>B.cols.forEach((c,j)=>out.push({id:`r${i}c${j}`,ans:B.ans[i][j],h:B.h[i*3+j],label:r[0]+' · '+c}))); return out; }
+  return B.colors.map((c,i)=>({id:'c'+i,ans:c,h:[i===0?'표면 온도가 가장 낮은 별의 색':i===6?'표면 온도가 가장 높은 별의 색':'왼쪽에서 '+(i+1)+'번째 색','그림 VIII-7: 적색–주황색–황색–황백색–백색–청백색–청색']})).concat(B.stars.map(s=>({id:s.id,ans:s.ans,h:[s.ans==='태양'?'황색 별':s.ans==='리겔'?'청백색 별':'적색 별','색 칸 바로 아래에 붙여요']}))); }
+const STK={cur:0,boards:BOARDS.map(()=>({placed:{},ok:{},tries:0,done:false,hint:{}}))};
+let picked=null;
+function stkLoad(){ const s=lsGet('stk',null); if(s&&s.boards&&s.boards.length===BOARDS.length){ STK.cur=s.cur||0; STK.boards=s.boards.map(b=>Object.assign({placed:{},ok:{},tries:0,done:false,hint:{}},b)); } }
+function stkSave(){ lsSet('stk',{cur:STK.cur,boards:STK.boards}); }
+function stickerList(bi){ const B=BOARDS[bi]; return B.stickers.map((l,i)=>({id:'s'+i,label:l,trap:false})).concat(B.traps.map((l,i)=>({id:'t'+i,label:l,trap:true}))); }
+function stkChip(bi,s){ const B=BOARDS[bi]; const sw=B.sw&&B.sw[s.label]?`<span class="sw" style="background:${B.sw[s.label]}"></span>`:''; return sw+s.label; }
+function renderBoard(){ const bi=STK.cur, B=BOARDS[bi], st=STK.boards[bi]; const list=stickerList(bi);
+  $('boardTabs').innerHTML=BOARDS.map((b,k)=>`<button class="board-tab${k===bi?' on':''}${STK.boards[k].done?' done':''}" data-bt="${k}" ${k>0&&!STK.boards[k-1].done?'disabled':''}>판 ${k+1}</button>`).join('');
+  $('boardTabs').querySelectorAll('[data-bt]').forEach(b=>b.addEventListener('click',()=>{ STK.cur=+b.dataset.bt; picked=null; stkSave(); sfx('tap'); renderBoard(); }));
+  $('stkTitle').textContent=B.title; let h='';
+  const slot=(id,ph,style='')=>`<div class="slot" id="slot-${id}" data-slot="${id}" style="${style}"><span class="ph">${ph||''}</span></div>`;
+  if(B.type==='abs'){ h=`<div class="abs-board">${boardFig1()}${B.slots.map(s=>slot(s.id,'?',`left:${s.x}%;top:${s.y}%`)).join('')}</div><div class="g2" style="margin-top:8px">${B.rel.map(r=>`<div class="row" style="flex-wrap:nowrap"><b style="font-size:14px">${r.pre}</b>${slot(r.id,'?')}</div>`).join('')}</div>`; }
+  else if(B.type==='table'){ h=`<table class="stk-table"><tr><th>별</th><th>겉보기 등급</th><th>절대 등급</th>${B.cols.map(c=>`<th>${c}</th>`).join('')}</tr>${B.rows.map((r,i)=>`<tr><td class="lab">${r[0]}</td><td class="lab">${r[1]}</td><td class="lab">${r[2]}</td>${B.cols.map((c,j)=>`<td>${slot(`r${i}c${j}`,'')}</td>`).join('')}</tr>`).join('')}</table><p class="muted" style="margin-top:6px">‘겉보기 ○ 절대’ 칸에는 &lt;, =, &gt; 중 하나를 붙여요.</p>`; }
+  else { h=`<div class="band-arrow"><span>표면 온도 낮다</span><span>높다 ⟶</span></div><div class="band">${B.colors.map((c,i)=>slot('c'+i,i+1)).join('')}</div><div class="band" style="margin-top:8px">${B.colors.map((c,i)=>{ const s=B.stars.find(x=>x.under===i); return s?slot(s.id,'별 ?'):'<div></div>'; }).join('')}</div><p class="muted" style="margin-top:6px">아래 줄에는 그 색을 띠는 별을 붙여요.</p>`; }
+  $('stkBoard').innerHTML=h; $('stkStamp').innerHTML=st.done?'<div class="stamp">완성!</div>':''; $('stkSum').innerHTML=st.done?'📝 '+B.summary:'';
+  const used=new Set(Object.values(st.placed)); const tray=list.filter(s=>!used.has(s.id));
+  $('stkTray').innerHTML=tray.map((s,i)=>`<button class="sticker c${(i%3)+1}${picked===s.id?' picked':''}" data-sid="${s.id}" style="--tilt:${((i%5)-2)*1.2}deg">${stkChip(bi,s)}</button>`).join('')||'<span class="muted">보관함이 비었어요</span>';
+  $('stkTray').querySelectorAll('[data-sid]').forEach(b=>b.addEventListener('click',()=>{ if(st.done) return; picked=picked===b.dataset.sid?null:b.dataset.sid; sfx('pick'); renderBoard(); }));
+  boardSlots(bi).forEach(sl=>{ const el=$('slot-'+sl.id); if(!el) return; el.classList.toggle('ready',!!picked&&!st.ok[sl.id]); const sid=st.placed[sl.id];
+    if(st.ok[sl.id]) el.classList.add('ok');
+    if(sid){ const s=list.find(x=>x.id===sid); el.innerHTML=`<span class="sticker">${stkChip(bi,s)}</span>`; }
+    el.addEventListener('click',()=>{ if(st.done||st.ok[sl.id]) return; if(picked){ st.placed[sl.id]=picked; picked=null; el.classList.remove('no'); sfx('stick'); stkSave(); renderBoard(); }
+      else if(st.placed[sl.id]){ delete st.placed[sl.id]; sfx('peel'); stkSave(); renderBoard(); } }); });
+  const need=boardSlots(bi).length; $('stkCount').textContent=Object.keys(st.placed).length+' / '+need; $('stkTry').textContent=st.tries;
+    $('stkNext').classList.toggle('hidden',!(st.done&&bi<BOARDS.length-1)); $('stkCheck').classList.toggle('hidden',st.done);
+  afterView(); }
+function checkStickers(){ const bi=STK.cur, st=STK.boards[bi], list=stickerList(bi); st.tries++; let all=true; const bad=[];
+  boardSlots(bi).forEach(sl=>{ const el=$('slot-'+sl.id); const s=list.find(x=>x.id===st.placed[sl.id]); const ok=!!s&&s.label===sl.ans;
+    if(ok){ st.ok[sl.id]=true; el.classList.add('ok'); } else { all=false; st.hint[sl.id]=Math.min((st.hint[sl.id]||0)+1,sl.h.length); if(s){ el.classList.add('no'); bad.push(sl.id); } } });
+  stkSave(); $('stkTry').textContent=st.tries;
+  if(all){ st.done=true; stkSave(); sfx('stamp'); setTimeout(()=>sfx('fanfare'),250); fireworks(); renderBoard(); if(bi===BOARDS.length-1) toast('🎉 스티커 판 3개를 모두 완성했어요! 실생활로 가 봐요.'); }
+  else { sfx(bad.length?'wrong':'tap'); if(!bad.length) toast('빈칸을 모두 채워 주세요 — 힌트를 확인해요'); setTimeout(()=>{ bad.forEach(id=>delete st.placed[id]); stkSave(); renderBoard(); },800); renderBoardHintsOnly(); } }
+function renderBoardHintsOnly(){ const bi=STK.cur, st=STK.boards[bi]; const hs=boardSlots(bi).filter(sl=>st.hint[sl.id]&&!st.ok[sl.id]);
+  $('stkHints').innerHTML=hs.length?'<b>💡 힌트</b>'+hs.slice(0,4).map(sl=>`<p>${slotName(bi,sl)} → ${sl.h[Math.min(st.hint[sl.id],sl.h.length)-1]}</p>`).join(''):''; }
+function slotName(bi,sl){ const B=BOARDS[bi]; if(sl.label) return sl.label; if(B.type==='band'){ if(sl.id.startsWith('c')) return (+sl.id.slice(1)+1)+'번 칸'; return '별 칸'; } const r=(B.rel||[]).find(x=>x.id===sl.id); if(r) return r.pre.replace(/ →.*/,''); const i=B.slots.findIndex(x=>x.id===sl.id); return '그림 빈칸 '+(i+1); }
+{ const _r=renderBoard; renderBoard=function(){ _r(); renderBoardHintsOnly(); }; }
+
+/* ================= 실생활 ================= */
+const LIFE=[
+ ['🚗','창밖 풍경','달리는 차에서 가까운 가로수는 휙휙, 먼 산은 천천히 지나가요.','차가 움직이면 관측자의 위치가 바뀌어요. 가까운 가로수는 먼 배경에 대해 위치가 크게 바뀌고(시차가 크고), 먼 산은 조금만 바뀌어요(시차가 작아요).','시차와 거리 — 가까울수록 시차가 크다'],
+ ['👍','엄지 윙크 실험','엄지를 세우고 한쪽 눈씩 감으면 엄지가 펄쩍 뛰어요.','두 눈은 약 6.5 cm 떨어져 있어서 왼눈과 오른눈의 관측 위치가 달라요. 엄지를 얼굴 가까이 가져가면 더 크게 뛰어요!','시차 — 관측자 위치가 바뀌면 생기는 겉보기 현상'],
+ ['⚾','공 잡기와 두 눈','한쪽 눈을 감으면 공을 잡기가 훨씬 어려워요.','뇌는 두 눈이 보는 모습의 차이(시차)를 이용해 거리를 느껴요. 한쪽 눈을 감으면 이 정보가 사라져 거리를 가늠하기 어려워요.','시차로 거리를 알아낸다 — 별까지의 거리를 재는 원리와 같아요'],
+ ['🚘','다가오는 전조등','멀리서 오는 자동차의 전조등이 점점 밝아져요.','전조등의 실제 밝기는 그대로지만 거리가 가까워질수록 빛이 좁은 면적에 모여서 더 밝게 보여요. 거리가 절반이 되면 약 4배 밝아 보여요.','거리와 밝기 — 밝기는 거리의 제곱에 반비례'],
+ ['📱','별자리 앱의 숫자','별자리 앱에서 별을 누르면 옆에 숫자가 떠요.','그 숫자는 겉보기 등급이에요. 숫자가 작을수록 밝은 별이고, 아주 밝은 별은 0이나 음수로 나와요. 시리우스는 −1.5예요.','겉보기 등급 — 등급이 작을수록 밝다'],
+ ['🏞','시골 밤하늘','도시보다 시골에서 별이 훨씬 많이 보여요.','시골은 하늘이 어두워 맨눈으로 6 등성 정도의 어두운 별까지 보여요. 도시는 불빛 때문에 밝은 별(작은 등급)만 보여요.','별의 등급 — 맨눈으로 보이는 가장 어두운 별 6 등성'],
+ ['🔨','대장간의 쇳덩이','대장장이는 온도계 없이 쇳덩이를 알맞게 달궜어요.','달군 쇳덩이는 온도가 높아질수록 붉은색 → 주황색 → 노란색으로 색이 변해요. 대장장이는 이 색을 보고 두드리기 알맞은 온도를 추정했어요.','물체의 온도와 빛의 색 (교과서 289쪽)'],
+ ['💡','조명 밝기 조절','백열전구를 어둡게 하면 붉게, 밝게 하면 노르스름해져요.','어둡게 하면 필라멘트 온도가 낮아져 붉은빛이 많아지고, 밝게 하면 온도가 높아져 노란빛 쪽으로 바뀌어요. 별도 표면 온도에 따라 색이 달라요.','온도에 따라 방출하는 빛의 색이 달라진다 → 별의 색과 표면 온도']];
+function buildLife(){ const op=lsGet('life',[]); $('lifeGrid').innerHTML=LIFE.map((l,i)=>`<div class="life-card${op.includes(i)?' open':''}" data-life="${i}"><div class="ic">${l[0]}</div><h3>${l[1]}</h3><p>${l[2]}</p></div>`).join('');
+  const cnt=()=>$('lifeCount').textContent=lsGet('life',[]).length+' / 8'; cnt();
+  $('lifeGrid').querySelectorAll('.life-card').forEach(c=>c.addEventListener('click',()=>{ const i=+c.dataset.life, l=LIFE[i]; sfx('sparkle');
+    $('modalBox').innerHTML=`<div class="ic">${l[0]}</div><h2>${l[1]} — 왜 그럴까?</h2><p>${l[3]}</p><div class="cap green">🔗 이 단원의 어떤 개념? <b>${l[4]}</b></div><div class="row" style="justify-content:flex-end"><button class="btn" id="modalClose">알겠어요 ✔</button></div>`;
+    $('modal').classList.remove('hidden'); $('modalClose').onclick=()=>{ $('modal').classList.add('hidden'); sfx('tap'); };
+    const o=lsGet('life',[]); if(!o.includes(i)){ o.push(i); lsSet('life',o); c.classList.add('open'); cnt(); if(o.length===8){ sfx('combo'); toast('🎉 실생활 카드 8개를 모두 봤어요!'); } } }));
+  $('modal').addEventListener('click',e=>{ if(e.target===$('modal')) $('modal').classList.add('hidden'); }); }
+
+/* ================= 개념 확인 10문항 ================= */
+const QFIG={
+ t1:`<svg viewBox="0 0 460 120"><rect width="460" height="120" rx="10" fill="#f3f5fc"/><g font-size="14" font-weight="700" text-anchor="middle" fill="#1d2147"><text x="110" y="30">구분</text><text x="260" y="30">왼쪽 눈 감을 때</text><text x="390" y="30">오른쪽 눈 감을 때</text><text x="110" y="66">팔을 구부렸을 때</text><text x="260" y="66">1.5</text><text x="390" y="66">6.5</text><text x="110" y="100">팔을 폈을 때</text><text x="260" y="100">3</text><text x="390" y="100">5</text></g><line x1="20" y1="42" x2="440" y2="42" stroke="#c8cdec"/><line x1="20" y1="78" x2="440" y2="78" stroke="#c8cdec"/></svg>`,
+ lux:`<svg viewBox="0 0 460 90"><rect width="460" height="90" rx="10" fill="#f3f5fc"/><g font-size="14" font-weight="700" text-anchor="middle" fill="#1d2147"><text x="70" y="34">거리(cm)</text><text x="70" y="70">밝기(lx)</text>${[[20,2256],[40,564],[60,251],[80,141],[100,90]].map((a,i)=>`<text x="${170+i*65}" y="34">${a[0]}</text><text x="${170+i*65}" y="70">${a[1]}</text>`).join('')}</g><line x1="20" y1="46" x2="440" y2="46" stroke="#c8cdec"/></svg>`,
+ mag:`<svg viewBox="0 0 460 130"><rect width="460" height="130" rx="10" fill="#f3f5fc"/><g font-size="14" font-weight="700" text-anchor="middle" fill="#1d2147"><text x="90" y="28">별</text><text x="240" y="28">겉보기 등급</text><text x="380" y="28">절대 등급</text>${[['리겔','0.13','−7.8'],['북극성','2.1','−3.7'],['시리우스','−1.5','1.4']].map((r,i)=>`<text x="90" y="${60+i*28}">${r[0]}</text><text x="240" y="${60+i*28}">${r[1]}</text><text x="380" y="${60+i*28}">${r[2]}</text>`).join('')}</g><line x1="20" y1="38" x2="440" y2="38" stroke="#c8cdec"/></svg>`};
+const QUIZ=[
+ {t:'개념 이해',q:'시차에 대한 설명으로 옳은 것은?',opts:['관측자의 위치가 달라져서 생기는 겉보기 현상이다.','물체가 실제로 움직였기 때문에 생긴다.','관측자와 물체 사이의 거리가 멀수록 시차가 크다.','먼 배경이 없어도 시차를 알 수 있다.'],exp:'시차는 물체는 그대로이고 관측자의 위치가 달라질 때, 먼 배경에 대하여 가까운 물체의 위치가 다르게 보이는 각도예요. 가까울수록 커요.'},
+ {t:'자료 해석',q:'해 보기에서 연필 끝이 위치한 붙임딱지 번호를 기록한 표이다. 이 결과로 알 수 있는 것은?',fig:'t1',opts:['관측자와 물체 사이의 거리가 가까울수록 시차가 크다.','팔을 폈을 때 시차가 더 크게 나타난다.','거리와 시차는 아무 관계가 없다.','왼쪽 눈으로 볼 때만 시차가 생긴다.'],exp:'팔을 구부리면(연필이 가까우면) 번호 차이가 5칸, 팔을 펴면(멀면) 2칸이에요. 가까울수록 시차가 커요.'},
+ {t:'자료 해석',q:'그림은 6개월 간격으로 별 S와 T를 관측한 모습이다. 옳은 것은?',fig:'annual',opts:['별 S는 별 T보다 연주 시차가 크고, 지구에서 더 가깝다.','별 T는 별 S보다 연주 시차가 크고, 지구에서 더 가깝다.','두 별의 연주 시차는 같다.','연주 시차는 1년 간격으로 관측한 시차의 1/2이다.'],exp:'별 S의 시선이 더 크게 벌어져 연주 시차가 커요. 연주 시차가 클수록 가까운 별이에요. 연주 시차는 6개월 간격으로 관측한 시차의 1/2이에요.'},
+ {t:'적용',q:'어떤 별이 지구에서 점점 멀어지고 있다면 이 별의 연주 시차는 어떻게 변할까?',opts:['점점 작아진다.','점점 커진다.','변하지 않는다.','처음에는 커지다가 작아진다.'],exp:'연주 시차는 별까지의 거리가 멀수록 작아요. 멀어지는 별은 연주 시차가 점점 작아져요. (스스로 확인하기 283쪽)'},
+ {t:'적용',q:'(가) 연주 시차가 1″인 별과 (나) 지구에서 0.5 pc 떨어진 별 중 지구에서 더 가까운 별은?',opts:['(나)','(가)','두 별의 거리가 같다.','알 수 없다.'],exp:'연주 시차가 1″인 별까지의 거리가 1 pc이에요. (가)는 1 pc, (나)는 0.5 pc이므로 (나)가 더 가까워요.'},
+ {t:'자료 해석',q:'광원으로부터의 거리에 따른 빛의 밝기를 측정한 결과이다. 거리가 20 cm에서 40 cm로 2배가 되면 빛의 밝기는?',fig:'lux',opts:['약 1/4로 줄어든다.','약 1/2로 줄어든다.','2배가 된다.','변하지 않는다.'],exp:'2256 → 564 lx로 약 1/4이 되었어요. 거리가 2배가 되면 빛이 4배 넓은 면적에 퍼져서 같은 면적이 받는 빛은 1/4이 돼요.'},
+ {t:'개념 이해',q:'별의 밝기와 등급에 대한 설명으로 옳은 것은?',opts:['1 등급 별은 6 등급 별보다 100배 밝고, 1 등급 차이는 약 2.5배이다.','등급의 숫자가 클수록 밝은 별이다.','1 등급 차이는 정확히 2배이다.','음수 등급은 존재하지 않는다.'],exp:'등급이 작을수록 밝아요. 5 등급 차이가 100배라서 1 등급 차이는 약 2.5배예요. 아주 밝은 천체는 음수 등급도 있어요.'},
+ {t:'자료 해석',q:'표를 보고 지구에서 가장 밝게 보이는 별과 실제로 가장 밝은 별을 순서대로 고르면?',fig:'mag',opts:['시리우스, 리겔','리겔, 시리우스','북극성, 리겔','시리우스, 북극성'],exp:'겉보기 등급이 가장 작은 시리우스(−1.5)가 가장 밝게 보이고, 절대 등급이 가장 작은 리겔(−7.8)이 실제로 가장 밝아요.'},
+ {t:'통합',q:'겉보기 등급과 절대 등급이 같은 별이 지구로부터 멀어진다면 두 등급의 차는 어떻게 변할까?',opts:['커진다 — 절대 등급은 그대로이고 겉보기 등급만 커진다.','작아진다 — 겉보기 등급이 작아진다.','변하지 않는다 — 두 등급이 함께 변한다.','커진다 — 절대 등급이 커진다.'],exp:'절대 등급은 10 pc 기준이라 변하지 않아요. 멀어지면 어둡게 보여 겉보기 등급만 커지므로 차가 커져요. (스스로 확인하기 287쪽)'},
+ {t:'통합',q:'오리온자리의 리겔은 청백색, 베텔게우스는 적색이고 태양은 황색이다. 표면 온도를 바르게 비교한 것은?',opts:['리겔 > 태양 > 베텔게우스','베텔게우스 > 태양 > 리겔','태양 > 리겔 > 베텔게우스','세 별의 표면 온도는 같다.'],exp:'표면 온도가 높을수록 파란색, 낮을수록 붉은색을 띠어요. 청백색 리겔이 가장 높고 적색 베텔게우스가 가장 낮아요.'}];
+let qz=null;
+function startQuiz(list,retry){ const idx=list||QUIZ.map((_,i)=>i); qz={list:shuffle(idx),i:0,score:0,wrong:[],t0:Date.now(),retry:!!retry,done:false}; if(cur!==5) goTo(5); renderQuestion(); }
+function renderQuestion(){ const qi=qz.list[qz.i], q=QUIZ[qi]; $('qType').textContent=q.t; $('qNum').textContent=(qz.i+1)+' / '+qz.list.length; $('qText').textContent=(qz.i+1)+'. '+q.q;
+  $('qFig').innerHTML=q.fig==='annual'?annualSVG({stars:[{y:118,label:'T',col:'#9fd0ff',hl:false},{y:196,label:'S',col:'#ffd84a',hl:false}]}):q.fig?QFIG[q.fig]:'';
+  const order=shuffle(q.opts.map((o,i)=>i)); $('qOpts').innerHTML=order.map(i=>`<button class="opt" data-o="${i}">${q.opts[i]}</button>`).join(''); $('fb').innerHTML=''; $('qNext').classList.add('hidden');
+  $('qBar').style.width=(qz.i/qz.list.length*100)+'%';
+  $('qOpts').querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.o,b))); afterView(); }
+function answer(o,btn){ const qi=qz.list[qz.i], q=QUIZ[qi], ok=o===0; $('qOpts').querySelectorAll('.opt').forEach(b=>{ b.disabled=true; if(+b.dataset.o===0) b.classList.add('ok'); }); if(!ok) btn.classList.add('no');
+  if(ok){ qz.score++; sfx('correct'); burstAt(btn,{count:16,speed:6}); } else { qz.wrong.push(qi); sfx('wrong'); }
+  $('fb').innerHTML=`<div class="feedback ${ok?'ok':'no'}"><b>${ok?'⭕ 정답이에요!':'❌ 아쉬워요! 정답은 초록색 보기예요.'}</b><br>${q.exp}</div>`;
+  $('qBar').style.width=((qz.i+1)/qz.list.length*100)+'%'; const nb=$('qNext'); nb.textContent=qz.i===qz.list.length-1?'결과 보기 🏁':'다음 문제 →'; nb.classList.remove('hidden'); afterView(); }
+function nextQ(){ sfx('tap'); if(qz.i<qz.list.length-1){ qz.i++; renderQuestion(); penRedraw(); } else showResult(); }
+function showResult(){ qz.done=true; const total=qz.list.length, sc=qz.score, rate=sc/total, sec=Math.round((Date.now()-qz.t0)/1000); goTo(6);
+  const stars=rate>=.9?3:rate>=.7?2:rate>=.4?1:0; $('trophy').textContent=rate>=.9?'🏆':rate>=.7?'🥈':'💪';
+  [...$('stars').children].forEach((s,i)=>{ s.classList.remove('on'); if(i<stars) setTimeout(()=>{ s.classList.add('on'); sfx('pop'); },500+i*320); });
+  $('scoreBig').nextElementSibling.textContent=' / '+total; $('scoreBig').textContent=sc;
+  $('resultMsg').textContent=qz.retry?`틀렸던 ${total}문제 중 ${sc}문제를 맞혔어요!`:rate===1?'완벽해요! 별 박사 인정! 🌟':rate>=.8?'아주 잘했어요! 별의 특성을 잘 이해했어요.':rate>=.5?'좋아요! 틀린 문제를 다시 풀어 보면 완벽해질 거예요.':'괜찮아요! 개념과 가상실험을 다시 보고 도전해 봐요.';
+  $('resultTime').textContent=`⏱ 걸린 시간 ${Math.floor(sec/60)}분 ${sec%60}초`;
+  $('wrongBox').innerHTML=qz.wrong.length?'<h3>📌 틀린 문제</h3>'+qz.wrong.map(qi=>`<p style="font-size:14px">• ${QUIZ[qi].q}<br><span class="muted">정답: ${QUIZ[qi].opts[0]}</span></p>`).join(''):'<h3>🎯 틀린 문제가 없어요!</h3>';
+  $('retryWrong').classList.toggle('hidden',!qz.wrong.length);
+  setTimeout(()=>{ if(rate>=.8){ sfx('fanfare'); fireworks(); } else { sfx('correct'); confetti(innerWidth/2,innerHeight*.3,{count:40}); } },350); afterView(); }
+
+/* ================= 시작 ================= */
+function init(){ buildSky(); FX.cv=$('fx'); FX.ctx=FX.cv.getContext('2d'); fxResize(); addEventListener('resize',()=>{ fxResize(); kick(); });
+  const sb=$('soundBtn'); const upd=()=>{ sb.textContent=SND.on?'🔊':'🔇'; }; upd();
+  sb.addEventListener('click',()=>{ SND.on=!SND.on; lsSet('sound',SND.on); upd(); if(SND.on) sfx('correct'); toast(SND.on?'🔊 효과음 켜짐':'🔇 효과음 꺼짐'); });
+  document.addEventListener('pointerdown',e=>{ const b=e.target.closest('.btn'); if(!b||b.disabled) return; const r=b.getBoundingClientRect(), z=Math.max(r.width,r.height); const s=document.createElement('span'); s.className='ripple'; s.style.width=s.style.height=z+'px'; s.style.left=(e.clientX-r.left-z/2)+'px'; s.style.top=(e.clientY-r.top-z/2)+'px'; b.appendChild(s); setTimeout(()=>s.remove(),650); });
+  document.addEventListener('pointerdown',e=>{ if(PEN.on) return; if(e.target.closest('.chip,.tab,.step-dot,.btn,.myth,.life-card,.board-tab')) confetti(e.clientX,e.clientY,{count:6,speed:3.5,size:5,g:.1,decay:.045,shapes:['s','c']}); });
+  document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g){ goTo(+g.dataset.go); return; }
+    const a=e.target.closest('[data-ans]'); if(a){ const box=$(a.dataset.ans); const h=box.classList.toggle('hidden'); a.textContent=h?'예시 답안 보기':'예시 답안 숨기기'; sfx(h?'tap':'sparkle'); afterView(); } });
+  document.querySelectorAll('[data-save]').forEach(t=>{ const k=t.dataset.save; t.value=lsGet('note-'+k,''); let tm=null;
+    t.addEventListener('input',()=>{ clearTimeout(tm); tm=setTimeout(()=>{ lsSet('note-'+k,t.value); const s=$('saved-'+k); if(s){ s.textContent='저장됨 ✓'; setTimeout(()=>s.textContent='',1500); } },400); }); });
+  document.querySelectorAll('[data-save-check]').forEach(c=>{ const k='chk-'+c.dataset.saveCheck; c.checked=!!lsGet(k,false); c.addEventListener('change',()=>{ lsSet(k,c.checked); if(c.checked){ sfx('pop'); burstAt(c,{count:12,speed:5,size:6}); if([...document.querySelectorAll('[data-save-check]')].every(x=>x.checked)){ sfx('combo'); toast('✅ 학습목표를 모두 달성했어요!'); } } }); });
+  buildHero(); $('startBtn').addEventListener('click',()=>goTo(1));
+  const pg=lsGet('progress',0); if(pg>0){ $('resumeBtn').classList.remove('hidden'); $('resumeBtn').addEventListener('click',()=>goTo(pg)); }
+  buildConcepts(); buildExperiments(); buildLife(); stkLoad(); buildPagers(); buildSubtabs(); buildPen();
+  $('stkCheck').addEventListener('click',checkStickers);
+  $('stkReset').addEventListener('click',()=>{ STK.boards[STK.cur]={placed:{},ok:{},tries:0,done:false,hint:{}}; picked=null; stkSave(); sfx('peel'); renderBoard(); });
+  $('stkNext').addEventListener('click',()=>{ if(STK.cur<BOARDS.length-1){ STK.cur++; picked=null; stkSave(); sfx('unlock'); renderBoard(); } });
+  $('qNext').addEventListener('click',nextQ); $('retryWrong').addEventListener('click',()=>startQuiz(qz.wrong.slice(),true)); $('retryAll').addEventListener('click',()=>startQuiz());
+  enterHooks[0]=()=>kick(); enterHooks[2]=()=>{ pageHooks['pg-exp'](PAGE['pg-exp']||0); }; enterHooks[3]=()=>renderBoard(); enterHooks[5]=()=>{ if(!qz||qz.done) startQuiz(); };
+  goTo(0); addEventListener('resize',()=>{ afterView(); if(cur===2) pageHooks['pg-exp'](PAGE['pg-exp']||0); });
+  document.addEventListener('click',()=>{ setTimeout(fitCheck,60); setTimeout(fitCheck,500); }); document.addEventListener('pointerup',()=>setTimeout(fitCheck,950)); setInterval(fitCheck,1200); }
+init();
+</script>
+</body>
+</html>
