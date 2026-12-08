@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4-23 공문서 표기와 공개 여부</title><link rel="stylesheet" href="style.css"></head><body class=""><p style="margin:0;background:#ffe27a;padding:10px 20px;text-align:center"><b>시험용입니다.</b> 검토가 끝나지 않았고 교육청의 공식 자료가 아닙니다. 학생과 교직원의 실제 개인정보를 넣지 마세요.</p><header class="top"><a href="index.html">처음으로</a><span>책 92~93쪽</span></header>
+<main><div class="title"><h1><span>4-23</span>공문서 표기와 공개 여부</h1><span class="stamp p2">첫 달</span></div>
+<p class="answer">표기는 <b>날짜, 시간, 금액, '끝.'</b>부터 맞춥니다. 개인정보가 있으면 <b>비공개나 부분공개</b>로 올립니다.</p>
+
+<section class="diff"><p>표기와 공개 기준은 초·중·고가 같습니다.</p></section>
+<section><h2>이렇게 고칩니다</h2><table class="tb c3 "><thead><tr><th>항목</th><th>고칠 표기</th><th>바른 표기</th></tr></thead><tbody><tr><th>날짜</th><td data-h="고칠 표기">2027.04.05(월)</td><td data-h="바른 표기">2027. 4. 5.(월)</td></tr><tr><th>기간</th><td data-h="고칠 표기">4. 5. ~ 4. 9.</td><td data-h="바른 표기">4. 5.~4. 9.</td></tr><tr><th>시간</th><td data-h="고칠 표기">오후 3시 20분</td><td data-h="바른 표기">15:20</td></tr><tr><th>금액</th><td data-h="고칠 표기">113,560원</td><td data-h="바른 표기">금113,560원(금일십일만삼천오백육십원)</td></tr><tr><th>쌍점</th><td data-h="고칠 표기">장소 :도서관</td><td data-h="바른 표기">장소: 도서관</td></tr><tr><th>단위</th><td data-h="고칠 표기">50여명, 10만원</td><td data-h="바른 표기">50여 명, 10만 원</td></tr><tr><th>외국어</th><td data-h="고칠 표기">AI 활용 교육</td><td data-h="바른 표기">인공지능(AI) 활용 교육</td></tr></tbody></table><p class="note">쌍점은 앞말에 붙이고 뒷말과 띄웁니다. 성장입문서는 양쪽을 띄우는 것도 인정합니다.</p><h2>공개 여부 고르기</h2><table class="tb c2 "><thead><tr><th>이런 문서</th><th>고를 것</th></tr></thead><tbody><tr><th>개인정보가 없는 계획, 안내</th><td><b>공개.</b> 본문과 붙임을 모두 공개합니다.</td></tr><tr><th>붙임에만 개인정보가 있는 문서</th><td><b>부분공개.</b> 본문은 공개하고 그 붙임만 비공개합니다.</td></tr><tr><th>본문에도 개인정보가 있는 문서</th><td><b>비공개.</b> 이름을 붙임으로 옮길 수 있는지 먼저 봅니다.</td></tr></tbody></table><p class="note">공개와 부분공개 문서는 누구나 정보공개포털에서 볼 수 있습니다. 개인정보 때문에 비공개할 때의 사유는 보통 <b>6호</b>입니다.</p><h2>제목은 비공개 문서도 조심합니다</h2><table class="tb c2 "><thead><tr><th>이렇게 쓰기</th><th>이렇게 쓰지 않기</th></tr></thead><tbody><tr><th>학생 상담 협조 요청</th><td>김○○ 학생 우울증 상담 협조 요청</td></tr><tr><th>장기 결석 학생 현황 보고</th><td>2학년 3반 김○○ 결석 보고</td></tr></tbody></table></section>
+<p class="safe">입력한 값은 이 화면에만 있습니다. 저장하거나 보내지 않습니다.</p>
+<div class="copies"><section class="copy" data-level=""><h2>공문서 표기를 점검하는 AI 프롬프트</h2><p class="note">이름, 연락처, 학번을 지운 본문만 넣습니다. 명단 같은 붙임 파일은 넣지 않습니다.</p>
+<div class="fields"><label for="f0_0"><span>문서 종류</span><select id="f0_0" data-f="문서 종류"><option>내부결재</option><option>외부 발송</option></select></label><label for="f0_1"><span>본문</span><textarea id="f0_1" data-f="본문" rows="4" placeholder="개인정보를 지운 제목, 본문, 붙임 표시를 붙여 넣기"></textarea></label></div>
+<div class="paper"><pre tabindex="0" aria-label="공문서 표기를 점검하는 AI 프롬프트">너는 학교 공문서의 표기를 점검하는 보조자야.
+
+[상황]
+- 문서 종류: {{문서 종류}}
+- 본문:
+{{본문}}
+
+[할 일]
+아래 기준에 어긋난 곳을 찾아 고칠 표기를 알려 줘.
+
+[조건]
+- 항목 기호: 1. 가. 1) 가) (1) (가) ① ㉮ 순서
+- 날짜: 2027. 4. 5.(월) 형식. 월과 일 앞에 0을 쓰지 않음
+- 시간: 24시각제로 08:09 형식
+- 기간: 물결표를 앞뒤에 붙여 4. 5.~4. 9. 형식
+- 금액: 금113,560원(금일십일만삼천오백육십원) 형식
+- 쌍점: 앞말에 붙이고 뒷말과 띄움
+- 끝 표시: 마지막 글자 뒤에 두 칸을 띄우고 &quot;끝.&quot;을 한 번만 씀
+- 맞춤법, 띄어쓰기, 어려운 말도 함께 봐.
+- 날짜와 요일, 숫자 금액과 한글 금액이 서로 다르면 고치지 말고 알려 줘.
+- 내용, 문서 번호, 숫자는 바꾸지 마. 기준에 없는 규칙을 만들지 마.
+- 이름이나 전화번호처럼 보이는 것이 남아 있으면 맨 먼저 알려 줘.
+
+[결과 형식]
+1. 고칠 곳 표: 지금 표기, 고칠 표기, 이유
+2. 내가 직접 확인할 것
+3. 표기만 고친 전체 본문 (꾸밈 없는 글자로)</pre></div><script type="text/plain">너는 학교 공문서의 표기를 점검하는 보조자야.
+
+[상황]
+- 문서 종류: {{문서 종류}}
+- 본문:
+{{본문}}
+
+[할 일]
+아래 기준에 어긋난 곳을 찾아 고칠 표기를 알려 줘.
+
+[조건]
+- 항목 기호: 1. 가. 1) 가) (1) (가) ① ㉮ 순서
+- 날짜: 2027. 4. 5.(월) 형식. 월과 일 앞에 0을 쓰지 않음
+- 시간: 24시각제로 08:09 형식
+- 기간: 물결표를 앞뒤에 붙여 4. 5.~4. 9. 형식
+- 금액: 금113,560원(금일십일만삼천오백육십원) 형식
+- 쌍점: 앞말에 붙이고 뒷말과 띄움
+- 끝 표시: 마지막 글자 뒤에 두 칸을 띄우고 "끝."을 한 번만 씀
+- 맞춤법, 띄어쓰기, 어려운 말도 함께 봐.
+- 날짜와 요일, 숫자 금액과 한글 금액이 서로 다르면 고치지 말고 알려 줘.
+- 내용, 문서 번호, 숫자는 바꾸지 마. 기준에 없는 규칙을 만들지 마.
+- 이름이나 전화번호처럼 보이는 것이 남아 있으면 맨 먼저 알려 줘.
+
+[결과 형식]
+1. 고칠 곳 표: 지금 표기, 고칠 표기, 이유
+2. 내가 직접 확인할 것
+3. 표기만 고친 전체 본문 (꾸밈 없는 글자로)</script>
+<div class="act"><button type="button" class="go">복사</button><button type="button" class="clear">빈칸 지우기</button><span class="say" role="status"></span></div>
+<div class="before"><b>보내기 전 확인할 것</b><ul><li>요일을 달력에서 보기</li><li>숫자 금액과 한글 금액</li><li>바꾸지 말아야 할 내용이 바뀌지 않았는지</li><li>붙임 이름과 개수</li></ul></div></section><section class="copy" data-level=""><h2>올리기 전 공개 여부 점검표</h2><p class="note">업무 수첩이나 메모장에 붙여 두고 봅니다.</p>
+
+<div class="paper"><pre tabindex="0" aria-label="올리기 전 공개 여부 점검표">[공개 여부 점검표]
+□ 제목에 이름, 학번, 병명 같은 개인정보가 없다.
+□ 본문에 개인정보가 없다. 있으면 붙임으로 옮긴다.
+□ 붙임의 파일 이름에 개인정보가 없다.
+□ 붙임을 모두 열어 봤다. 숨긴 시트, 숨긴 열, 메모도 봤다.
+
+[고르기]
+- 개인정보가 없다: 공개
+- 붙임에만 있다: 부분공개. 그 붙임만 비공개
+- 본문에도 있다: 비공개
+
+[마지막]
+□ 비공개 사유를 골랐다. 개인정보는 보통 6호다.
+□ 부분공개면 본문에 붙임의 주요 내용을 짧게 적었다.
+□ 헷갈리면 올리기 전에 문서 담당자에게 물었다.</pre></div><script type="text/plain">[공개 여부 점검표]
+□ 제목에 이름, 학번, 병명 같은 개인정보가 없다.
+□ 본문에 개인정보가 없다. 있으면 붙임으로 옮긴다.
+□ 붙임의 파일 이름에 개인정보가 없다.
+□ 붙임을 모두 열어 봤다. 숨긴 시트, 숨긴 열, 메모도 봤다.
+
+[고르기]
+- 개인정보가 없다: 공개
+- 붙임에만 있다: 부분공개. 그 붙임만 비공개
+- 본문에도 있다: 비공개
+
+[마지막]
+□ 비공개 사유를 골랐다. 개인정보는 보통 6호다.
+□ 부분공개면 본문에 붙임의 주요 내용을 짧게 적었다.
+□ 헷갈리면 올리기 전에 문서 담당자에게 물었다.</script>
+<div class="act"><button type="button" class="go">복사</button><span class="say" role="status"></span></div>
+<div class="before"><b>쓰기 전 확인할 것</b><ul><li>개인정보가 아닌 다른 비공개 사유인지</li><li>우리 학교의 문서 담당자</li></ul></div></section></div><section class="chk"><h2>점검표</h2><label><input type="checkbox"><span>항목 기호를 1. 가. 1) 가) 순서로 썼습니다.</span></label><label><input type="checkbox"><span>날짜의 요일이 달력과 맞습니다.</span></label><label><input type="checkbox"><span>제목, 본문, 붙임의 <b>파일 이름</b>에도 학생 이름이 없습니다.</span></label><label><input type="checkbox"><span>붙임을 하나씩 열어 숨긴 시트와 열까지 봤습니다.</span></label><label><input type="checkbox"><span>부분공개면 본문에 붙임의 주요 내용을 짧게 적었습니다.</span></label><label><input type="checkbox"><span>공개 여부와 사유를 골랐습니다.</span></label></section>
+<section><h2>이렇게 생겼습니다</h2><div class="sample"><p><span>제목  2027학년도 독서 행사 참가 학생 명단 제출</span></p><p><span></span></p><p><span>1. 관련: 가상교육지원청 교육과-1234(2027. 4. 5.)</span><em>기관 이름, 번호, 날짜</em></p><p><span>2. 위 호와 관련하여 명단을 다음과 같이 제출합니다.</span></p><p><span>  가. 행사: 책 나눔 마당</span><em>둘째 항목은 두 칸 들여서</em></p><p><span>    1) 일시: 2027. 5. 12.(수) 12:40~13:20</span><em>셋째 항목은 네 칸</em></p><p><span>  나. 인원: 60명</span><em>이름은 본문에 쓰지 않기</em></p><p><span></span></p><p><span>붙임  1. 참가 학생 명단 1부.</span><em>이 파일만 비공개로 지정</em></p><p><span>      2. 운영 계획 1부.  끝.</span><em>두 칸 띄우고 '끝.'</em></p></div></section>
+
+
+<section class="fix"><h2>실수했을 때</h2><details><summary>명단을 붙인 문서를 '공개'로 올렸습니다.</summary><p>결재 중이면 바로 회수합니다. 결재가 끝났으면 교감과 개인정보 담당자에게 곧바로 알립니다.</p></details><details><summary>모든 문서를 '비공개'로 올립니다.</summary><p>공개가 원칙입니다. 개인정보가 붙임에만 있으면 부분공개로 바꿉니다.</p></details><details><summary>줄이 어긋나 읽기 어렵습니다.</summary><p>맞출 자리에 커서를 두고 Shift+Tab을 누릅니다.</p></details><details><summary>표로 끝나 '끝.'을 쓸 곳이 없습니다.</summary><p>표 아래 줄에서 두 칸을 띄우고 '끝.'을 씁니다.</p></details></section>
+<footer><p>마지막으로 고친 날: 2026. 12. 8. 2026학년도 자료 기준</p><p>근거: 경기도교육청 신규공무원 성장입문서 행정공통(2026) 52~53, 55쪽, 공공기관의 정보공개에 관한 법률 제9조, 경남 새내기 교사 첫 출근 생존 키트(2026) 39~41쪽, 인천 저경력 교사 업무도움자료 101~103쪽</p></footer></main><script src="app.js"></script></body></html>
