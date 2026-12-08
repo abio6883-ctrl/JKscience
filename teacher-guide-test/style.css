@@ -36,3 +36,6 @@ main footer{margin-top:40px;font-size:14px;color:var(--mute);border-top:1px soli
 
 .go2{margin:10px 0 0}.go2 a{display:inline-block;padding:8px 0}.hotbox{--c:var(--red);border-top:3px solid var(--red);margin-top:20px}.hotbox h2{margin-top:16px}.hotbox i{color:var(--red)}
 .tels.book a{border:1.5px solid var(--line);padding:10px 12px}.gloss{margin:0}.gloss div{border-bottom:1px solid var(--line);padding:10px 0}.gloss dt{font-weight:700}.gloss dd{margin:0}.gloss dd a{display:inline-block;padding:4px 6px}
+
+.docs{list-style:none;padding:0;margin:0}.docs li{padding:12px 0;border-bottom:1px solid var(--line)}.docs .doc{display:block;font-size:18px;font-weight:700;line-height:1.4;padding:3px 0}.docs a.doc{color:var(--green);text-underline-offset:3px}.docs p{font-size:15px;color:var(--mute)}.docs .in a{display:inline-block;padding:5px 6px;color:var(--ink)}
+.lib .find{display:block;margin-top:14px}.find select{width:100%;font:inherit;font-weight:400;font-size:17px;padding:10px 12px;border:1.5px solid #7d8c86;border-radius:4px;background:#fff;color:var(--ink)}.now1{background:var(--pale);padding:14px 16px 16px}.now1 h2{margin:0 0 10px}.now1 button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}.go2 a+a{margin-left:22px}
