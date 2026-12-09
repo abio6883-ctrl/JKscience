@@ -1,4 +1,4 @@
-@font-face{font-family:T;src:url(title-bold.ttf);font-display:swap}
+@font-face{font-family:T;src:url(title-bold.ttf);font-display:swap}@font-face{font-family:H;src:url(hand.ttf);font-display:swap}
 :root{--ink:#1d2430;--green:#1c5d4c;--pale:#e7f1ed;--line:#b9c8c2;--red:#c4281b;--yellow:#ffe27a;--mute:#56625e;--c:var(--green)}
 *{box-sizing:border-box}body{margin:0;font:17px/1.6 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:#fff;word-break:keep-all;overflow-wrap:break-word}
 .urgent{--c:var(--red)}[hidden]{display:none!important}p{margin:0}a{color:inherit}
@@ -39,3 +39,5 @@ main footer{margin-top:40px;font-size:14px;color:var(--mute);border-top:1px soli
 
 .docs{list-style:none;padding:0;margin:0}.docs li{padding:12px 0;border-bottom:1px solid var(--line)}.docs .doc{display:block;font-size:18px;font-weight:700;line-height:1.4;padding:3px 0}.docs a.doc{color:var(--green);text-underline-offset:3px}.docs p{font-size:15px;color:var(--mute)}.docs .in a{display:inline-block;padding:5px 6px;color:var(--ink)}
 .lib .find{display:block;margin-top:14px}.find select{width:100%;font:inherit;font-weight:400;font-size:17px;padding:10px 12px;border:1.5px solid #7d8c86;border-radius:4px;background:#fff;color:var(--ink)}.now1{background:var(--pale);padding:14px 16px 16px}.now1 h2{margin:0 0 10px}.now1 button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}.go2 a+a{margin-left:22px}
+
+.hand{font-family:H,"Noto Sans KR",sans-serif;font-size:1.4em;line-height:1.4}
