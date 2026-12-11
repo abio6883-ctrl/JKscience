@@ -49,3 +49,9 @@ main footer{margin-top:40px;font-size:14px;color:var(--mute);border-top:1px soli
 .tools b{display:block;font-size:1.05em}
 .tools span{display:block;font-size:.85em;color:#1c5d4c;margin-bottom:2px}
 .tools p{margin:0;line-height:1.5}
+/* 따라 하는 연습 프로그램 */
+.progbig{display:block;margin:16px 0 8px;border:1px solid #cfdcd6;border-radius:14px;overflow:hidden;text-decoration:none;color:#fff;background:#1c5d4c;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.progbig img{display:block;width:100%}
+.progbig span{display:block;padding:12px 16px;font-weight:700;font-size:1.1em}
+.psteps{padding-left:1.3em}.psteps li{margin:6px 0;line-height:1.5}
+ul.guides{padding-left:1.2em}ul.guides li{margin:6px 0}
