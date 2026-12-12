@@ -654,6 +654,75 @@ button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .mk .nx-srch .inp{height:20px}
 .roadmap{grid-template-columns:repeat(5,1fr)!important}.roadmap .road:nth-child(5n):after{display:none}
 @media (max-width:700px){.roadmap{grid-template-columns:repeat(2,1fr)!important}}
+/* ===== 따라 하기 플레이어 ===== */
+.step{grid-template-columns:1fr!important;gap:18px}
+.player{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;background:#EEF2FA;border-radius:18px;padding:14px;border:1px solid #DCE3F3}
+.pmap{background:#fff;border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;min-height:0;border:1px solid #E3E8F5}
+.pmap h5{font-size:13px;color:var(--sub);letter-spacing:.06em;margin:0 6px 8px;font-weight:800}
+.pmap ol{list-style:none;margin:0;padding:0;overflow-y:auto;max-height:560px;position:relative}
+.pmap li{display:flex;gap:9px;align-items:flex-start;padding:8px 8px;border-radius:10px;cursor:pointer;font-size:13.5px;line-height:1.35;color:var(--ink);font-weight:600;transition:background .2s;margin-bottom:2px}
+.pmap li:hover{background:var(--sky)}
+.pmap .pn{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-family:var(--disp);font-size:13px;background:#EEF1FA;color:var(--sub)}
+.pmap li.done .pn{background:var(--mint);color:#fff}
+.pmap li.on{background:linear-gradient(90deg,#E6FAF2,#F4FCF8);box-shadow:inset 3px 0 0 var(--mint);color:var(--navy);font-weight:800}
+.pmap li.on .pn{background:#0FA97A;color:#fff;box-shadow:0 0 0 3px rgba(32,201,151,.25)}
+.pmain{min-width:0;display:flex;flex-direction:column;gap:10px}
+.ptop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pstep{font-family:var(--disp);font-size:17px;color:#fff;background:var(--navy);padding:5px 14px;border-radius:999px}
+.pmode{font-size:13.5px;font-weight:800;color:var(--blue);background:#fff;border:1.5px solid #CBD6F5;padding:4px 12px;border-radius:999px}
+.pmode.t{color:#8A5A00;background:#FFF6D6;border-color:#FFD43B}
+.pgap{flex:1}
+.ptop button{font-size:14px;font-weight:800;padding:7px 12px;border-radius:10px;background:#fff;color:var(--navy);border:1.5px solid #CBD6F5;min-height:38px}
+.pbrowser{border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(22,32,91,.14);border:1px solid #D5DCEE}
+.pbbar{display:flex;align-items:center;gap:6px;padding:7px 12px;background:linear-gradient(#F7F8FC,#ECEFF7);border-bottom:1px solid #DDE2EF;font-size:12.5px;color:var(--sub);font-weight:700}
+.pbbar i{width:11px;height:11px;border-radius:50%;background:#FF6159}.pbbar i:nth-child(2){background:#FFBD2E}.pbbar i:nth-child(3){background:#28C941;margin-right:8px}
+.pbbar span{background:#fff;border:1px solid #DDE2EF;border-radius:999px;padding:2px 14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbbar em{font-style:normal;color:#9AA3BF;font-weight:600}
+.pbrowser .mwrap{border-radius:0;box-shadow:none}
+.pbar{height:8px;border-radius:99px;background:#DCE3F3;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--mint),var(--blue2),var(--pink));transition:width .45s}
+.pcap{background:var(--navy);color:#fff;border-radius:16px;padding:12px 18px;font-size:17.5px;font-weight:700;line-height:1.5;text-align:center;min-height:52px;box-shadow:0 6px 16px rgba(22,32,91,.22)}
+.pcap b{color:var(--yellow)}
+.pcap.popin{animation:capIn .35s cubic-bezier(.2,1.3,.4,1)}
+.pcap.bad{background:#B42352}.pcap.bad b{color:#FFE27A}
+.pcap.ok{background:#0E8C66}
+.pcap .pnx{display:inline-block;margin-left:10px;font-size:13px;background:var(--yellow);color:var(--navy);padding:2px 10px;border-radius:999px;vertical-align:2px;animation:pnx 1.2s ease-in-out infinite}
+@keyframes pnx{50%{transform:translateX(4px)}}
+.pctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pctl button{font-size:15px;font-weight:800;padding:8px 14px;border-radius:11px;background:#fff;color:var(--navy);border:1.5px solid #CBD6F5;min-height:42px}
+.pctl button:disabled{opacity:.4;cursor:default}
+.pgrp{display:flex;gap:6px}
+.pplay{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important;min-width:118px}
+.pplay.paused{background:var(--orange)!important;border-color:var(--orange)!important}
+.pseg{display:flex;background:#fff;border:1.5px solid #CBD6F5;border-radius:12px;padding:3px;gap:2px}
+.pseg button{border:0;min-height:34px;padding:5px 11px;border-radius:9px;background:transparent}
+.pseg button.on{background:var(--blue);color:#fff}
+.pspd button{padding:5px 9px;font-size:14px}
+.pauto{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:var(--sub);cursor:pointer}
+.pauto input{width:18px;height:18px;accent-color:var(--blue)}
+.pnav{margin-left:auto}
+.pnext{background:linear-gradient(135deg,var(--yellow),#FFB300)!important;border-color:#E6A800!important;min-width:110px}
+.pnext.pulse{animation:pulseB 1.1s ease-in-out infinite}
+@keyframes pulseB{0%,100%{box-shadow:0 0 0 0 rgba(255,196,0,.6)}50%{box-shadow:0 0 0 8px rgba(255,196,0,0)}}
+.player.trymode{background:#FFF8E1;border-color:#FFE08A}
+.over .ovb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.over button.o2{background:#fff;box-shadow:0 6px 0 #B9C3E0}
+.bigp .bvin{width:min(98vw,1500px)}
+.bigp .player{max-height:calc(100vh - 90px);overflow:auto}
+.bigp .pmap ol{max-height:calc(100vh - 220px)}
+@media (max-width:1100px){.player{grid-template-columns:1fr}.pmap ol{display:flex;gap:4px;overflow-x:auto;max-height:none}.pmap li{flex:none;max-width:200px}.pmap li .pt{display:none}.pmap li.on .pt{display:inline}}
+@media (max-width:700px){.pnav{margin-left:0;width:100%}.pnav button{flex:1}.pcap{font-size:15.5px}.player{padding:8px}}
+/* 사이드 지도: 초록 번호 배지 */
+.nav-item .no{border-radius:9px}
+.nav-item.done .no{background:var(--mint)}
+.nav-item.on{background:linear-gradient(90deg,#E6FAF2,#F4FCF8);box-shadow:inset 4px 0 0 var(--mint)}
+.nav-item.on .no{background:#0FA97A;color:#fff}
+.bigp .bvin{width:auto;max-width:98vw}
+.bigp .player{max-height:none;overflow:visible;grid-template-columns:240px auto}
+.bigp .pmain{width:min(calc(98vw - 300px),calc((100vh - 380px)*760/470))}
+.bigp .pbig{display:none}
+.bigp .pcap{font-size:19px}
+@media (max-width:1100px){.bigp .player{grid-template-columns:1fr}.bigp .pmap{display:none}.bigp .pmain{width:min(96vw,calc((100vh - 240px)*760/470))}}
 
 </style>
 </head>
@@ -675,7 +744,7 @@ button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
   <nav class="side" id="side"></nav>
   <main class="main" id="main"></main>
 </div>
-<div class="pager"><button id="prev">← 이전</button><button id="next" class="next">다음 →</button></div>
+<div class="pager"><button id="prev">← 이전 장</button><button id="next" class="next">다음 장 →</button></div>
 <div class="foot">만든이 · 이재광 선생님</div>
 <canvas id="fx"></canvas>
 <script>
@@ -1179,17 +1248,17 @@ async function run(mk,seq,init,scr,mode,alive,onStep){
   for(const a of seq){
     if(!alive()) return false;
     const [t,k,v,spd]=a;
-    if(t==='say'){say(mk,k);if(mode==='demo') await wait(500*sp);}
-    else if(t==='wait'){if(mode==='demo') await wait(k*sp); else await wait(Math.min(k,500));}
+    if(t==='say'){say(mk,k);if(mode==='demo') await wait(900*sp);}
+    else if(t==='wait'){if(mode==='demo') await wait(k*1.3*sp); else await wait(Math.min(k,500));}
     else if(t==='ring'){mk.querySelectorAll('.ring').forEach(e=>e.classList.remove('ring'));const el=q(mk,k);if(el){if(ensureVis(mk,el)) await wait(mode==='demo'?450*sp:250);el.classList.add('ring');setTimeout(()=>el.classList.remove('ring'),2200);}}
     else if(t==='type'){const el=q(mk,k);if(!el) continue;el.classList.remove('dis');el.textContent='';const caret=document.createElement('span');caret.className='caret';
-      const fast=mode!=='demo',chunk=fast?Math.ceil(v.length/20):1,delay=fast?30:(spd||55);
+      const fast=mode!=='demo',chunk=fast?Math.ceil(v.length/20):1,delay=fast?30:(spd||70);
       for(let i=0;i<=v.length;i+=chunk){if(!alive()) return false;el.textContent=v.slice(0,i);el.appendChild(caret);if(i%3===0)sndKey();await wait(delay*sp);}
       el.textContent=v;}
     else if(t==='click'){
       const el=q(mk,k);if(!el) continue;
       if(ensureVis(mk,el)) await wait(mode==='demo'?450*sp:300);
-      if(mode==='demo'){moveCur(mk,el);await wait(820*sp);if(!alive()) return false;ripple(mk,el);sndClick();effect(mk,el);await wait(520*sp);}
+      if(mode==='demo'){moveCur(mk,el);await wait(1150*sp);if(!alive()) return false;ripple(mk,el);sndClick();effect(mk,el);await wait(700*sp);}
       else{
         el.classList.add('tgt');
         const ok=await new Promise(res=>{
@@ -1228,9 +1297,198 @@ function startMock(m,mode){
 let io=null;
 function observeMocks(){
   if(io) io.disconnect();
-  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const m=mocks.find(x=>'mw-'+x.id===e.target.id);if(m&&!m.played){m.played=1;startMock(m,'demo');}}}),{threshold:.55});
+  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const m=mocks.find(x=>'mw-'+x.id===e.target.id);}}),{threshold:.55});
   mocks.forEach(m=>{const w=document.getElementById('mw-'+m.id);if(w){ro.observe(w);fit(w);io.observe(w);}});
 }
+/* ===================== 따라 하기 플레이어 (한 동작씩) ===================== */
+const PL={};
+const stripT=t=>String(t||'').replace(/<[^>]+>/g,'');
+function segsOf(seq){const out=[];let cur=[];seq.forEach(a=>{if(a[0]==='say'&&cur.some(x=>x[0]==='say')){out.push(cur);cur=[];}cur.push(a);});if(cur.length) out.push(cur);return out;}
+function segTitle(sg){const s=sg.find(a=>a[0]==='say');return s?stripT(s[1]):'화면 준비';}
+function playerHTML(k,st){
+  const sg=segsOf(st.seq);
+  return `<div class="player" id="pl-${k}">
+   <aside class="pmap"><h5>이 STEP 순서</h5><ol>${sg.map((g,j)=>`<li data-j="${j}"><span class="pn">${j+1}</span><span class="pt">${segTitle(g)}</span></li>`).join('')}</ol></aside>
+   <div class="pmain">
+    <div class="ptop"><span class="pstep" id="pst-${k}">0 / ${sg.length} 동작</span><span class="pmode" id="pmd-${k}">보기 모드</span><span class="pgap"></span><button class="pbig" data-pa="big" title="크게 보기">⛶ 크게 보기</button>${st.real?`<button class="preal real" data-real="${st.real.join(',')}">📷 실제 화면 ${st.real.length}</button>`:''}</div>
+    <div class="pbrowser"><div class="pbbar"><i></i><i></i><i></i><span>업무포털 › 나이스 › 복무 <em>(연습 화면)</em></span></div>${mockHTML(k)}</div>
+    <div class="pbar"><i id="pbi-${k}"></i></div>
+    <div class="pcap" id="pc-${k}">▶ <b>[다음 →]</b>을 누를 때마다 <b>한 동작씩</b> 보여 줘요. 천천히 따라오세요!</div>
+    <div class="pctl">
+     <div class="pgrp"><button class="pplay" data-pa="play">▶ 시작</button><button data-pa="restart" title="처음부터">↺ 처음부터</button></div>
+     <div class="pseg" role="group" aria-label="모드"><button data-pa="demo" class="on">👀 보기 모드</button><button data-pa="try">🖱 따라 하기</button></div>
+     <div class="pseg pspd" role="group" aria-label="배속">${[0.5,1,1.5,2].map(v=>`<button data-sp="${v}" class="${v===1?'on':''}">${v}x</button>`).join('')}</div>
+     <label class="pauto"><input type="checkbox" data-pa="auto"> 자동 넘김</label>
+     <div class="pgrp pnav"><button data-pa="prev">← 이전</button><button class="pnext" data-pa="next">다음 →</button></div>
+    </div>
+   </div></div>`;
+}
+function plSee(p,el){
+  if(document.querySelector('.bigv')) return;
+  const w=p.mk.parentNode,top=document.querySelector('.top'),hb=top?top.getBoundingClientRect().bottom:0;
+  const r=(el||w).getBoundingClientRect();
+  if(r.top<hb+8||r.bottom>innerHeight-8) w.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});
+}
+async function pw(p,ms,tok){
+  let left=ms/p.speed*(RM?.35:1);
+  while(left>0){
+    if(p.tok!==tok) return false;
+    if(p.rush) return true;
+    if(p.paused){await wait(100);continue;}
+    const d=Math.min(left,60);await wait(d);left-=d;
+  }
+  return p.tok===tok;
+}
+function plCap(p,t,cls){p.capEl.innerHTML=t;p.capEl.className='pcap'+(cls?' '+cls:'');p.capEl.classList.remove('popin');void p.capEl.offsetWidth;p.capEl.classList.add('popin');}
+function plUpd(p){
+  const N=p.segs.length,shown=Math.max(0,Math.min(N,p.cur+1));
+  document.getElementById('pst-'+p.id).textContent=`${shown} / ${N} 동작`;
+  document.getElementById('pbi-'+p.id).style.width=(p.fin?100:Math.round(Math.max(0,p.cur)/N*100+(p.cur>=0?100/N*(p.waiting||p.fin?1:.5):0)))+'%';
+  p.el.querySelectorAll('.pmap li').forEach(li=>{const j=+li.dataset.j;li.classList.toggle('on',j===p.cur&&!p.fin);li.classList.toggle('done',j<p.cur||(p.fin)||(j===p.cur&&!!p.waiting));});
+  const on=p.el.querySelector('.pmap li.on');if(on){const ol=on.parentNode;const t=on.offsetTop-ol.offsetTop;if(t<ol.scrollTop||t>ol.scrollTop+ol.clientHeight-40) ol.scrollTop=t-40;}
+  const pb=p.el.querySelector('[data-pa="play"]');
+  pb.textContent=!p.started?'▶ 시작':p.fin?'↺ 다시 보기':p.paused?'▶ 재생':'⏸ 일시정지';
+  pb.classList.toggle('paused',p.paused);
+  p.el.querySelector('[data-pa="prev"]').disabled=p.cur<=0;
+  p.el.querySelector('.pnext').classList.toggle('pulse',!!p.waiting||(!p.started&&p.mode==='demo'));
+  p.el.querySelector('.pnext').textContent=p.mode==='try'&&p.started&&!p.fin?'도움받기 →':'다음 →';
+  document.getElementById('pmd-'+p.id).textContent=p.mode==='try'?'🖱 따라 하기 · 노란 테두리를 눌러요':'👀 보기 모드';
+  document.getElementById('pmd-'+p.id).classList.toggle('t',p.mode==='try');
+  p.el.querySelectorAll('[data-pa="demo"],[data-pa="try"]').forEach(b=>b.classList.toggle('on',b.dataset.pa===p.mode));
+  p.el.classList.toggle('trymode',p.mode==='try');
+}
+function fastApply(mk,a){
+  const [t,k,v]=a;
+  if(t==='click'){const el=q(mk,k);if(el) effect(mk,el);}
+  else if(t==='type'){const el=q(mk,k);if(el){el.classList.remove('dis');el.textContent=v;}}
+  else if(t==='say'||t==='wait'||t==='ring'){}
+  else instant(mk,a);
+}
+function plReset(p){
+  const mk=p.mk;if(mk._cancel){mk._cancel();mk._cancel=null;}
+  p.tok++;p.rush=false;p.waiting=null;p.assist=null;p.paused=false;p.fin=false;
+  setScreen(mk,p.m.scr);(p.m.init||[]).forEach(a=>instant(mk,a));
+  mk.querySelector('.over').classList.remove('show');mk.querySelectorAll('.ring,.tgt').forEach(e=>e.classList.remove('ring','tgt'));
+  mk.querySelector('.cur').classList.add('hide');mk.classList.toggle('trying',p.mode==='try');
+}
+function plIdle(p){
+  plReset(p);p.started=false;p.cur=-1;
+  plCap(p,p.mode==='try'?'🖱 <b>[▶ 시작]</b>을 누르고, <b>노란 테두리</b>가 반짝이는 곳을 직접 눌러 보세요':'▶ <b>[다음 →]</b>을 누를 때마다 <b>한 동작씩</b> 보여 줘요. 천천히 따라오세요!');
+  plUpd(p);
+}
+function waitNext(p,tok){
+  return new Promise(res=>{p.waiting=()=>{p.waiting=null;res(true);};p.mk._cancel=()=>{p.waiting=null;res(false);};plUpd(p);});
+}
+async function plSeg(p,j,tok){
+  const mk=p.mk,demo=p.mode==='demo',cur=mk.querySelector('.cur');
+  cur.style.transition=`left ${1.05/p.speed}s cubic-bezier(.45,0,.2,1),top ${1.05/p.speed}s cubic-bezier(.45,0,.2,1)`;
+  let lastSay='';
+  for(const a of p.segs[j]){
+    if(p.tok!==tok) return false;
+    const [t,k,v,spd]=a;
+    if(t==='say'){lastSay=k;plCap(p,k);if(!demo&&j===0) plSee(p);if(!await pw(p,demo?900:450,tok)) return false;}
+    else if(t==='wait'){if(!await pw(p,demo?k*1.3:Math.min(k,900),tok)) return false;}
+    else if(t==='ring'){mk.querySelectorAll('.ring').forEach(e=>e.classList.remove('ring'));const el=q(mk,k);if(el){if(ensureVis(mk,el)&&!await pw(p,450,tok)) return false;el.classList.add('ring');setTimeout(()=>el.classList.remove('ring'),2600);}}
+    else if(t==='type'){const el=q(mk,k);if(!el) continue;el.classList.remove('dis');el.textContent='';const caret=document.createElement('span');caret.className='caret';
+      const chunk=demo?1:Math.ceil(v.length/14);
+      for(let i=0;i<=v.length;i+=chunk){if(p.tok!==tok) return false;el.textContent=v.slice(0,i);el.appendChild(caret);if(i%3===0&&!p.rush)sndKey();if(!await pw(p,demo?(spd||70):40,tok)) return false;}
+      el.textContent=v;}
+    else if(t==='click'){
+      const el=q(mk,k);if(!el) continue;
+      if(ensureVis(mk,el)&&!await pw(p,450,tok)) return false;
+      if(demo){moveCur(mk,el);if(!await pw(p,1150,tok)) return false;ripple(mk,el);if(!p.rush)sndClick();effect(mk,el);if(!await pw(p,700,tok)) return false;}
+      else{
+        plSee(p,el);el.classList.add('tgt');let wrong=0;
+        const r=await new Promise(res=>{
+          const h=e=>{
+            if(p.tok!==tok){mk.removeEventListener('click',h,true);return res(false);}
+            if(e.target.closest('[data-m]')===el||el.contains(e.target)){mk.removeEventListener('click',h,true);res(true);}
+            else{wrong++;mk.classList.remove('nope');void mk.offsetWidth;mk.classList.add('nope');tone(260,.08,'sawtooth',.05);
+              plCap(p,`🙅 여기가 아니에요! <b>노란 테두리</b>가 반짝이는 곳을 눌러요${wrong>=2?' · 모르겠으면 <b>[도움받기 →]</b>':''}`,'bad');
+              el.classList.remove('tgt');void el.offsetWidth;el.classList.add('tgt');}
+          };
+          mk.addEventListener('click',h,true);
+          p.assist=()=>{mk.removeEventListener('click',h,true);res('assist');};
+          mk._cancel=()=>{mk.removeEventListener('click',h,true);res(false);};
+        });
+        p.assist=null;
+        if(!r||p.tok!==tok){el.classList.remove('tgt');return false;}
+        if(r==='assist'){p.helps++;cur.classList.remove('hide');moveCur(mk,el);await wait(600);cur.classList.add('hide');}
+        el.classList.remove('tgt');ripple(mk,el);sndClick();effect(mk,el);
+        if(wrong&&lastSay) plCap(p,lastSay);
+        if(r===true){p.good++;}
+        await wait(250);
+      }
+    }
+    else instant(mk,a);
+  }
+  return true;
+}
+async function plFrom(p,k){
+  plReset(p);const tok=p.tok;p.started=true;p.good=0;p.helps=0;
+  for(let j=0;j<k;j++) p.segs[j].forEach(a=>fastApply(p.mk,a));
+  if(p.mode==='demo'&&k>0) p.mk.querySelector('.cur').classList.add('hide');
+  for(let j=k;j<p.segs.length;j++){
+    p.cur=j;p.rush=false;plUpd(p);
+    if(!await plSeg(p,j,tok)) return;
+    if(p.tok!==tok) return;
+    if(j<p.segs.length-1){
+      if(p.mode==='demo'&&!p.auto){
+        p.capEl.insertAdjacentHTML('beforeend','<span class="pnx">다음 →</span>');
+        if(!await waitNext(p,tok)) return;
+      }else if(p.mode==='demo'){if(!await pw(p,900,tok)) return;}
+    }
+  }
+  p.fin=true;p.cur=p.segs.length-1;plUpd(p);plDone(p);
+}
+function plDone(p){
+  const mk=p.mk;mk.querySelector('.cur').classList.add('hide');
+  const ov=mk.querySelector('.over');ov.classList.add('show');
+  if(p.mode==='demo'){
+    plCap(p,'✔ 끝까지 봤어요! 이제 <b>[🖱 따라 하기]</b>로 직접 눌러 보세요');
+    ov.firstElementChild.innerHTML='<div class="ovb"><button data-o="try">🖱 따라 하기</button><button data-o="re" class="o2">↺ 다시 보기</button></div><span class="sm">보기만 하면 금방 잊어요. 한 번 직접 눌러 봐요!</span>';
+  }else{
+    const solo=!p.helps;
+    plCap(p,solo?'🎉 <b>혼자서 해냈어요!</b> STEP이 완료됐어요':`👍 끝까지 했어요! 도움 <b>${p.helps}번</b> · 이번엔 혼자서 한 번 더?`,solo?'ok':'');
+    ov.firstElementChild.innerHTML=`<div class="ovb"><button data-o="try">${solo?'🖱 한 번 더':'🖱 혼자서 다시'}</button><button data-o="re" class="o2">👀 보기 모드</button></div><span class="sm">${solo?'직접 해냈어요! 🎉':'도움 없이 끝내면 STEP이 자동으로 완료돼요'}</span>`;
+    if(solo) markStep(p.id,document.querySelector(`.checkbtn[data-k="${p.id}"]`));
+  }
+  ov.querySelector('[data-o="try"]').onclick=e=>{e.stopPropagation();p.mode='try';plFrom(p,0);};
+  ov.querySelector('[data-o="re"]').onclick=e=>{e.stopPropagation();p.mode='demo';plFrom(p,0);};
+}
+function plAct(p,a){
+  if(a==='play'){
+    if(!p.started||p.fin){plFrom(p,0);return;}
+    p.paused=!p.paused;if(!p.paused&&p.waiting) {}
+    plUpd(p);return;
+  }
+  if(a==='restart'){plFrom(p,0);return;}
+  if(a==='next'){
+    if(!p.started){plFrom(p,0);return;}
+    if(p.fin) return;
+    if(p.paused){p.paused=false;}
+    if(p.waiting){p.waiting();return;}
+    if(p.mode==='try'){if(p.assist) p.assist();return;}
+    p.rush=true;plUpd(p);return;
+  }
+  if(a==='prev'){if(p.cur>0) plFrom(p,p.cur-1);return;}
+  if(a==='demo'||a==='try'){if(p.mode===a) return;p.mode=a;if(a==='try') plFrom(p,0);else plIdle(p);return;}
+  if(a==='big'){bigView(p.id);return;}
+}
+function preparePlayers(){
+  Object.keys(PL).forEach(k=>delete PL[k]);
+  document.querySelectorAll('.player').forEach(el=>{
+    const id=el.id.slice(3),m=mocks.find(x=>x.id===id);if(!m) return;
+    const mk=document.getElementById('mk-'+id);
+    const p={id,m,el,mk,segs:segsOf(m.seq),cur:-1,tok:0,mode:'demo',speed:1,auto:false,paused:false,started:false,fin:false,capEl:document.getElementById('pc-'+id),good:0,helps:0};
+    PL[id]=p;m.played=1;
+    el.querySelectorAll('[data-pa]').forEach(b=>{if(b.tagName==='INPUT') b.onchange=()=>{p.auto=b.checked;if(p.auto&&p.waiting) p.waiting();};else b.onclick=()=>plAct(p,b.dataset.pa);});
+    el.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{p.speed=+b.dataset.sp;el.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b));});
+    el.querySelectorAll('.pmap li').forEach(li=>li.onclick=()=>plFrom(p,+li.dataset.j));
+    plIdle(p);
+  });
+}
+
 /* ===================== 렌더 ===================== */
 const main=document.getElementById('main');
 function stageDone(sc){
@@ -1239,7 +1497,7 @@ function stageDone(sc){
 function allDone(){return stageScenes.every(s=>S.cleared[s.id])&&S.mission>0&&S.sim>0;}
 function renderSide(){
   const side=document.getElementById('side');
-  let h='<h4>STAGE MAP</h4>';
+  let h='<h4>따라 하기 지도</h4>';
   SCENES.forEach((s,i)=>{
     const done=s.type==='stage'?!!S.cleared[s.id]:s.type==='mission'?S.mission>0:s.type==='sim'?S.sim>0:s.type==='cert'?allDone():false;
     h+=`<button class="nav-item ${i===S.scene?'on':''} ${done?'done':''}" data-i="${i}"><span class="no">${s.no}</span><span><span class="t">${s.nav}</span><br><span class="s">${s.navSub||''}</span></span><span class="ck">✅</span></button>`;
@@ -1253,7 +1511,7 @@ function stepHTML(sc,st,i){
   const k=sc.id+'-'+i,ok=!!S.steps[k];
   mocks.push({id:k,scr:st.scr,seq:st.seq,init:st.init});
   return `<section class="step ${ok?'checked':''}" id="st-${k}">
-   <div class="shot">${mockHTML(k)}<div class="mockctl"><button data-demo="${k}">▶ 동작 보기</button><button class="try" data-try="${k}">🖱 직접 눌러 보기</button><button data-big="${k}">⛶ 전체 보기</button>${st.real?`<button class="real" data-real="${st.real.join(',')}">📷 실제 화면 ${st.real.length}</button>`:''}<span class="state" id="ms-${k}"></span></div></div>
+   ${playerHTML(k,st)}
    <div class="desc"><span class="num">STEP ${i+1} / ${sc.steps.length}</span><h3>${st.title}</h3><div>${st.body}</div>
    ${st.press?`<div class="press">👉 이 순서로 누르세요: ${st.press.map(p=>`<em>${p}</em>`).join(' → ')}</div>`:''}
    ${st.tip?`<div class="tip">💡 ${st.tip}</div>`:''}${st.warn?`<div class="warn">⚠️ ${st.warn}</div>`:''}
@@ -1357,7 +1615,7 @@ function renderStage(sc){
   sc.steps.forEach((st,i)=>h+=stepHTML(sc,st,i));
   if(c.post) h+=c.post;
   sc.quiz.forEach((qq,i)=>h+=quizHTML(sc.id+'-'+i,qq,i,sc.quiz.length));
-  h+=`<div class="progress-note" id="pn">${stageDone(sc)?'🎉 이 스테이지를 모두 깼어요! 오른쪽 아래 [다음 →]으로 가요.':(sc.steps.length?'모든 STEP의 [✅ 했어요!](또는 직접 눌러 보기 성공)와 ':'')+'퀴즈를 마치면 <b>STAGE CLEAR!</b>'}</div>`;
+  h+=`<div class="progress-note" id="pn">${stageDone(sc)?'🎉 이 스테이지를 모두 깼어요! 화면 오른쪽 아래 [다음 장 →]으로 가요.':(sc.steps.length?'모든 STEP의 [✅ 했어요!](또는 따라 하기 성공)와 ':'')+'퀴즈를 마치면 <b>STAGE CLEAR!</b>'}</div>`;
   return h;
 }
 const qOrder={};
@@ -1379,8 +1637,8 @@ function renderIntro(){
    <div class="paper" aria-hidden="true"><div class="ph">근 무 상 황 부</div><div style="font-size:12.5px">성명  홍○○ (00중학교)<br>종별  <span id="pt"></span></div><div class="ln" id="pb" style="margin-top:6px;min-height:150px"></div>
     <div class="sig"><span>신청<b>홍○○</b></span><span>결재<b>김○○</b></span></div><div class="stamp">결재<br>완결</div></div></div>
    <div class="roadmap">${road.map((r,i)=>`<div class="road" style="animation-delay:${.15+i*.08}s"><div class="ic">${r[0]}</div><b>${r[1]}</b><small>${r[2]}</small></div>`).join('')}</div>
-   <div class="howto"><div><b>▶ 동작 보기 · 📷 실제 화면</b>연습 화면에서 커서가 어디를 누르는지 보여 줘요. [📷 실제 화면]으로 진짜 나이스 화면(개인정보 가림)도 볼 수 있어요.</div>
-   <div><b>🖱 직접 눌러 보기</b>노란 테두리가 반짝이는 곳을 순서대로 누르면 성공! 성공하면 STEP이 자동으로 완료돼요.</div>
+   <div class="howto"><div><b>👀 보기 모드 · 한 동작씩</b>[다음 →]을 누를 때마다 커서가 한 곳씩 눌러 보여 줘요. ⏸ 일시정지, ↺ 처음부터, 0.5x~2x 배속, 자동 넘김을 고를 수 있고, 왼쪽 순서 목록을 누르면 그 동작으로 바로 가요.</div>
+   <div><b>🖱 따라 하기</b>노란 테두리가 반짝이는 곳을 내가 직접 눌러요. 틀리면 힌트가 나오고, 막히면 [도움받기 →]. 도움 없이 끝내면 STEP이 자동으로 완료돼요. [📷 실제 화면]으로 진짜 나이스 화면(개인정보 가림)도 볼 수 있어요.</div>
    <div><b>🔖 근거 · 학교 내규 확인</b>숫자와 조건마다 편람 쪽수를 달았어요. 학교마다 다른 부분은 <span class="chk">학교 내규 확인</span>으로 표시했어요.</div></div>
    <div class="src">📚 참고: 「2025 교육공무원 인사실무편람(중등)」 Ⅲ. 휴직 및 복직(p.119~256) · Ⅳ. 복무(p.259~337) · 서식(육아 휴직원 Ⅲ-64-1), 수원교육지원청 「신규·저경력 교사를 위한 학교업무안내서」 3-1~3-3 복무(p.30~37), 2026년 12월 나이스 실제 화면(이름·소속·전화번호·사용자ID·임용일 등 개인정보는 지우고 00중학교 · 홍○○로 바꿈)<br>※ 연습 화면은 실제 화면을 보고 다시 그린 화면이에요. 특별휴가 세부 항목 이름, 초과근무 신청 창, 육아시간 신청 메뉴처럼 일부는 실제와 조금 다를 수 있어요. 수당·여비 금액은 2026년 기준이라 2027년에는 바뀔 수 있어요.</div>`;
 }
@@ -1490,7 +1748,7 @@ function render(){
   else if(sc.type==='faq') h=renderFaq();
   else if(sc.type==='cert') h=renderCert();
   main.innerHTML=`<div class="scene ${lastDir<0?'rev':''}">${h}</div>`;
-  renderSide();bind();hud();observeMocks();
+  renderSide();bind();hud();observeMocks();preparePlayers();
   if(sc.type==='intro') introAnim();
   if(sc.type==='sim') bindSim();
   if(sc.type==='mission'){const mk=document.getElementById('mk-mission');setScreen(mk,'home');say(mk,'[🚀 미션 시작]을 누르면 시간이 흘러요!');const m=mocks.find(x=>x.id==='mission');if(m) m.played=1;}
@@ -1590,23 +1848,24 @@ function bind(){
   };
 }
 function bigView(id){
-  const w=document.getElementById('mw-'+id);if(!w) return;
-  const home=w.parentNode,nx=w.nextSibling,mission=id==='mission';
-  const d=document.createElement('div');d.className='bigv';
-  d.innerHTML=`<div class="bvin"><div class="bvbar"><b>⛶ 연습 화면 전체 보기</b><button data-a="demo">▶ ${mission?'정답 동작 보기':'동작 보기'}</button><button class="try" data-a="try">${mission?'🚀 미션 시작':'🖱 직접 눌러 보기'}</button><button data-a="x">✕ 닫기 (Esc)</button></div></div>`;
-  document.body.appendChild(d);d.firstElementChild.appendChild(w);fit(w);
-  const close=()=>{home.insertBefore(w,nx);d.remove();fit(w);removeEventListener('keydown',esc);};
+  const mission=id==='mission';
+  const w=document.getElementById(mission?'mw-mission':'pl-'+id);if(!w) return;
+  const home=w.parentNode,nx=w.nextSibling;
+  const d=document.createElement('div');d.className='bigv'+(mission?'':' bigp');
+  d.innerHTML=`<div class="bvin"><div class="bvbar"><b>⛶ 연습 화면 크게 보기</b>${mission?'<button data-a="demo">▶ 정답 동작 보기</button><button class="try" data-a="try">🚀 미션 시작</button>':''}<button data-a="x">✕ 닫기 (Esc)</button></div></div>`;
+  document.body.appendChild(d);d.firstElementChild.appendChild(w);
+  const mw=mission?w:w.querySelector('.mwrap');fit(mw);
+  const close=()=>{home.insertBefore(w,nx);d.remove();fit(mw);removeEventListener('keydown',esc);};
   const esc=e=>{if(e.key==='Escape') close();};addEventListener('keydown',esc);
   d.querySelector('[data-a="x"]').onclick=close;
-  d.querySelector('[data-a="demo"]').onclick=()=>main.querySelector(`[data-demo="${id}"]`).click();
-  d.querySelector('[data-a="try"]').onclick=()=>mission?startMission():main.querySelector(`[data-try="${id}"]`).click();
+  if(mission){d.querySelector('[data-a="demo"]').onclick=()=>main.querySelector('[data-demo="mission"]').click();d.querySelector('[data-a="try"]').onclick=startMission;}
   d.onclick=e=>{if(e.target===d) close();};
 }
 function getQuiz(k){const i=k.lastIndexOf('-');return SCENES.find(s=>s.id===k.slice(0,i)).quiz[+k.slice(i+1)];}
 function checkClear(){
   const sc=SCENES[S.scene];if(sc.type!=='stage'||S.cleared[sc.id]||!stageDone(sc)) return;
   S.cleared[sc.id]=1;S.xp+=60;save();hud(true);renderSide();
-  const pn=document.getElementById('pn');if(pn) pn.innerHTML='🎉 이 스테이지를 모두 깼어요! 오른쪽 아래 [다음 →]으로 가요.';
+  const pn=document.getElementById('pn');if(pn) pn.innerHTML='🎉 이 스테이지를 모두 깼어요! 화면 오른쪽 아래 [다음 장 →]으로 가요.';
   setTimeout(()=>{
     sndClear();confetti(180);
     const d=document.createElement('div');d.className='clear-pop';
