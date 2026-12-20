@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>지구와 달의 운동 쇼츠 스튜디오</title>
+<style>
+body{margin:0;background:#111;color:#ddd;font-family:"Malgun Gothic",sans-serif}
+#cv{width:405px;height:720px;display:block;background:#000}
+#log{font-size:13px;color:#9f9;padding:6px}
+#lab{position:absolute;left:-4000px;top:0;width:1400px;height:1000px;border:0}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="log">불러오는 중…</div>
+<iframe id="lab" src="/index.html"></iframe>
+<script src="common.js"></script>
+<script src="em.js"></script>
+<script src="figs.js"></script>
+<script>
+'use strict';
+const W = 1080, H = 1920, FPS = 30;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+setCtx(ctx);
+Object.assign(OVS, { callSize: 48, callH: 84, tapScale: 1.4, topLimit: 470, rightPad: 120 });
+const URL_LAB = 'abio6883-ctrl.github.io/JKscience/earth-moon-motion';
+const MUSIC = { bpm: 110, chords: [[48, [60, 64, 67, 72]], [45, [57, 60, 64, 69]], [41, [57, 60, 65, 69]], [43, [55, 59, 62, 67]]] };
+// 화면 배치 (쇼츠 UI가 가리는 아래 400px·오른쪽 140px을 피한다)
+const PANEL = { x: 50, y: 470, w: 890, h: 640 }, P0 = PANEL;
+function pill(s, x, y, size, fg, bg) { C.font = `900 ${size}px ${FONT}`; const w = C.measureText(s).width + size * 1.2, h = size * 1.7; rr(x - w / 2, y - h / 2, w, h, h / 2); C.fillStyle = bg; C.fill(); txt(s, x, y + size * .36, size, fg, 900, 'center'); }
+function stamp(lt, at, x, y, e) { const a = pop(lt, at, .4); if (a <= 0) return; popAt(a, x, y, () => emo(e, 0, 40, 130)); }
+const FW = 890, F340 = FW * 340 / 520, F300 = FW * 300 / 520;
+const DEF = {
+  hook: { label: null,
+    async draw(lt, V, it, t) { C.fillStyle = '#05070f'; C.fillRect(P0.x, P0.y, P0.w, P0.h);
+      const ph = lerp(30, 180, ease(seg(lt, .3, V(.7)))); moonAt(P0.x + P0.w / 2, P0.y + P0.h / 2, 230, ph);
+      const k = seg(lt, V(.55), V(1)); if (k > 0 && k < 1) { C.save(); C.globalAlpha = Math.sin(k * Math.PI) * .8; C.fillStyle = '#3b3b48'; C.beginPath(); C.arc(lerp(P0.x - 150, P0.x + P0.w + 150, k), P0.y + P0.h / 2, 210, 0, 7); C.fill(); txt('지구 그림자?', lerp(P0.x - 150, P0.x + P0.w + 150, k), P0.y + P0.h / 2 + 16, 44, '#fff', 900, 'center'); C.restore(); } },
+    ev(s) { s.ev(0, () => { }, 'whoosh'); s.big(s.v(.6), '❓', 820, 600); s.ev(s.v(.6), () => { }, 'pop'); } },
+  model: { label: ['A · 공을 옮기기만 하면? 📱', '#93c5fd'],
+    pos: (lt, V) => 1 + Math.min(7, Math.floor(seg(lt, V(.05), V(.9)) * 7.999)),
+    async draw(lt, V, it, t) { const p = this.pos(lt, V); const w3 = 760, h3 = w3 * 340 / 520; C.fillStyle = '#e9dcc3'; C.fillRect(P0.x, P0.y, FW, h3); C.drawImage(await T3F(p), P0.x + (FW - w3) / 2, P0.y, w3, h3);
+      C.fillStyle = '#0b1020'; C.fillRect(P0.x, P0.y + h3, FW, P0.h - h3);
+      for (let k = 1; k <= 8; k++) { const cx = P0.x + 58 + (k - 1) * 110, cy = P0.y + 497 + 72; if (k <= p) moonAt(cx, cy, 40, (k - 1) * 45, '#ffd43b', '#1d1d22', true); else txt('?', cx, cy + 14, 40, '#556', 900, 'center'); } },
+    ev(s) { s.tap(s.v(.03), 800, 520); for (let i = 0; i < 8; i++) s.ev(s.v(.05) + i * (s.v(.9) - s.v(.05)) / 8 + .05, () => { }, 'pop'); } },
+  why: { label: ['그림자는 없었다!', C_Y],
+    p: (lt, V) => Math.round(lerp(0, 360, ease(seg(lt, .2, V(.95)))) / 5) * 5 % 360,
+    async draw(lt, V, it, t) { C.drawImage(await ORB(this.p(lt, V), true), P0.x, P0.y + 30, FW, F340);
+      const a = ease(seg(lt, V(.05), V(.2))); if (a > 0) { C.globalAlpha = a; stamp(lt, V(.05), P0.x + 120, P0.y + 120, '🚫'); txt('그림자 없음', P0.x + 120, P0.y + 220, 34, '#fecaca', 900, 'center'); C.globalAlpha = 1; }
+      if (lt > V(.4)) { C.globalAlpha = ease(seg(lt, V(.4), V(.5))); pill('위치에 따라 밝은 부분이 달라져요', P0.x + P0.w / 2, P0.y + P0.h - 40, 36, '#1c1917', C_Y); C.globalAlpha = 1; } },
+    ev(s) { s.ev(s.v(.05), () => { }, 'stamp'); s.ev(s.v(.4), () => { }, 'ding'); } },
+  shadow: { label: ['B · 진짜 지구 그림자 속으로! 🔴', '#fda4af'],
+    ang: (lt, V) => { const a = Math.round(lerp(200, 360, ease(seg(lt, .2, V(.45))))); return a >= 360 ? 0 : a; },
+    async draw(lt, V, it, t) { const a = this.ang(lt, V); const w4 = 720, h4 = w4 * 300 / 520; C.fillStyle = '#0b1220'; C.fillRect(P0.x, P0.y, FW, P0.h); C.drawImage(await T4F(a, 0), P0.x + (FW - w4) / 2, P0.y, w4, h4);
+      C.drawImage(await T4V(a, 0), P0.x + (FW - 480) / 2, P0.y + h4 + 10, 480, 480 * 130 / 300);
+      if (lt > V(.45)) { C.globalAlpha = ease(seg(lt, V(.45), V(.55))); pill('태양–지구–달 · 망', P0.x + P0.w / 2, P0.y + 60, 40, '#1c1917', C_Y); C.globalAlpha = 1; } },
+    ev(s) { for (let i = 1; i < 6; i++) s.ev(s.v(.45) * i / 6, () => { }, 'tick'); s.ev(s.v(.45), () => { }, 'ding'); s.call(s.v(.75), 2.4, '붉은 달!', 445, 480, '#fda4af'); s.ev(s.v(.75), () => { }, 'sparkle'); } },
+  answer: { label: ['정답!', '#86efac'],
+    async draw(lt, V, it, t) { const hh = P0.h / 2 - 12;
+      const a = pop(lt, V(.02)); if (a > 0) { C.save(); C.globalAlpha = clamp(a, 0, 1); rr(P0.x + 10, P0.y + 10, P0.w - 20, hh, 24); C.fillStyle = '#14254f'; C.fill(); moonAt(P0.x + 150, P0.y + 10 + hh / 2, 90, (t * 60) % 360 + 1);
+        txt('🌗 달 모양 변화', P0.x + 560, P0.y + 120, 46, C_MOON, 900, 'center'); txt('= 위치 때문 (위상)', P0.x + 560, P0.y + 200, 44, '#fff', 900, 'center'); C.restore(); }
+      const b = pop(lt, V(.5)); if (b > 0) { C.save(); C.globalAlpha = clamp(b, 0, 1); const y = P0.y + hh + 24; rr(P0.x + 10, y, P0.w - 20, hh, 24); C.fillStyle = '#3b1414'; C.fill(); C.beginPath(); C.arc(P0.x + 150, y + hh / 2, 90, 0, 7); C.fillStyle = C_RED; C.fill(); C.globalAlpha = .3 + .2 * Math.sin(t * 3); C.fillStyle = '#ff7a5a'; C.fill(); C.globalAlpha = clamp(b, 0, 1);
+        txt('🔴 지구 그림자가 가림', P0.x + 560, y + 120, 44, '#fda4af', 900, 'center'); txt('= 월식', P0.x + 560, y + 200, 50, '#fff', 900, 'center'); C.restore(); }
+      if (lt > V(.85)) { const p = pop(lt, V(.85), .4); popAt(p, P0.x + P0.w / 2, P0.y + P0.h / 2, () => pill('그림자 때문 아님!', 0, 0, 54, '#1c1917', C_Y)); } },
+    ev(s) { s.ev(s.v(.02), () => { }, 'pop'); s.ev(s.v(.5), () => { }, 'pop'); s.ev(s.v(.85), () => { }, 'stamp'); } },
+  cta: { label: null,
+    async draw(lt, V, it, t) {
+      popAt(back(lt / .6), P0.x + P0.w / 2, P0.y + P0.h / 2, () => {
+        rr(-430, -300, 860, 600, 40); C.fillStyle = '#121638'; C.fill(); C.strokeStyle = '#facc15'; C.lineWidth = 5; C.stroke();
+        emo('📸', 0, -120, 150); stroked('달을 직접 찍어 봐!', 0, 20, 68, C_Y, 'center', 0);
+        txt('지구와 달의 운동 가상실험실', 0, 100, 40, '#e0e7ff', 800, 'center');
+        txt('abio6883-ctrl.github.io/JKscience', 0, 180, 32, '#fef9c3', 700, 'center', MONO);
+        txt('/earth-moon-motion', 0, 228, 32, '#fef9c3', 700, 'center', MONO); });
+      const b = ease((lt - .9) / .5); C.globalAlpha = b; rr(150, 1150, 680, 110, 55); C.fillStyle = '#16a34a'; C.fill(); txt('👇 고정 댓글에 주소!', 490, 1225, 56, '#fff', 900, 'center'); C.globalAlpha = 1;
+    },
+    ev(s) { s.ev(0, () => { }, 'whoosh'); s.ev(.9, () => { }, 'pop'); s.ev(s.v(.2), () => { }, 'click'); } }
+};
+let SCN, ITEMS = [], TOTAL = 0, EV = [], OV = [], AUD = {};
+function buildTimeline() {
+  let t = 0; ITEMS = []; EV = []; OV = [];
+  for (const sc of SCN.scenes) {
+    const lead = sc.key === 'hook' ? 0.4 : 0.25, vd = AUD[sc.key].duration, dur = lead + vd + ({ cta: 2.6, shadow: 1.6, model: 1.4, answer: 1.2, why: .9 }[sc.key] || 0.6);
+    const def = DEF[sc.key], it = { type: 'scene', t, dur, sc, def, vt: t + lead, vd }; ITEMS.push(it);
+    const P = (x, y) => [PANEL.x + x, PANEL.y + y];
+    const t0 = t;
+    const S = {
+      v: f => lead + f * vd,
+      ev: (r, fn, sfx) => EV.push({ t: t0 + r, fn, sfx }),
+      tap: (r, x, y) => { const [px, py] = P(x, y); OV.push({ type: 'tap', t0: t0 + r, d: .7, x: px, y: py }); },
+      call: (r, d, text, x, y, color) => { const [px, py] = P(x, y); OV.push({ type: 'call', t0: t0 + r, d, text, x: px, y: py, color }); },
+      spot: (r, d, rect) => OV.push({ type: 'spot', t0: t0 + r, d, rect }),
+      big: (r, s, x, y) => OV.push({ type: 'big', t0: t0 + r, d: dur - r, s, x, y })
+    };
+    def.ev(S); t += dur;
+  }
+  TOTAL = t; EV.sort((a, b) => a.t - b.t);
+}
+let lastT = -1; function resetLab() { }
+function hookTop(t) {
+  C.fillStyle = 'rgba(6,8,28,.55)'; rr(40, 150, 900, 280, 40); C.fill();
+  stroked('달 모양이 바뀌는 건', 490, 265, 84, '#fff', 'center', 14); stroked('지구 그림자 때문? 🌗', 490, 385, 80, C_Y, 'center', 14);
+  C.fillStyle = '#1e2448'; rr(60, 116, 860, 14, 7); C.fill(); const pg = C.createLinearGradient(60, 0, 920, 0); pg.addColorStop(0, '#2563eb'); pg.addColorStop(1, '#14b8a6'); C.fillStyle = pg; rr(60, 116, Math.max(14, 860 * clamp(t / TOTAL, 0, 1)), 14, 7); C.fill();
+  txt('🌏 중1 과학 · 지구와 달의 운동', 60, 92, 32, '#c7d2fe', 800);
+}
+function label(it, lt) {
+  const l = it.def.label; if (!l) return; const a = back(lt / .45); if (a <= 0) return;
+  popAt(a, 490, 1205, () => { C.font = `900 56px ${FONT}`; const w = C.measureText(l[0]).width + 90; rr(-w / 2, -56, w, 112, 56); C.fillStyle = 'rgba(6,8,28,.9)'; C.fill(); C.strokeStyle = l[1]; C.lineWidth = 5; C.stroke(); txt(l[0], 0, 20, 56, l[1], 900, 'center'); });
+}
+function subtitle(it, t) {
+  const lt = t - it.vt; if (lt < -0.2 || lt > it.vd + 0.3) return;
+  const chunks = it.chunks || (it.chunks = splitChunks(it.sc.text, 26)); const cur = chunkAt(chunks, lt, it.vd);
+  C.font = `800 54px ${FONT}`; const lines = wrap(cur, 840); const h = lines.length * 72 + 36, w = Math.max(...lines.map(x => C.measureText(x).width)) + 70;
+  const y0 = 1330; rr(490 - w / 2, y0, w, h, 30); C.fillStyle = 'rgba(6,8,24,.9)'; C.fill(); C.strokeStyle = 'rgba(250,204,21,.6)'; C.lineWidth = 3; C.stroke();
+  lines.forEach((l, i) => txt(l, 490, y0 + 70 + i * 72, 54, '#fff', 800, 'center'));
+}
+function itemAt(t) { let it = ITEMS[0]; for (const x of ITEMS) if (x.t <= t) it = x; return it; }
+async function render(t) {
+  const it = itemAt(t), lt = t - it.t, V = f => (it.vt - it.t) + f * it.vd;
+  starBg(t);
+  spacePanel(PANEL.x, PANEL.y, PANEL.w, PANEL.h);
+  C.save(); rr(PANEL.x, PANEL.y, PANEL.w, PANEL.h, 24); C.clip(); await it.def.draw(lt, V, it, t); C.restore();
+  hookTop(t); label(it, lt); drawOverlays(t); subtitle(it, t);
+  txt('Made by Lee Jae Kwang', 930, 1500, 24, 'rgba(200,210,240,.55)', 700, 'right');
+  if (lt < .2 && it.sc.key !== 'hook') { C.fillStyle = `rgba(255,255,255,${1 - lt / .2})`; C.fillRect(0, 0, W, H); }
+}
+window.snapTo = async t => { await window.ready; await render(t); };
+window.ready = (async () => {
+  SCN = await (await fetch('shorts_scenes.json')).json();
+  const ac = new AudioContext({ sampleRate: 48000 });
+  for (const s of SCN.scenes) AUD[s.key] = await ac.decodeAudioData(await (await fetch('audio_s/' + s.key + '.mp3')).arrayBuffer());
+  ac.close();
+  await prepEmLab();
+  buildTimeline();
+  log('준비 완료 · 총 ' + TOTAL.toFixed(1) + '초');
+  return true;
+})().catch(e => { log('오류: ' + e.message); console.error(e); throw e; });
+</script>
+</body></html>
