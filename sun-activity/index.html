@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>태양의 활동 가상실험실 | 중1 Ⅶ. 태양계</title>
+<style>
+:root{
+  --bg1:#0b1033; --bg2:#141a4d; --ink:#1d2147; --ink2:#5b6088; --line:#e3e6f3;
+  --card:#ffffff; --soft:#f3f5fc;
+  --color-primary:#4b5cf0; --color-primary-dark:#3241c4;
+  --gold:#ffcc3d; --gold-d:#e0a400; --teal:#11a8a0; --orange:#f08a24;
+  --color-success:#12a874; --color-error:#e03131; --color-text:#1d2147; --color-text-light:#6b7096;
+  --r:18px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;overflow:hidden;}
+body{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,-apple-system,sans-serif;color:var(--ink);
+  background:radial-gradient(1200px 700px at 80% -10%,#2a2f7a 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#3a1f5e 0%,transparent 60%),linear-gradient(160deg,var(--bg1),var(--bg2));
+  -webkit-tap-highlight-color:transparent;}
+#skyBg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+#app{position:relative;z-index:1;height:100vh;height:100dvh;max-width:1280px;margin:0 auto;padding:6px 14px 2px;display:flex;flex-direction:column;overflow:hidden;}
+button{font-family:inherit;}
+/* 상단 바 */
+.topbar{flex:none;display:flex;align-items:center;gap:10px;padding:4px 0 8px;color:#fff;}
+.brand{font-weight:900;font-size:18px;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.brand small{font-weight:700;opacity:.7;font-size:12px;}
+.steps{flex:1;display:flex;gap:4px;justify-content:center;min-width:0;}
+.step-dot{border:none;background:rgba(255,255,255,.1);color:#cfd3ff;border-radius:12px;padding:5px 10px;font-weight:800;font-size:13px;display:flex;align-items:center;gap:5px;cursor:pointer;min-height:40px;white-space:nowrap;}
+.step-dot i{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;}
+.step-dot.done i{background:var(--color-success);color:#fff;}
+.step-dot.active{background:var(--gold);color:#2a2100;}
+.step-dot.active i{background:#2a2100;color:var(--gold);}
+.icon-btn{border:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer;flex:none;}
+body.pen-on #penBtn{background:var(--gold);}
+@media (max-width:900px){ .step-dot span{display:none;} .brand small{display:none;} }
+@media (max-width:560px){ .brand{font-size:15px;} .brand .bt{display:none;} }
+footer{flex:none;text-align:center;color:rgba(255,255,255,.55);font-size:11px;padding:2px 0;}
+/* 화면/쪽 */
+.screen{display:none;}
+.screen.active{flex:1;min-height:0;display:flex;flex-direction:column;}
+.pages{flex:1;min-height:0;position:relative;}
+.page{position:absolute;inset:0;display:none;overflow:hidden;}
+.page.active{display:block;animation:riseIn .38s both;}
+.page.scrolly{overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.fit{transform-origin:top center;width:100%;}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.pager{flex:none;display:flex;align-items:center;gap:10px;padding:6px 0 2px;}
+.pager .pg-mid{flex:1;display:flex;justify-content:center;gap:7px;flex-wrap:wrap;align-items:center;}
+.pager .dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3);border:none;padding:0;cursor:pointer;transition:all .2s;}
+.pager .dot.on{width:30px;border-radius:8px;background:var(--gold);}
+.pager .pg-lbl{font-weight:800;color:#cfd3ff;font-size:14px;}
+/* 카드·버튼 */
+.card{background:var(--card);border-radius:var(--r);padding:14px 16px;box-shadow:0 8px 26px rgba(5,8,40,.35);margin-bottom:10px;}
+.card.dark{background:#141947;color:#eef0ff;border:1px solid rgba(255,255,255,.12);}
+.card.soft{background:var(--soft);box-shadow:none;}
+.pad-s{padding:10px 12px;}
+h1,h2,h3{margin:0 0 8px;line-height:1.3;}
+h2{font-size:21px;} h3{font-size:17px;}
+p{margin:4px 0;line-height:1.6;}
+.muted{color:var(--ink2);font-size:14px;}
+.btn{position:relative;overflow:hidden;border:none;border-radius:14px;background:var(--color-primary);color:#fff;font-weight:800;font-size:16px;padding:10px 18px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 var(--color-primary-dark);transition:transform .1s;}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--color-primary-dark);}
+.btn.secondary{background:#e9ecfb;color:#33397a;box-shadow:0 4px 0 #c8cdec;}
+.btn.gold{background:var(--gold);color:#2a2100;box-shadow:0 4px 0 var(--gold-d);}
+.btn.sm{min-height:42px;padding:7px 12px;font-size:14px;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn.on{background:#2a2f7a;box-shadow:0 4px 0 #161a52;}
+.pager .btn{min-height:46px;}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out;pointer-events:none;}
+@keyframes rip{to{transform:scale(2.4);opacity:0;}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.row.center{justify-content:center;}
+.chip{border:2px solid #d9ddf3;background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:15px;min-height:44px;cursor:pointer;color:#33397a;}
+.chip.on{background:var(--color-primary);color:#fff;border-color:var(--color-primary);}
+.chip.ok{background:#e6f8ef;border-color:var(--color-success);color:#0b6e4b;}
+.chip.no{background:#fdecec;border-color:var(--color-error);color:#a51d1d;}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800;background:#eef0ff;color:#3a3f8f;margin:2px 3px 2px 0;}
+.badge.gold{background:#fff3c4;color:#6b4e00;}
+.badge.ext{background:#ffe7d1;color:#a14b00;}
+.badge.sup{background:#e2f6f4;color:#0b6e68;}
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start;}
+.two>.col{min-width:0;}
+.two.even{grid-template-columns:1fr 1fr;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+textarea,input[type=text],select{font-family:inherit;font-size:15px;border:2px solid #d9ddf3;border-radius:12px;padding:8px 10px;width:100%;background:#fbfcff;color:var(--ink);}
+textarea{min-height:56px;resize:vertical;}
+select{min-height:44px;width:auto;}
+.saved{font-size:12px;color:var(--color-success);font-weight:800;margin-left:6px;}
+.ansbox{background:#eefaf3;border-left:4px solid var(--color-success);border-radius:10px;padding:8px 12px;margin-top:6px;font-size:14.5px;}
+.hidden{display:none !important;}
+input[type=range]{width:100%;height:44px;accent-color:var(--color-primary);}
+.slider-row{display:flex;align-items:center;gap:10px;}
+.slider-row label{font-weight:800;white-space:nowrap;font-size:15px;}
+.slider-row b{min-width:76px;text-align:right;font-size:16px;color:var(--color-primary-dark);}
+.fig svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 330px);margin:0 auto;}
+.fig.tall svg{max-height:calc(100dvh - 300px);}
+.fig canvas{display:block;width:100%;border-radius:14px;}
+@media (orientation:portrait){ .two,.two.even,.g2c{grid-template-columns:1fr;} .fig svg{max-height:34dvh;} .fig.tall svg{max-height:38dvh;} }
+.cap{background:#fff7d6;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.55;margin:6px 0;border-left:4px solid var(--gold);}
+.cap.blue{background:#eef1ff;border-left-color:var(--color-primary);}
+.cap.green{background:#e8f8f0;border-left-color:var(--color-success);}
+.cap.red{background:#fdecec;border-left-color:var(--color-error);}
+table.rec{border-collapse:collapse;width:100%;font-size:14.5px;}
+table.rec th,table.rec td{border:1.5px solid #d9ddf3;padding:6px 6px;text-align:center;}
+table.rec th{background:#eef0ff;font-weight:800;}
+table.rec td.fill{background:#fffbe6;font-weight:800;color:#5a4300;}
+/* 도입 */
+.hero-title{color:#fff;}
+.hero-title h1{font-size:clamp(28px,3.6vw,42px);margin:4px 0 6px;letter-spacing:-.5px;}
+.hero-title h1 em{font-style:normal;color:var(--gold);}
+.hero-title .lead{color:#d9dcff;font-size:16px;}
+.goal-list{list-style:none;padding:0;margin:8px 0;counter-reset:g;}
+.goal-list li{counter-increment:g;position:relative;background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:7px 12px 7px 44px;margin-bottom:6px;font-size:15px;font-weight:600;}
+.goal-list li::before{content:counter(g);position:absolute;left:10px;top:7px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#2a2100;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.flow{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0;}
+.flow span{background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:5px 9px;font-size:13px;font-weight:800;}
+.chasi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0;}
+.chasi div{background:rgba(255,204,61,.13);border:1px solid rgba(255,204,61,.4);color:#ffe9a8;border-radius:10px;padding:6px 8px;font-size:12.5px;font-weight:700;line-height:1.4;}
+.chasi b{color:var(--gold);display:block;font-size:13px;}
+#heroCv{width:100%;height:auto;aspect-ratio:4/3;max-height:calc(100dvh - 200px);border-radius:22px;display:block;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.4);}
+@media (orientation:portrait){ #heroCv{max-height:30dvh;aspect-ratio:16/9;} }
+/* 개념 */
+.core{background:linear-gradient(135deg,#ffe58a,#ffcc3d);border-radius:var(--r);padding:12px 16px;margin-bottom:10px;color:#3b2c00;box-shadow:0 8px 24px rgba(0,0,0,.3);}
+.core h3{margin:0 0 4px;font-size:16px;}
+.core p{font-size:16.5px;font-weight:700;margin:0;}
+.c-head{display:flex;align-items:center;gap:10px;margin:0 0 8px;}
+.c-head .num{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#6a7bff,#3241c4);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none;font-size:17px;}
+.c-head h3{margin:0;font-size:20px;}
+.c-text p{font-size:16px;}
+.c-text .key{background:#fff3c4;border-radius:6px;padding:0 4px;font-weight:800;}
+.myth-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.myth{background:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;position:relative;min-height:120px;box-shadow:0 6px 18px rgba(0,0,0,.25);}
+.myth .no{color:#b42318;font-weight:800;font-size:15px;}
+.myth .yes{color:#0b6e4b;font-weight:800;font-size:15px;margin-top:6px;display:none;}
+.myth.open .yes{display:block;animation:riseIn .3s both;}
+.myth .src{font-size:12px;color:var(--ink2);display:none;}
+.myth.open .src{display:block;}
+.myth .tapme{font-size:12px;color:var(--ink2);margin-top:6px;}
+.myth.open .tapme{display:none;}
+@media (orientation:portrait){ .myth-grid{grid-template-columns:repeat(2,1fr);} }
+/* 탐구 */
+.tabs{flex:none;display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{border:none;border-radius:12px;padding:8px 11px;font-weight:800;font-size:14px;background:rgba(255,255,255,.12);color:#dfe2ff;cursor:pointer;white-space:nowrap;min-height:44px;}
+.tab.on{background:#fff;color:var(--color-primary-dark);box-shadow:0 3px 0 rgba(0,0,0,.25);}
+.tab .tn{display:inline-block;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.18);font-size:12px;line-height:20px;text-align:center;margin-right:4px;}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px;padding-bottom:8px;border-bottom:2px solid var(--line);}
+.subtabs button{border:none;border-radius:12px;padding:8px 12px;font-size:14.5px;font-weight:800;background:#eef1f8;color:#5a5f80;min-height:44px;cursor:pointer;}
+.subtabs button.on{background:var(--color-primary);color:#fff;box-shadow:0 3px 0 var(--color-primary-dark);}
+.subpane{display:none;}
+.subpane.on{display:block;animation:riseIn .3s both;}
+.lab-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;color:#fff;}
+.lab-title h2{margin:0;font-size:19px;}
+.lab-title .badge{margin:0;}
+.readout{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0;}
+.readout div{flex:1;min-width:100px;background:#f3f5fc;border-radius:12px;padding:6px 10px;text-align:center;}
+.readout small{display:block;color:var(--ink2);font-weight:700;font-size:12.5px;}
+.readout b{font-size:21px;color:var(--color-primary-dark);}
+.steps-list{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 8px;}
+.steps-list span{flex:1;min-width:90px;font-size:13px;font-weight:800;padding:6px 8px;border-radius:10px;background:#eef0f8;color:#7a7fa3;text-align:center;}
+.steps-list span.now{background:var(--gold);color:#2a2100;}
+.steps-list span.done{background:#e6f8ef;color:#0b6e4b;}
+details.ext{background:#fff7ef;border:2px dashed #ffc58f;border-radius:12px;padding:6px 10px;margin:6px 0;}
+details.ext summary{font-weight:800;cursor:pointer;color:#a14b00;min-height:36px;display:flex;align-items:center;gap:6px;}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.plan-grid .card{margin:0;}
+@media (orientation:portrait){ .plan-grid{grid-template-columns:1fr;} }
+.check-item{display:flex;align-items:center;gap:10px;padding:6px 4px;font-size:15px;font-weight:600;cursor:pointer;}
+.check-item input{width:26px;height:26px;accent-color:var(--color-success);flex:none;}
+.mat{display:inline-flex;align-items:center;gap:4px;border:2px solid #d9ddf3;border-radius:12px;padding:6px 10px;margin:3px;font-weight:700;cursor:pointer;background:#fff;min-height:42px;}
+.mat.on{border-color:var(--color-success);background:#e6f8ef;}
+.mat.on::after{content:'✔';color:var(--color-success);}
+/* 스티커 */
+.stk-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;color:#fff;}
+.stk-head h2{margin:0;font-size:19px;}
+.board-tabs{display:flex;gap:6px;flex:1;flex-wrap:wrap;}
+.board-tab{border:none;border-radius:12px;padding:7px 12px;font-weight:800;font-size:14px;background:rgba(255,255,255,.14);color:#dfe2ff;min-height:42px;cursor:pointer;}
+.board-tab.on{background:#fff;color:var(--color-primary-dark);}
+.board-tab.done::after{content:' ✔';color:var(--color-success);}
+.board-tab:disabled{opacity:.45;}
+.sticker-status{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;}
+.stk-two{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;align-items:start;}
+@media (orientation:portrait){ .stk-two{grid-template-columns:1fr;} }
+.sticker-tray{display:flex;flex-wrap:wrap;gap:9px;min-height:64px;align-content:flex-start;}
+.sticker{border:none;border-radius:12px;padding:10px 13px;font-size:15.5px;font-weight:800;min-height:48px;color:#2b2d50;background:#fff7d6;box-shadow:0 3px 0 rgba(0,0,0,.14),0 4px 10px rgba(0,0,0,.08);transform:rotate(var(--tilt,0deg));transition:transform .15s,box-shadow .15s;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.sticker.c1{background:#dff1ff;} .sticker.c2{background:#ffe9d6;} .sticker.c3{background:#e8e3ff;}
+.sticker .sw{width:18px;height:18px;border-radius:50%;border:2px solid rgba(0,0,0,.25);display:inline-block;flex:none;}
+.sticker.picked{transform:rotate(0) scale(1.08);box-shadow:0 10px 20px rgba(0,0,0,.25);outline:3px solid var(--color-primary);}
+.slot{min-height:46px;min-width:84px;border:2.5px dashed #b9c4d8;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:4px;position:relative;background:rgba(255,255,255,.85);cursor:pointer;}
+.slot .sticker{transform:none;padding:6px 9px;font-size:14px;min-height:38px;box-shadow:none;}
+.slot.ready{border-color:var(--color-primary);background:#eef3ff;animation:pulse 1.2s infinite;}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(75,92,240,.25);}}
+.slot.ok{border-style:solid;border-color:var(--color-success);background:#effbf5;}
+.slot.ok::after{content:'✔';position:absolute;top:-11px;right:-8px;background:var(--color-success);color:#fff;width:22px;height:22px;border-radius:50%;font-size:13px;display:flex;align-items:center;justify-content:center;}
+.slot.no{border-style:solid;border-color:var(--color-error);background:#fff1f1;}
+.slot.no::after{content:'✖';position:absolute;top:-11px;right:-8px;background:var(--color-error);color:#fff;width:22px;height:22px;border-radius:50%;font-size:13px;display:flex;align-items:center;justify-content:center;}
+.slot .ph{font-size:12px;color:#8a90b5;font-weight:700;}
+.abs-board{position:relative;}
+.abs-board .slot{position:absolute;transform:translate(-50%,-50%);min-width:96px;}
+.stk-table{border-collapse:separate;border-spacing:5px;width:100%;}
+.stk-table th{background:#eef0ff;border-radius:10px;padding:6px;font-size:14px;}
+.stk-table td{padding:0;}
+.stk-table td.lab{background:#f6f7fd;border-radius:10px;padding:6px;font-weight:800;font-size:14px;text-align:center;}
+.stk-table .slot{min-width:0;width:100%;}
+.band{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.band .slot{min-width:0;}
+.band-arrow{height:22px;margin:4px 0;background:linear-gradient(90deg,#ff5a3c,#ff9d3c,#ffd84a,#fff3b0,#ffffff,#cfe3ff,#8fb8ff);border-radius:11px;position:relative;font-size:12px;font-weight:800;display:flex;justify-content:space-between;align-items:center;padding:0 10px;color:#3b2c00;}
+.hintbox{font-size:14px;margin-top:6px;}
+.hintbox p{margin:3px 0;background:#fff7d6;border-radius:8px;padding:4px 8px;}
+.stamp{position:absolute;right:16px;top:10px;border:5px solid var(--color-error);color:var(--color-error);font-weight:900;font-size:30px;padding:2px 14px;border-radius:12px;transform:rotate(-12deg);animation:stampIn .5s cubic-bezier(.2,1.6,.4,1) both;background:rgba(255,255,255,.85);z-index:5;}
+@keyframes stampIn{from{transform:rotate(-12deg) scale(2.4);opacity:0;}to{transform:rotate(-12deg) scale(1);opacity:1;}}
+/* 실생활 */
+.life-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.life-card{background:#fff;border-radius:16px;padding:14px;cursor:pointer;position:relative;box-shadow:0 6px 18px rgba(0,0,0,.25);min-height:130px;}
+.life-card .ic{font-size:34px;}
+.life-card h3{font-size:16px;margin:6px 0 4px;}
+.life-card p{font-size:13.5px;color:var(--ink2);margin:0;}
+.life-card.open{outline:3px solid var(--color-success);}
+.life-card.open::after{content:'✔';position:absolute;top:8px;right:12px;color:var(--color-success);font-weight:900;font-size:20px;}
+@media (orientation:portrait){ .life-grid{grid-template-columns:repeat(2,1fr);} }
+.modal{position:fixed;inset:0;z-index:800;background:rgba(5,8,40,.6);display:flex;align-items:center;justify-content:center;padding:20px;}
+.modal-box{max-width:620px;width:100%;animation:riseIn .35s both;}
+.modal-box .ic{font-size:46px;}
+/* 퀴즈 */
+.q-card{max-width:900px;margin:0 auto;}
+.q-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.q-bar{flex:1;height:12px;background:#e9ecfb;border-radius:8px;overflow:hidden;}
+.q-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--orange));width:0;transition:width .4s;}
+.q-type{font-size:12.5px;font-weight:800;color:#fff;background:var(--color-primary);border-radius:999px;padding:3px 10px;}
+.q-text{font-size:18px;font-weight:800;margin:6px 0 10px;line-height:1.5;}
+.q-fig svg{max-height:26dvh;width:auto;max-width:100%;display:block;margin:0 auto 8px;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+@media (max-width:640px){ .opts{grid-template-columns:1fr;} }
+.opt{border:2.5px solid #d9ddf3;background:#fff;border-radius:14px;padding:10px 12px;text-align:left;font-size:15.5px;font-weight:700;min-height:50px;cursor:pointer;color:var(--ink);}
+.opt.ok{border-color:var(--color-success);background:#e6f8ef;}
+.opt.ok::before{content:'✔ ';color:var(--color-success);}
+.opt.no{border-color:var(--color-error);background:#fdecec;}
+.opt.no::before{content:'✖ ';color:var(--color-error);}
+.opt:disabled{cursor:default;}
+.feedback{border-radius:12px;padding:8px 12px;margin-top:8px;font-size:15px;line-height:1.55;}
+.feedback.ok{background:#e6f8ef;} .feedback.no{background:#fdecec;}
+/* 결과 */
+.res-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media (orientation:portrait){ .res-two{grid-template-columns:1fr;} }
+.trophy{font-size:64px;text-align:center;animation:bounce 1s both;}
+@keyframes bounce{0%{transform:scale(.2);}60%{transform:scale(1.2);}100%{transform:scale(1);}}
+.stars{text-align:center;font-size:34px;}
+.stars span{filter:grayscale(1);opacity:.35;transition:all .3s;display:inline-block;}
+.stars span.on{filter:none;opacity:1;transform:scale(1.15);}
+.score{text-align:center;font-size:20px;font-weight:800;}
+.score b{font-size:50px;color:var(--color-primary-dark);}
+/* 펜 */
+#penCv{position:fixed;inset:0;z-index:700;pointer-events:none;touch-action:none;background:transparent !important;border-radius:0;}
+body.pen-on #penCv{pointer-events:auto;cursor:crosshair;}
+.pen-bar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:750;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;background:rgba(255,255,255,.97);border-radius:18px;padding:8px 10px;box-shadow:0 10px 30px rgba(0,0,0,.35);border:2px solid #dbe2f5;max-width:calc(100vw - 20px);}
+.pen-lbl{font-weight:900;color:var(--color-primary-dark);margin-right:2px;}
+.pcol{width:38px;height:38px;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 0 2px #ced4da;cursor:pointer;padding:0;font-size:11px;font-weight:900;color:#5c4b00;}
+.pcol.hl{width:auto;border-radius:12px;padding:0 8px;}
+.pcol.on{box-shadow:0 0 0 3px var(--color-primary);transform:scale(1.12);}
+.ptool{border:none;border-radius:12px;background:#eef1f8;color:#3b3f63;font-weight:800;font-size:14px;min-height:40px;padding:6px 10px;cursor:pointer;}
+.ptool.on{background:var(--color-primary);color:#fff;}
+.ptool.close{background:#fff0f0;color:#c92a2a;}
+.pen-sep{width:2px;height:28px;background:#e3e8f2;border-radius:2px;}
+/* 기타 */
+#fx{position:fixed;inset:0;z-index:900;pointer-events:none;}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-20px);background:#1d2147;color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;z-index:950;opacity:0;transition:all .3s;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.toast.show{opacity:1;transform:translateX(-50%);}
+.float-txt{position:fixed;z-index:960;font-weight:900;font-size:20px;pointer-events:none;transform:translate(-50%,0);animation:floatUp 1.2s ease-out forwards;text-shadow:0 2px 4px rgba(0,0,0,.3);}
+@keyframes floatUp{to{transform:translate(-50%,-60px);opacity:0;}}
+.tapable{cursor:pointer;}
+svg text{font-family:inherit;}
+.sel-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0;font-size:15px;font-weight:700;}
+.myth-grid{grid-template-columns:repeat(4,1fr);}
+.myth{min-height:110px;}
+@media (orientation:portrait){ .myth-grid{grid-template-columns:repeat(2,1fr);} }
+@keyframes shake{20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
+.shake{animation:shake .4s;}
+.fly{position:fixed;z-index:940;pointer-events:none;transition:transform .45s cubic-bezier(.3,1.3,.5,1),opacity .45s;}
+.combo{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:960;font-size:34px;font-weight:900;color:#ff8a3d;text-shadow:0 3px 0 #fff,0 6px 16px rgba(0,0,0,.35);pointer-events:none;animation:comboIn 1s ease-out forwards;}
+@keyframes comboIn{0%{transform:translate(-50%,-50%) scale(.3);opacity:0;}30%{transform:translate(-50%,-50%) scale(1.2);opacity:1;}100%{transform:translate(-50%,-90%) scale(1);opacity:0;}}
+.num-mark{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#ffcc3d;color:#2a2100;font-weight:900;font-size:14px;flex:none;}
+.stk-grid{display:grid;gap:7px;margin-top:8px;}
+.stk-grid .row{flex-wrap:nowrap;}
+.stk-grid .slot{flex:1;min-width:0;}
+.cls-box{border-radius:14px;padding:8px;background:#f3f5fc;}
+.cls-box h4{margin:0 0 6px;font-size:15px;text-align:center;}
+.cls-box .slot{margin-bottom:6px;min-width:0;}
+.unlock{animation:bounce .6s both;}
+.info{background:#f3f5fc;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.55;min-height:48px;}
+.info b{color:var(--color-primary-dark);}
+.flash{animation:flash .6s;}
+@keyframes flash{0%{filter:brightness(2.2) drop-shadow(0 0 8px #fff);}100%{filter:none;}}
+.hot{cursor:pointer;}
+.hot:hover{filter:brightness(1.15);}
+.basket{border:2.5px dashed #b9c4d8;border-radius:14px;min-height:70px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;background:#fbfcff;cursor:pointer;}
+.basket.ready{border-color:var(--color-primary);background:#eef3ff;animation:pulse 1.2s infinite;}
+.mini-tbl{border-collapse:collapse;width:100%;font-size:14px;}
+.mini-tbl th,.mini-tbl td{border:1.5px solid #d9ddf3;padding:5px 6px;text-align:center;}
+.mini-tbl th{background:#eef0ff;}
+.mini-tbl td.q{cursor:pointer;background:#fffbe6;font-weight:800;color:#8a6d00;}
+.mini-tbl td.q.show{background:#e6f8ef;color:#0b6e4b;}
+.cv-fig{display:block;width:100%;border-radius:14px;background:#04061c;}
+
+
+:root{ --bg1:#1a0b24; --bg2:#2a1036; --color-primary:#e8590c; --color-primary-dark:#b8440a; }
+body{background:radial-gradient(1100px 700px at 85% -10%,#7a2a1f 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#3a1f5e 0%,transparent 60%),linear-gradient(160deg,var(--bg1),var(--bg2));}
+.step-dot.active,.pager .dot.on{background:#ffb347;}
+.btn.on{background:#7a2a1f;box-shadow:0 4px 0 #4a160f;}
+#heroSvg{width:100%;height:auto;max-height:calc(100dvh - 210px);display:block;border-radius:22px;background:radial-gradient(circle at 30% 50%,#2a0f1a,#07040f 75%);box-shadow:0 0 0 2px rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.45);}
+@media (orientation:portrait){ #heroSvg{max-height:30dvh;} }
+.gran-cv{width:100%;height:auto;aspect-ratio:1;max-height:calc(100dvh - 360px);display:block;margin:0 auto;border-radius:50%;}
+@media (orientation:portrait){ .gran-cv{max-height:30dvh;} }
+.sun-cv{width:100%;height:auto;aspect-ratio:520/320;display:block;border-radius:14px;max-height:calc(100dvh - 330px);}
+@media (orientation:portrait){ .sun-cv{max-height:32dvh;} }
+.effects{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.eff{border:2px solid #e3e6f3;border-radius:12px;padding:6px;font-size:13px;font-weight:800;text-align:center;background:#f6f7fd;color:#9aa0c0;min-height:54px;cursor:pointer;}
+.eff.on{border-color:#e8590c;background:#fff1e6;color:#8a3200;animation:pulse 1.4s infinite;}
+.eff.got{outline:3px solid var(--color-success);}
+.eff .ic{font-size:20px;display:block;}
+.thermo{display:flex;gap:10px;align-items:flex-end;justify-content:center;height:150px;}
+.thermo div{width:58px;border-radius:12px 12px 6px 6px;display:flex;align-items:flex-start;justify-content:center;color:#fff;font-weight:900;font-size:13px;padding-top:6px;transition:height .6s;}
+
+</style>
+</head>
+<body>
+<canvas id="skyBg" aria-hidden="true"></canvas>
+<div id="app">
+<header class="topbar">
+  <div class="brand">☀️ <span class="bt">태양의 활동</span> <small>가상실험실</small></div>
+  <nav class="steps" id="stepIndicator" aria-label="학습 단계"></nav>
+  <button class="icon-btn" id="penBtn" aria-label="펜 쓰기" title="펜 쓰기">✏️</button>
+  <button class="icon-btn" id="soundBtn" aria-label="효과음" title="효과음 켜기/끄기">🔊</button>
+</header>
+
+<section class="screen" id="screen-intro">
+ <div class="pages" id="pg-intro">
+  <div class="page"><div class="fit">
+   <div class="two" style="align-items:center">
+    <div class="col hero-title">
+     <div><span class="badge gold">중1 과학 · Ⅶ. 태양계</span><span class="badge">교과서 236~239쪽</span><span class="badge">성취기준 [9과07-02]</span></div>
+     <h1>3. 태양의 <em>활동</em></h1>
+     <p class="lead">매끈하고 평온해 보이는 태양에서는 끊임없이 무슨 일이 일어나고 있을까? 태양을 안전하게 관측하고, 태양이 지구에 주는 영향을 추론해 봐요.</p>
+     <ul class="goal-list">
+      <li>태양의 표면에서 나타나는 현상을 설명할 수 있다.</li>
+      <li>태양의 대기에서 나타나는 현상을 설명할 수 있다.</li>
+      <li>태양의 활동이 지구에 미치는 영향을 추론할 수 있다.</li>
+     </ul>
+     <div class="flow"><span>① 도입</span><span>② 개념</span><span>③ 탐구</span><span>④ 스티커</span><span>⑤ 실생활</span><span>⑥ 개념 확인</span></div>
+     <div class="chasi" style="grid-template-columns:1fr 1fr"><div><b>1차시</b>태양의 표면과 대기<br>개념 ①~④ · 탐구 1</div><div><b>2차시</b>태양풍과 지구에 미치는 영향<br>개념 ⑤ · 탐구 2~3</div></div>
+     <div class="row" style="margin-top:8px"><button class="btn gold" id="startBtn">🚀 시작하기</button><button class="btn secondary hidden" id="resumeBtn">↩ 이어서 하기</button></div>
+    </div>
+    <div class="col"><div id="heroBox"></div>
+     <p class="muted" style="color:#f5d0c0;text-align:center;margin-top:6px">태양의 각 부분을 눌러 보세요. 오른쪽 아래의 지구까지 무엇이 날아가나요?</p></div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>💭 생각 열기</h2><span class="badge gold">정답이 없어요. 내 생각을 자유롭게!</span></div>
+   <div class="g2 g2c">
+    <div class="card"><h3>📜 “태양에 검은 점이 있다.” — 고려 시대 기록</h3><p class="muted">태양의 표면에 있는 검은 점은 무엇일까요? 돋보기를 눌러 확대해 봐요.</p>
+     <div id="thinkSun"></div>
+     <textarea data-save="think0" placeholder="태양의 검은 점은 ○○일 것이다."></textarea><button class="btn sm secondary" data-ans="ans0">예시 답안 보기</button>
+     <div class="ansbox hidden" id="ans0">태양의 표면에 있는 검은 점은 광구에서 관찰할 수 있는 흑점이다.</div></div>
+    <div class="card"><h3>🛰 태양에 더 가까이 다가가 보자</h3><p class="muted">파커 태양 탐사선은 태양의 표면보다 온도가 높은 태양의 대기에 접근해 자료를 모으고 있어요. 태양에서는 어떤 일이 일어날까요?</p>
+     <div id="thinkProbe"></div><div class="row center"><button class="btn sm" id="probeBtn">🛰 탐사선 접근시키기</button></div>
+     <textarea data-save="think1" placeholder="태양에서는 ○○ 같은 일이 일어날 것이다."></textarea><button class="btn sm secondary" data-ans="ans1">예시 답안 보기</button>
+     <div class="ansbox hidden" id="ans1">태양은 끊임없이 우주 공간으로 물질을 내보내고 있다. 태양의 표면을 살펴보면 주변보다 더 밝게 빛나는 부분이 있다. 이 부분에서는 폭발 현상이 일어나고 있을 것이다.</div></div>
+   </div>
+  </div></div>
+ </div>
+ <div class="pager" data-pages="pg-intro" data-next-label="개념으로" data-next-screen="1"></div>
+</section>
+
+<section class="screen" id="screen-concept">
+ <div class="pages" id="pg-con">
+  <div class="page"><div class="fit">
+   <div class="core"><h3>⭐ 핵심 아이디어</h3><p>태양의 표면(광구)에는 <u>쌀알 무늬와 흑점</u>이, 대기에는 <u>채층·코로나·홍염·플레어</u>가 나타난다. 태양의 활동이 활발해지면 태양풍이 강해져 <u>지구에 다양한 영향</u>을 준다.</p></div>
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">1</span><h3>광구와 쌀알 무늬</h3></div>
+     <p>우리 눈에 보이는 태양의 둥근 표면을 <span class="key">광구</span>라고 해요.</p>
+     <p>광구를 관찰하면 쌀알을 뿌려 놓은 것 같은 <b>쌀알 무늬</b>가 보여요. 쌀알 무늬는 광구 아래에서 일어나는 <b>대류</b> 현상 때문에 생겨요.</p>
+     <div class="cap">🍲 끓는 찌개처럼 뜨거운 물질이 <b>밝은 가운데</b>로 올라오고, 식은 물질이 <b>어두운 테두리</b>로 내려가요.</div>
+     <p class="muted">보충: 쌀알 무늬 하나의 지름은 약 1000 km, 평균 수명은 5분 정도예요. (지도서)</p>
+     <div class="row"><button class="chip on" data-c1="0">☀️ 태양 전체</button><button class="chip" data-c1="1">🔍 광구 확대</button><button class="chip" data-c1="2">↕ 대류 단면</button></div></div>
+    <div class="col card"><div class="fig" id="cf1"></div><canvas class="gran-cv hidden" id="granCv" width="360" height="360" aria-label="쌀알 무늬 확대"></canvas></div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">2</span><h3>흑점 — 정말 검은 점일까?</h3></div>
+     <p><b>흑점</b>은 광구에 나타나는 어두운 무늬로, <b>주변보다 온도가 낮아</b> 어둡게 보여요.</p>
+     <div class="thermo" id="thermo"><div style="height:140px;background:linear-gradient(#ffcc3d,#e8590c)">광구<br>약 6000℃</div><div style="height:95px;background:linear-gradient(#ff9d3c,#a8420a)">흑점<br>약 4000℃</div></div>
+     <div class="cap red">🔦 흑점은 실제로 어두운 것이 아니라 주변보다 온도가 낮아서 <b>상대적으로</b> 어둡게 보이는 거예요. 오른쪽 버튼으로 흑점만 떼어 봐요!</div>
+     <p>흑점의 수명·크기·모양은 다양하고, 흑점의 수는 약 <b>11년</b>을 주기로 변해요.</p></div>
+    <div class="col card"><div class="fig" id="cf2"></div><div class="row center"><button class="btn sm" id="cf2btn">✂️ 흑점만 떼어서 보기</button></div></div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">3</span><h3>태양의 대기 — 채층과 코로나</h3></div>
+     <p>태양의 대기는 광구 위에 넓게 퍼져 있어요.</p>
+     <p>• <b>채층</b>: 광구 바로 위 <b style="color:#d6336c">붉은색의 얇은</b> 대기층<br>• <b>코로나</b>: 채층 위로 멀리 뻗어 있는 <b>백색</b>의 대기층</p>
+     <div class="cap">🌑 태양의 대기는 광구에 비해 <b>어두워서</b> 평소에는 볼 수 없어요. <b>달이 광구를 완전히 가릴 때</b> 관찰할 수 있어요. 슬라이더로 달을 움직여 봐요!</div>
+     <div class="readout"><div><small>광구가 가려진 정도</small><b id="cf3p">0%</b></div><div><small>보이는 대기</small><b id="cf3v">없음</b></div></div></div>
+    <div class="col card"><div class="fig" id="cf3"></div>
+     <div class="slider-row"><label>🌑 달 위치</label><input type="range" id="cf3s" min="0" max="100" value="10"><b id="cf3sv"></b></div></div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">4</span><h3>홍염과 플레어</h3></div>
+     <p>태양의 대기에서는 홍염이나 플레어가 나타나기도 해요.</p>
+     <p>• <b>홍염</b>: 광구나 채층의 물질이 <b>불꽃처럼 코로나까지 뻗어 나가는</b> 현상. 고리 모양으로 나타나기도 해요.<br>• <b>플레어</b>: <b>흑점 부근</b>에서 일어나는 <b>강력한 폭발</b> 현상. 많은 물질과 에너지가 우주 공간으로 방출돼요.</p>
+     <div class="row"><button class="btn sm" id="cf4a">🔥 홍염 일으키기</button><button class="btn sm gold" id="cf4b">💥 플레어 폭발</button></div>
+     <div class="info" id="cf4i" style="margin-top:6px">버튼을 눌러 두 현상을 비교해 보세요.</div>
+     <p class="muted">보충: 홍염의 온도는 광구나 채층보다 높고, 코로나보다는 낮아요. (지도서)</p></div>
+    <div class="col card"><div class="fig" id="cf4"></div></div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">5</span><h3>태양풍과 태양의 활동</h3></div>
+     <p>태양은 끊임없이 우주 공간으로 물질과 에너지를 방출해요. 태양에서 방출되는 <b>입자의 흐름</b>을 <span class="key">태양풍</span>이라고 해요.</p>
+     <div class="cap">📈 태양의 활동이 <b>활발한 시기</b>에는 ① 흑점 수가 많아지고 ② 홍염과 플레어가 자주 발생하며 ③ 코로나의 크기가 커지고 ④ 태양풍이 더욱 강해져요.</div>
+     <div class="readout"><div><small>흑점 수 (가상 값)</small><b id="cf5a">-</b></div><div><small>코로나</small><b id="cf5b">-</b></div><div><small>태양풍</small><b id="cf5c">-</b></div></div></div>
+    <div class="col card"><canvas class="sun-cv" id="cf5cv" width="520" height="320" aria-label="태양 활동과 태양풍"></canvas>
+     <div class="slider-row"><label>☀️ 태양의 활동</label><input type="range" id="cf5s" min="0" max="100" value="20"><b id="cf5v">-</b></div></div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>🔍 오개념 바로잡기</h2><span class="badge gold">카드를 눌러 확인해요</span></div>
+   <div class="myth-grid" id="mythGrid"></div>
+  </div></div>
+ </div>
+ <div class="pager" data-pages="pg-con" data-prev-screen="0" data-next-label="탐구로" data-next-screen="2"></div>
+</section>
+
+<section class="screen" id="screen-experiment">
+ <nav class="tabs" id="expTabs"></nav>
+ <div class="pages" id="pg-exp">
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>📝 탐구 계획서</h2><span class="badge gold">자동 저장돼요</span></div>
+   <div class="plan-grid">
+    <div class="card"><h3>❓ 문제 인식</h3><p>태양의 표면과 대기에서는 어떤 현상이 일어날까? 태양의 활동은 지구에 어떤 영향을 줄까?</p>
+     <h3 style="margin-top:8px">💡 가설</h3><textarea data-save="hyp" placeholder="예) 태양의 활동이 활발해지면 흑점 수가 많아지고, 지구에서 오로라가 자주 생길 것이다."></textarea></div>
+    <div class="card"><h3>🧰 준비물 (눌러서 확인)</h3><div id="mats"></div>
+     <h3 style="margin-top:8px">🔁 변인 (탐구 2 · 우주 기상 상황실)</h3>
+     <p style="font-size:14.5px">• <b>바꾸는 것</b>: 태양의 활동 정도<br>• <b>같게 할 것</b>: 지구와 태양 사이의 거리, 관측 장소<br>• <b>알아볼 것</b>: 흑점 수, 태양풍 세기, 지구에 나타나는 현상</p></div>
+    <div class="card"><h3>🧪 탐구 과정</h3><ol style="margin:0;padding-left:20px;font-size:14.5px;line-height:1.7">
+     <li><b>탐구 1</b> 태양 투영판으로 태양을 안전하게 관측하고 흑점 그리기</li><li><b>탐구 2</b> 태양 활동을 바꾸며 지구에 나타나는 현상 자료 모으기</li><li><b>탐구 3</b> 흑점 수 그래프로 활발한 시기 찾고 예측하기</li></ol>
+     <div class="cap red" style="margin-top:6px">⚠️ 천체 망원경이나 맨눈으로 태양을 <b>직접 보지 않아요!</b></div></div>
+    <div class="card"><h3>🔭 예상 결과</h3><textarea data-save="expect" placeholder="예) 흑점이 여러 개 보이고, 태양 활동이 활발할수록 지구에 영향이 많아질 것이다."></textarea></div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>해 보기 ① 천체 망원경을 이용하여 태양 관측하기</h2><span class="badge gold">교과서 236쪽</span></div>
+   <div class="two">
+    <div class="col card"><canvas class="sun-cv" id="t1cv" width="520" height="320" aria-label="태양 투영판 관측"></canvas>
+     <div class="steps-list" id="t1steps"><span>1. 안전 점검</span><span>2. 설치</span><span>3. 차단판·투영판</span><span>4. 방향 맞추기</span><span>5. 초점</span><span>6. 흑점 그리기</span></div></div>
+    <div class="col card">
+     <div class="subtabs" data-group="t1"><button class="on" data-sub="op">🎮 조작</button><button data-sub="day">📅 며칠 관측 <span class="badge ext" style="margin:0">확장</span></button><button data-sub="sum">✍️ 정리</button></div>
+     <div class="subpane on" data-group="t1" data-sub="op">
+      <div id="t1safe">
+       <label class="check-item"><input type="checkbox" class="t1s">파인더의 뚜껑은 닫아 놓는다.</label>
+       <label class="check-item"><input type="checkbox" class="t1s">천체 망원경으로 태양을 직접 보지 않는다.</label>
+       <label class="check-item"><input type="checkbox" class="t1s">어느 정도 관측한 후에는 경통 뚜껑을 닫고 식힌다.</label></div>
+      <div class="row"><button class="btn sm secondary" id="t1set">🔭 망원경 설치</button><button class="btn sm secondary" id="t1board">📋 차단판·투영판 설치</button><button class="btn sm" id="t1eye" style="background:#c92a2a;box-shadow:0 4px 0 #8a1c1c">👁 접안렌즈로 직접 보기</button></div>
+      <div class="slider-row"><label>↔ 경통 좌우</label><input type="range" id="t1x" min="-100" max="100" value="70"><b id="t1xv"></b></div>
+      <div class="slider-row"><label>↕ 경통 위아래</label><input type="range" id="t1y" min="-100" max="100" value="-60"><b id="t1yv"></b></div>
+      <div class="slider-row"><label>🎯 초점</label><input type="range" id="t1f" min="0" max="100" value="15"><b id="t1fv"></b></div>
+      <div class="info" id="t1msg">먼저 안전 점검 항목을 모두 확인해요.</div></div>
+     <div class="subpane" data-group="t1" data-sub="day">
+      <p style="font-size:14.5px">흑점 위치를 기록한 종이 위에 <b>투명한 종이를 겹쳐</b> 며칠 동안 관측해요.</p>
+      <div class="slider-row"><label>📅 관측일</label><input type="range" id="t1d" min="1" max="5" value="1" step="1"><b id="t1dv">1일째</b></div>
+      <label class="check-item"><input type="checkbox" id="t1ov">이전 관측 기록 겹쳐 보기</label>
+      <div class="cap blue">흑점의 위치가 날마다 한쪽 방향으로 조금씩 이동해요. 이는 <b>태양이 자전</b>하기 때문이에요. <span class="badge ext">확장</span></div></div>
+     <div class="subpane" data-group="t1" data-sub="sum">
+      <p><b>관측한 태양의 모습을 설명해 보자.</b></p><textarea data-save="t1q1"></textarea>
+      <button class="btn sm secondary" data-ans="t1a1">예시 답안 보기</button><div class="ansbox hidden" id="t1a1">태양 투영판 위에 태양 표면이 밝게 보이고, 태양 표면의 검은 점(흑점)들이 여러 개 보인다.</div>
+      <p style="margin-top:8px"><b>흑점이 어둡게 보이는 까닭은?</b></p><textarea data-save="t1q2"></textarea>
+      <button class="btn sm secondary" data-ans="t1a2">예시 답안 보기</button><div class="ansbox hidden" id="t1a2">흑점은 실제로 어두운 것이 아니라 주변(약 6000 ℃)보다 온도(약 4000 ℃)가 낮아서 상대적으로 어둡게 보인다.</div></div>
+    </div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>디지털 해 보기 ② 태양의 활동이 지구에 미치는 영향 추론하기</h2><span class="badge gold">교과서 238~239쪽</span><span class="badge sup">우주 기상 상황실</span></div>
+   <div class="two">
+    <div class="col card"><canvas class="sun-cv" id="t2cv" width="520" height="320" aria-label="태양과 지구, 태양풍"></canvas>
+     <div class="slider-row"><label>☀️ 태양의 활동</label><input type="range" id="t2s" min="0" max="100" value="15"><b id="t2v">-</b></div></div>
+    <div class="col card">
+     <div class="subtabs" data-group="t2"><button class="on" data-sub="op">🛰 상황판</button><button data-sub="pred">🔮 예측</button><button data-sub="rec">📋 기록</button><button data-sub="sum">✍️ 추론</button></div>
+     <div class="subpane on" data-group="t2" data-sub="op">
+      <div class="row"><button class="btn sm gold" id="t2flare">💥 흑점 부근 플레어 발생!</button><span class="muted">켜진 현상을 눌러 자료를 모아요 (<b id="t2cnt">0</b>/6)</span></div>
+      <div class="effects" id="t2eff" style="margin-top:6px"></div>
+      <div class="datacard info" id="t2card" style="margin-top:6px">태양의 활동을 높여 보세요.</div></div>
+     <div class="subpane" data-group="t2" data-sub="pred"><div id="t2pred"></div></div>
+     <div class="subpane" data-group="t2" data-sub="rec"><p class="muted">활동 정도를 바꿀 때마다 자동으로 기록돼요.</p><table class="rec" id="t2rec"></table></div>
+     <div class="subpane" data-group="t2" data-sub="sum">
+      <p><b>태양의 활동이 지구에 미치는 영향을 추론해 보자.</b></p><textarea data-save="t2q1"></textarea>
+      <button class="btn sm secondary" data-ans="t2a1">예시 답안 보기</button><div class="ansbox hidden" id="t2a1">인공위성이 고장 날 수 있다. 대규모 정전이 발생할 수 있다. 오로라가 더 넓은 지역에 자주 발생한다. 무선 통신이 끊기거나 통신 오류가 발생할 수 있다. 우주인이나 비행기 승무원, 승객들이 태양 방사선에 노출될 수 있다.</div>
+      <p class="muted" style="margin-top:6px">🌐 우주항공청 우주환경센터(spaceweather.kasa.go.kr)에서 실시간 태양의 모습과 우주 날씨를 확인할 수 있어요.</p></div>
+    </div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>분석해 보기 ③ 흑점 수 변화로 태양의 활동 예측하기</h2><span class="badge gold">교과서 261쪽 과학 글쓰기</span></div>
+   <div class="two">
+    <div class="col card"><div class="fig" id="t3fig"></div>
+     <div class="slider-row"><label>📅 연도</label><input type="range" id="t3y" min="2000" max="2022" value="2008" step="1"><b id="t3yv"></b></div></div>
+    <div class="col card">
+     <div class="subtabs" data-group="t3"><button class="on" data-sub="q1">① 활발한 시기</button><button data-sub="q2">② 다음 예측</button><button data-sub="sum">✍️ 글쓰기</button></div>
+     <div class="subpane on" data-group="t3" data-sub="q1">
+      <p><b>(가)와 (나) 중 태양의 활동이 더 활발했던 시기는?</b></p><div class="row" id="t3a"></div><div class="info" id="t3am" style="margin-top:6px">그래프에서 (가)와 (나)의 흑점 수를 비교해요.</div>
+      <div class="readout"><div><small>선택한 해의 흑점 수(연평균)</small><b id="t3n">-</b></div></div></div>
+     <div class="subpane" data-group="t3" data-sub="q2">
+      <p><b>흑점 수는 약 11년 주기로 변해요. 2020년 이후 다시 많아진 흑점 수는 언제쯤 가장 많아졌다가 다시 줄어들기 시작할까?</b></p>
+      <div class="slider-row"><label>🔮 내 예측</label><input type="range" id="t3p" min="2021" max="2032" value="2028" step="1"><b id="t3pv"></b></div>
+      <div class="row"><button class="btn gold sm" id="t3pb">✔ 예측 확인</button></div><div class="info" id="t3pm" style="margin-top:6px">슬라이더로 예측한 해를 고르고 확인해요.</div></div>
+     <div class="subpane" data-group="t3" data-sub="sum">
+      <p><b>흑점 수가 많은 시기에 지구에서 나타날 수 있는 현상 1가지를 설명해 보자.</b></p><textarea data-save="t3q1"></textarea>
+      <button class="btn sm secondary" data-ans="t3a1">예시 답안 보기</button><div class="ansbox hidden" id="t3a1">(1) (나), 태양의 활동이 활발한 시기에는 흑점 수가 많아진다. (나) 시기는 (가) 시기보다 흑점 수가 많으므로 태양의 활동이 활발했다.<br>(2) 흑점 수는 약 11년 주기로 변하므로 약 2025년부터 흑점 수가 다시 감소할 것이다. 흑점 수가 많은 2025년 무렵에는 지구에서 오로라가 자주 발생하고, 대규모 정전이 발생할 수 있다.</div></div>
+    </div>
+   </div>
+  </div></div>
+ </div>
+ <div class="pager" data-pages="pg-exp" data-prev-screen="1" data-next-label="스티커로" data-next-screen="3"></div>
+</section>
+
+
+<!-- ================= 4. 스티커 ================= -->
+<section class="screen" id="screen-sticker">
+ <div class="pages" id="pg-stk">
+  <div class="page"><div class="fit">
+   <div class="stk-head"><h2>🏷 스티커 붙이기</h2><div class="board-tabs" id="boardTabs"></div><div class="sticker-status"><span id="stkCount">0 / 0</span> · 시도 <span id="stkTry">0</span>회</div></div>
+   <div class="stk-two">
+    <div class="card" style="position:relative"><h3 id="stkTitle">-</h3><p class="muted" id="stkDesc" style="margin-top:-4px"></p><div id="stkBoard"></div><div id="stkStamp"></div><p class="muted" id="stkSum"></p></div>
+    <div>
+     <div class="card"><h3>🗂 스티커 보관함</h3><p class="muted">스티커를 고르고 → 빈칸을 눌러 붙여요. 붙은 스티커를 누르면 떼어져요. 어디에도 붙지 않는 함정 스티커도 있어요!</p><div class="sticker-tray" id="stkTray"></div>
+      <div class="hintbox" id="stkHints"></div></div>
+     <div class="row"><button class="btn secondary sm" id="stkReset">↺ 이 판 처음부터</button><button class="btn gold" id="stkCheck">✔ 확인하기</button><button class="btn hidden" id="stkNext">다음 판 ▶</button></div>
+    </div>
+   </div>
+  </div></div>
+ </div>
+ <div class="pager" data-prev-screen="2" data-next-label="실생활로" data-next-screen="4"></div>
+</section>
+
+<!-- ================= 5. 실생활 ================= -->
+<section class="screen" id="screen-life">
+ <div class="pages" id="pg-life">
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>🏙 실생활 속 태양의 활동</h2><span class="badge gold">카드를 눌러 "왜 그럴까?"를 확인해요</span><span class="sticker-status" id="lifeCount">0 / 8</span></div>
+   <div class="life-grid" id="lifeGrid"></div>
+  </div></div>
+ </div>
+ <div class="pager" data-prev-screen="3" data-next-label="개념 확인으로" data-next-screen="5"></div>
+</section>
+
+<!-- ================= 6. 개념 확인 ================= -->
+<section class="screen" id="screen-quiz">
+ <div class="pages" id="pg-quiz">
+  <div class="page"><div class="fit">
+   <div class="card q-card">
+    <div class="q-top"><span class="q-type" id="qType">-</span><b id="qNum">1 / 10</b><div class="q-bar"><i id="qBar"></i></div></div>
+    <div class="q-text" id="qText">-</div>
+    <div class="q-fig" id="qFig"></div>
+    <div class="opts" id="qOpts"></div>
+    <div id="fb"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn hidden" id="qNext">다음 문제 →</button></div>
+   </div>
+  </div></div>
+ </div>
+ <div class="pager static"><button class="btn secondary" data-go="4">← 실생활</button><span class="pg-mid"><span class="pg-lbl">개념 확인 10문항</span></span><span style="width:110px"></span></div>
+</section>
+
+<!-- 결과 -->
+<section class="screen" id="screen-result">
+ <div class="pages" id="pg-res">
+  <div class="page"><div class="fit">
+   <div class="res-two">
+    <div class="card"><div class="trophy" id="trophy">🏆</div><div class="stars" id="stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+     <div class="score"><b id="scoreBig">0</b><span> / 10</span></div><p style="text-align:center;font-weight:800" id="resultMsg"></p><p class="muted" style="text-align:center" id="resultTime"></p>
+     <div id="wrongBox"></div></div>
+    <div class="card"><h3>✅ 학습목표 자가 점검 — 이제 나는…</h3>
+     <label class="check-item"><input type="checkbox" data-save-check="g1">태양의 표면(광구)에서 나타나는 쌀알 무늬와 흑점을 설명할 수 있다.</label>
+     <label class="check-item"><input type="checkbox" data-save-check="g2">태양의 대기에서 나타나는 채층·코로나·홍염·플레어를 설명할 수 있다.</label>
+     <label class="check-item"><input type="checkbox" data-save-check="g3">태양의 활동이 지구에 미치는 영향을 추론할 수 있다.</label>
+     <div class="cap">📸 이 화면을 캡처해서 선생님께 제출하세요!</div>
+     <div class="row"><button class="btn gold hidden" id="retryWrong">✖ 틀린 문제만 다시</button><button class="btn secondary" id="retryAll">↺ 처음부터 다시 풀기</button><button class="btn secondary" data-go="0">🏠 처음 화면</button></div></div>
+   </div>
+  </div></div>
+ </div>
+</section>
+
+<footer>Made by Lee Jae Kwang</footer>
+</div>
+
+
+<canvas id="penCv" aria-hidden="true"></canvas>
+<div class="pen-bar hidden" id="penBar">
+ <span class="pen-lbl">✏️</span>
+ <button class="pcol on" data-c="#1b1d4a" style="--c:#1b1d4a" aria-label="검정"></button>
+ <button class="pcol" data-c="#e03131" style="--c:#e03131" aria-label="빨강"></button>
+ <button class="pcol" data-c="#1c7ed6" style="--c:#1c7ed6" aria-label="파랑"></button>
+ <button class="pcol" data-c="#2b8a3e" style="--c:#2b8a3e" aria-label="초록"></button>
+ <button class="pcol" data-c="#f08c00" style="--c:#f08c00" aria-label="주황"></button>
+ <button class="pcol" data-c="#7048e8" style="--c:#7048e8" aria-label="보라"></button>
+ <button class="pcol hl" data-c="rgba(255,230,0,0.45)" style="--c:rgba(255,230,0,0.6)" aria-label="형광펜">형광</button>
+ <span class="pen-sep"></span>
+ <button class="ptool on" data-w="4">가늘게</button><button class="ptool" data-w="9">굵게</button>
+ <button class="ptool" id="penEraser">🧽 지우개</button><button class="ptool" id="penUndo">↶ 되돌리기</button><button class="ptool" id="penClear">🗑 모두 지우기</button>
+ <button class="ptool close" id="penClose">✖ 펜 끄기</button>
+</div>
+<div class="modal hidden" id="modal"><div class="card modal-box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+'use strict';
+/* ============ 저장 ============ */
+const LSP='vlab-sunact';
+function lsGet(k,d){try{const v=localStorage.getItem(LSP+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(LSP+k,JSON.stringify(v));}catch(e){}}
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDUCED=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}})();
+const SVGNS='http://www.w3.org/2000/svg';
+function fmt(n,d=1){ return (Math.round(n*Math.pow(10,d))/Math.pow(10,d)).toFixed(d).replace('-','−'); }
+function fmtS(n){ let t=(Math.round(n*100)/100).toFixed(2); if(t.endsWith('0')) t=t.slice(0,-1); return t.replace('-','−'); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+
+/* ============ 효과음 (Web Audio 합성, 외부 파일 없음) ============ */
+const SND={ctx:null,on:lsGet('sound',true),master:null,buf:null};
+function audio(){ if(!SND.on) return null;
+  try{ if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; SND.ctx=new C(); SND.master=SND.ctx.createGain(); SND.master.gain.value=.5; SND.master.connect(SND.ctx.destination);}
+    if(SND.ctx.state==='suspended') SND.ctx.resume(); return SND.ctx; }catch(e){return null;} }
+function tone(f,dur,o={}){ const c=audio(); if(!c) return; const t=c.currentTime+(o.when||0), vol=o.vol||.22;
+  const os=c.createOscillator(), g=c.createGain(); os.type=o.type||'sine'; os.frequency.setValueAtTime(f,t); if(o.to) os.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+(o.attack||.006)); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  os.connect(g); g.connect(SND.master); os.start(t); os.stop(t+dur+.05); }
+function noise(dur,o={}){ const c=audio(); if(!c) return;
+  if(!SND.buf){SND.buf=c.createBuffer(1,Math.floor(c.sampleRate*1.5),c.sampleRate); const d=SND.buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;}
+  const t=c.currentTime+(o.when||0); const s=c.createBufferSource(); s.buffer=SND.buf; s.loop=true;
+  const fl=c.createBiquadFilter(); fl.type=o.type||'bandpass'; fl.Q.value=o.q||1; fl.frequency.setValueAtTime(o.f1||800,t); fl.frequency.exponentialRampToValueAtTime(o.f2||2000,t+dur);
+  const g=c.createGain(), a=o.attack!=null?o.attack:dur*.4; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(o.vol||.15,t+a); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(fl); fl.connect(g); g.connect(SND.master); s.start(t); s.stop(t+dur+.05); }
+function sfx(n){ try{ switch(n){
+  case 'tap': tone(660,.07,{type:'triangle',vol:.13}); break;
+  case 'tick': tone(1250,.035,{type:'square',vol:.04}); break;
+  case 'pick': tone(520,.1,{vol:.2,to:900}); break;
+  case 'stick': tone(320,.09,{type:'square',vol:.07,to:150}); noise(.09,{vol:.15,f1:2200,f2:600,attack:.004}); break;
+  case 'peel': noise(.18,{vol:.12,f1:900,f2:3500,attack:.01}); break;
+  case 'correct': tone(784,.12,{type:'triangle',vol:.26}); tone(1047,.24,{type:'triangle',vol:.26,when:.1}); break;
+  case 'wrong': tone(230,.28,{type:'sawtooth',vol:.09,to:130}); break;
+  case 'combo': [523,659,784,1047].forEach((f,i)=>tone(f,.15,{type:'triangle',vol:.22,when:i*.07})); break;
+  case 'fanfare': [[523,0,.15],[659,.12,.15],[784,.24,.15],[1047,.36,.2],[784,.58,.14],[1047,.7,.6]].forEach(a=>tone(a[0],a[2],{type:'triangle',vol:.25,when:a[1]})); break;
+  case 'pop': tone(380+Math.random()*320,.07,{vol:.2,to:1300}); break;
+  case 'whoosh': noise(.3,{vol:.08,f1:400,f2:2600,q:.7}); break;
+  case 'stamp': tone(110,.2,{type:'square',vol:.12,to:55}); noise(.16,{vol:.2,f1:900,f2:200,attack:.003}); break;
+  case 'unlock': tone(660,.1,{type:'triangle',vol:.2}); tone(990,.28,{type:'triangle',vol:.2,when:.09}); break;
+  case 'sparkle': [1319,1568,2093].forEach((f,i)=>tone(f,.12,{type:'sine',vol:.11,when:i*.06})); break;
+  case 'ding': tone(1568,.5,{type:'sine',vol:.16}); tone(2349,.4,{type:'sine',vol:.06,when:.02}); break;
+  case 'shutter': noise(.05,{vol:.25,f1:5000,f2:2000,attack:.002}); noise(.07,{vol:.2,f1:3000,f2:1200,attack:.002,when:.09}); break;
+  case 'orbit': tone(220,.6,{vol:.07,to:330}); break;
+  case 'heat': for(let i=0;i<6;i++) tone(250+Math.random()*350,.08,{vol:.1,to:700+Math.random()*500,when:i*.12}); break;
+  case 'click': tone(190,.05,{type:'square',vol:.08,to:120}); noise(.05,{vol:.15,f1:3000,f2:1200,attack:.002}); break;
+  case 'beep': tone(1760,.07,{type:'square',vol:.05}); break;
+  case 'zoom': tone(300,.45,{vol:.12,to:1500}); noise(.4,{vol:.05,f1:600,f2:5000}); break;
+  case 'twinkle': tone(1800+Math.random()*900,.18,{type:'sine',vol:.07}); break;
+}}catch(e){} }
+
+/* ============ 애니메이션 루프 & 효과 ============ */
+const TASKS=[]; let loopOn=false, lastT=0;
+function addTask(fn){TASKS.push(fn);}
+function kick(){ if(!loopOn){loopOn=true; lastT=performance.now(); requestAnimationFrame(loop);} }
+function loop(t){ const dt=clamp((t-lastT)/1000,.001,.05); lastT=t; let any=false;
+  for(const f of TASKS){ try{ if(f(dt,t)) any=true; }catch(e){ console.error(e); } }
+  const fxAny=fxStep(); if(any||fxAny) requestAnimationFrame(loop); else loopOn=false; }
+const FX={cv:null,ctx:null,parts:[],dpr:1,dirty:false};
+const FXCOL=['#ffcc3d','#ff8a3d','#ffffff','#8fb8ff','#ff5a7a','#7ae0d0','#c9a7ff'];
+function fxResize(){ if(!FX.cv) return; FX.dpr=Math.min(2,window.devicePixelRatio||1); FX.cv.width=Math.round(innerWidth*FX.dpr); FX.cv.height=Math.round(innerHeight*FX.dpr); }
+function confetti(x,y,o={}){ let n=o.count||40; if(REDUCED) n=Math.ceil(n/4); const sp=o.speed||9, cols=o.colors||FXCOL, shapes=o.shapes||['s','c','r'];
+  for(let i=0;i<n;i++){ const a=(o.angle!=null?o.angle:-Math.PI/2)+(Math.random()-.5)*(o.spread!=null?o.spread:Math.PI*2); const v=sp*(.4+Math.random()*.8);
+    FX.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:o.g!=null?o.g:.25,rot:Math.random()*6,vr:(Math.random()-.5)*.4,s:(o.size||8)*(.6+Math.random()*.8),shape:shapes[i%shapes.length],col:cols[i%cols.length],life:1,dec:o.decay||(.01+Math.random()*.008),drag:o.drag||.985}); }
+  kick(); }
+function burstAt(el,o={}){ if(!el) return; const r=el.getBoundingClientRect(); confetti(r.left+r.width/2,r.top+r.height/2,o); }
+function fireworks(){ const W=innerWidth,H=innerHeight; for(let k=0;k<5;k++) setTimeout(()=>{ confetti(W*(.15+Math.random()*.7),H*(.18+Math.random()*.35),{count:55,speed:11,g:.16}); sfx('pop'); },k*260); }
+function starPath(c,r){ c.beginPath(); for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2, rr=i%2?r*.45:r; c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);} c.closePath(); c.fill(); }
+function fxStep(){ const P=FX.parts, c=FX.ctx; if(!c) return false;
+  if(!P.length){ if(FX.dirty){ c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,FX.cv.width,FX.cv.height); FX.dirty=false; } return false; }
+  FX.dirty=true; c.setTransform(FX.dpr,0,0,FX.dpr,0,0); c.clearRect(0,0,innerWidth,innerHeight);
+  for(let i=P.length-1;i>=0;i--){ const p=P[i]; p.vx*=p.drag; p.vy=p.vy*p.drag+p.g; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life-=p.dec;
+    if(p.life<=0||p.y>innerHeight+40){P.splice(i,1);continue;}
+    c.save(); c.globalAlpha=Math.min(1,p.life*1.6); c.translate(p.x,p.y); c.rotate(p.rot); c.fillStyle=p.col; const s=p.s;
+    if(p.shape==='c'){c.beginPath();c.arc(0,0,s/2,0,7);c.fill();} else if(p.shape==='s') starPath(c,s*.7); else c.fillRect(-s/2,-s/2,s,s*.62);
+    c.restore(); }
+  return true; }
+function floatAt(el,txt,color){ if(!el) return; const r=el.getBoundingClientRect(); const d=document.createElement('div'); d.className='float-txt'; d.textContent=txt; d.style.left=(r.left+r.width/2)+'px'; d.style.top=r.top+'px'; d.style.color=color||'#12a874'; document.body.appendChild(d); setTimeout(()=>d.remove(),1200); }
+let toastTimer=null;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2300); }
+
+/* ============ 캔버스·SVG 도우미 ============ */
+function prepCanvas(cv){ const w=cv.clientWidth; if(!w) return null; const H=+cv.getAttribute('height'); const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv._w!==w||cv._dpr!==dpr){ cv.style.height=H+'px'; cv.width=Math.round(w*dpr); cv.height=Math.round(H*dpr); cv._w=w; cv._dpr=dpr; }
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H}; }
+function visible(el){ return !!(el && el.offsetParent!==null); }
+
+/* ============ 화면 이동 ============ */
+const SCREENS=['screen-intro','screen-concept','screen-experiment','screen-sticker','screen-life','screen-quiz','screen-result'];
+const STEP_NAMES=['도입','개념','탐구','스티커','실생활','개념 확인'];
+let cur=-1; const enterHooks={};
+function renderSteps(){ const box=$('stepIndicator');
+  if(!box.children.length){ STEP_NAMES.forEach((n,k)=>{ const b=document.createElement('button'); b.className='step-dot'; b.innerHTML='<i>'+(k+1)+'</i><span>'+n+'</span>'; b.setAttribute('aria-label',(k+1)+'단계 '+n);
+    b.addEventListener('click',()=>{ sfx('tap'); goTo(k===5?(qz&&qz.done?6:5):k); }); box.appendChild(b); }); }
+  const pos=Math.min(cur,6); [...box.children].forEach((b,k)=>{ b.classList.toggle('active',k===pos||(pos===6&&k===5)); b.classList.toggle('done',k<pos); }); }
+function goTo(i){ if(i===cur) return; const prev=cur;
+  SCREENS.forEach((id,k)=>$(id).classList.toggle('active',k===i)); cur=i; renderSteps();
+  if(prev>=0) sfx('whoosh'); if(i<=5) lsSet('progress',i);
+  if(enterHooks[i]) enterHooks[i](); afterView(); kick(); }
+
+/* ============ 한 화면 레이아웃: 쪽 넘김 · 자동 맞춤 ============ */
+const PAGE={}; const pageHooks={};
+function pagesOf(id){ return [...$(id).querySelectorAll(':scope > .page')]; }
+function showPage(id,i,silent){ const P=pagesOf(id); if(!P.length) return; i=clamp(i,0,P.length-1); PAGE[id]=i; P.forEach((p,k)=>p.classList.toggle('active',k===i)); if(!silent) sfx('whoosh'); lsSet('page-'+id,i);
+  if(pageHooks[id]) pageHooks[id](i); updatePagers(); afterView(); }
+function fitPage(pg){ const f=pg.querySelector(':scope > .fit'); if(!f) return; const H=pg.clientHeight; if(!H) return;
+  f.style.transform='none'; const h=f.scrollHeight; let s=h>H+1?H/h:1; pg.classList.toggle('scrolly',s<.6); if(s<.6) s=1;
+  f.style.transform=s<1?`scale(${s})`:'none'; pg._sig=h+'x'+pg.clientWidth+'x'+H; f.dataset.s=s; }
+function fitNow(){ document.querySelectorAll('.screen.active .page.active').forEach(fitPage); }
+function fitCheck(){ document.querySelectorAll('.screen.active .page.active').forEach(pg=>{ const f=pg.querySelector(':scope > .fit'); if(!f) return; const s=+f.dataset.s||1; const h=f.scrollHeight; if(pg._sig!==h+'x'+pg.clientWidth+'x'+pg.clientHeight) fitPage(pg); }); }
+function afterView(){ requestAnimationFrame(()=>{ fitNow(); penRedraw(); kick(); }); setTimeout(fitNow,420); }
+function pagerBtns(pg){ let html='';
+  if(pg.dataset.pages){ const id=pg.dataset.pages, n=pagesOf(id).length, i=PAGE[id]||0;
+    html=`<button class="btn secondary pg-prev">${i===0?'← 이전 단계':'◀ 이전'}</button><span class="pg-mid">${Array.from({length:n},(_,k)=>`<button class="dot${k===i?' on':''}" data-k="${k}" aria-label="${k+1}쪽"></button>`).join('')}<span class="pg-lbl">${i+1} / ${n}</span></span><button class="btn pg-next">${i===n-1?pg.dataset.nextLabel+' →':'다음 ▶'}</button>`; }
+  else html=`<button class="btn secondary pg-prev">← 이전 단계</button><span class="pg-mid"></span><button class="btn pg-next">${pg.dataset.nextLabel} →</button>`;
+  pg.innerHTML=html;
+  if(pg.dataset.prevScreen==null&&pg.dataset.pages&&(PAGE[pg.dataset.pages]||0)===0) pg.querySelector('.pg-prev').style.visibility='hidden';
+  pg.querySelector('.pg-prev').onclick=()=>{ if(pg.dataset.pages){ const id=pg.dataset.pages, i=PAGE[id]||0; if(i>0) return showPage(id,i-1); } if(pg.dataset.prevScreen!=null) goTo(+pg.dataset.prevScreen); };
+  pg.querySelector('.pg-next').onclick=()=>{ if(pg.dataset.pages){ const id=pg.dataset.pages, i=PAGE[id]||0, n=pagesOf(id).length; if(i<n-1) return showPage(id,i+1); } if(pg.dataset.nextScreen!=null) goTo(+pg.dataset.nextScreen); };
+  pg.querySelectorAll('.dot').forEach(d=>d.onclick=()=>showPage(pg.dataset.pages,+d.dataset.k)); }
+function updatePagers(){ document.querySelectorAll('.pager:not(.static)').forEach(pagerBtns); }
+function buildPagers(){ document.querySelectorAll('.pager[data-pages]').forEach(pg=>{ const id=pg.dataset.pages; showPage(id,lsGet('page-'+id,0),true); }); document.querySelectorAll('.pages').forEach(p=>{ if(!p.querySelector('.page.active')){ const f=p.querySelector('.page'); if(f) f.classList.add('active'); } }); updatePagers(); }
+function buildSubtabs(){ document.querySelectorAll('.subtabs').forEach(st=>{ const g=st.dataset.group; st.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ st.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll(`.subpane[data-group="${g}"]`).forEach(p=>p.classList.toggle('on',p.dataset.sub===b.dataset.sub)); sfx('tap'); if(subHooks[g]) subHooks[g](b.dataset.sub); afterView(); })); }); }
+const subHooks={};
+function openSub(g,s){ const b=document.querySelector(`.subtabs[data-group="${g}"] button[data-sub="${s}"]`); if(b) b.click(); }
+
+/* ============ 펜 쓰기 ============ */
+const PEN={on:false,c:'#1b1d4a',w:4,erase:false,S:{},cur:null,pid:null};
+function penKey(){ const sc=SCREENS[cur]||'x'; let k=sc; const sec=$(sc); const pgs=sec&&sec.querySelector('.pages[id]'); if(pgs) k+=':'+(PAGE[pgs.id]||0); if(sc==='screen-quiz'&&qz) k+=':'+qz.i; if(sc==='screen-sticker') k+=':'+STK.cur; return k; }
+function penSize(){ const cv=$('penCv'), d=Math.min(2,window.devicePixelRatio||1); cv.width=innerWidth*d; cv.height=innerHeight*d; cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px'; PEN.ctx=cv.getContext('2d'); PEN.ctx.setTransform(d,0,0,d,0,0); penRedraw(); }
+function penStroke(ctx,s){ const W=innerWidth,H=innerHeight; if(s.p.length<1) return; ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
+  if(s.e){ ctx.globalCompositeOperation='destination-out'; ctx.strokeStyle='#000'; ctx.lineWidth=s.w*5; } else { ctx.strokeStyle=s.c; ctx.lineWidth=s.c.startsWith('rgba')?s.w*3.2:s.w; }
+  ctx.beginPath(); ctx.moveTo(s.p[0][0]*W,s.p[0][1]*H); if(s.p.length===1) ctx.lineTo(s.p[0][0]*W+.1,s.p[0][1]*H+.1); for(let i=1;i<s.p.length;i++) ctx.lineTo(s.p[i][0]*W,s.p[i][1]*H); ctx.stroke(); ctx.restore(); }
+function penRedraw(){ const ctx=PEN.ctx; if(!ctx) return; ctx.clearRect(0,0,innerWidth,innerHeight); (PEN.S[penKey()]||[]).forEach(s=>penStroke(ctx,s)); if(PEN.cur) penStroke(ctx,PEN.cur); }
+function penSet(on){ PEN.on=on; document.body.classList.toggle('pen-on',on); $('penBar').classList.toggle('hidden',!on); sfx(on?'pop':'tap'); if(on) toast('✏️ 펜 모드 — 화면에 자유롭게 써 보세요. 끝나면 ✖ 펜 끄기'); }
+function buildPen(){ const cv=$('penCv'); penSize(); addEventListener('resize',penSize);
+  $('penBtn').addEventListener('click',()=>penSet(!PEN.on)); $('penClose').addEventListener('click',()=>penSet(false));
+  document.querySelectorAll('.pcol').forEach(b=>b.addEventListener('click',()=>{ PEN.c=b.dataset.c; PEN.erase=false; document.querySelectorAll('.pcol').forEach(x=>x.classList.toggle('on',x===b)); $('penEraser').classList.remove('on'); sfx('tap'); }));
+  document.querySelectorAll('.ptool[data-w]').forEach(b=>b.addEventListener('click',()=>{ PEN.w=+b.dataset.w; document.querySelectorAll('.ptool[data-w]').forEach(x=>x.classList.toggle('on',x===b)); sfx('tap'); }));
+  $('penEraser').addEventListener('click',()=>{ PEN.erase=!PEN.erase; $('penEraser').classList.toggle('on',PEN.erase); document.querySelectorAll('.pcol').forEach(x=>x.classList.toggle('on',!PEN.erase&&x.dataset.c===PEN.c)); sfx('tap'); });
+  $('penUndo').addEventListener('click',()=>{ const L=PEN.S[penKey()]; if(L&&L.length){ L.pop(); penRedraw(); sfx('peel'); } });
+  $('penClear').addEventListener('click',()=>{ PEN.S[penKey()]=[]; penRedraw(); sfx('peel'); toast('🗑 이 화면의 펜 글씨를 모두 지웠어요'); });
+  const pt=e=>[e.clientX/innerWidth,e.clientY/innerHeight];
+  cv.addEventListener('pointerdown',e=>{ if(!PEN.on||PEN.pid!=null) return; e.preventDefault(); PEN.pid=e.pointerId; try{ cv.setPointerCapture(e.pointerId); }catch(_){} PEN.cur={c:PEN.c,w:PEN.w,e:PEN.erase,p:[pt(e)]}; penRedraw(); });
+  cv.addEventListener('pointermove',e=>{ if(e.pointerId!==PEN.pid||!PEN.cur) return; e.preventDefault(); const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e]; evs.forEach(v=>PEN.cur.p.push(pt(v))); penRedraw(); });
+  const end=e=>{ if(e.pointerId!==PEN.pid) return; PEN.pid=null; if(PEN.cur){ const k=penKey(); (PEN.S[k]=PEN.S[k]||[]).push(PEN.cur); PEN.cur=null; penRedraw(); } };
+  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end); }
+
+/* ============ 배경 별 ============ */
+const SKY={stars:[]};
+function buildSky(){ const cv=$('skyBg'); const rs=()=>{ const d=Math.min(2,devicePixelRatio||1); cv.width=innerWidth*d; cv.height=innerHeight*d; cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px'; SKY.d=d; drawSky(0); };
+  for(let i=0;i<110;i++) SKY.stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,p:Math.random()*6.28,s:.5+Math.random()*1.5});
+  rs(); addEventListener('resize',rs);
+  if(!REDUCED) setInterval(()=>drawSky(performance.now()/1000),120); }
+function drawSky(t){ const cv=$('skyBg'), c=cv.getContext('2d'); c.setTransform(SKY.d,0,0,SKY.d,0,0); c.clearRect(0,0,innerWidth,innerHeight);
+  SKY.stars.forEach(s=>{ c.globalAlpha=.35+.45*(.5+.5*Math.sin(t*s.s+s.p)); c.fillStyle='#fff'; c.beginPath(); c.arc(s.x*innerWidth,s.y*innerHeight,s.r,0,7); c.fill(); }); c.globalAlpha=1; }
+
+
+let SVGID=0;
+/* ================= 태양 그리기 ================= */
+const SPOTS=[[-.35,-.2,.07],[-.28,-.26,.045],[.2,.15,.09],[.3,.1,.05],[.05,.45,.05],[-.1,-.55,.04]];
+function sunDisk(cx,cy,r,o={}){ const u='sd'+(++SVGID); const spots=o.spots||SPOTS; let s=`<defs><radialGradient id="${u}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".7" stop-color="#ffb43d"/><stop offset="1" stop-color="#e8590c"/></radialGradient><clipPath id="${u}c"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs>`;
+  if(o.corona) s+=`<circle cx="${cx}" cy="${cy}" r="${r*o.corona}" fill="url(#${u}k)" opacity=".9"/><defs><radialGradient id="${u}k"><stop offset="${1/o.corona}" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${u})"/>`;
+  if(o.gran!==false){ s+=`<g clip-path="url(#${u}c)" opacity="${o.gop||.2}">`; for(let i=0;i<Math.min(260,r*3);i++){ const a=i*2.399, rr=r*Math.sqrt((i+.5)/Math.min(260,r*3)); s+=`<circle cx="${(cx+rr*Math.cos(a)).toFixed(1)}" cy="${(cy+rr*Math.sin(a)).toFixed(1)}" r="${(r*.035).toFixed(1)}" fill="#fff6d0"/>`; } s+='</g>'; }
+  spots.forEach(p=>{ s+=`<g class="${o.spotCls||''}"><circle cx="${cx+p[0]*r}" cy="${cy+p[1]*r}" r="${p[2]*r*1.6}" fill="#b8501a" opacity=".55"/><circle cx="${cx+p[0]*r}" cy="${cy+p[1]*r}" r="${p[2]*r}" fill="#4a1d0a"/></g>`; });
+  return s; }
+function promG(cx,cy,r,ang,h,anim){ const a1=ang-.12, a2=ang+.12; const p1=[cx+r*Math.cos(a1),cy+r*Math.sin(a1)], p2=[cx+r*Math.cos(a2),cy+r*Math.sin(a2)], m=[cx+(r+h)*Math.cos(ang),cy+(r+h)*Math.sin(ang)];
+  return `<path d="M${p1[0]},${p1[1]} Q${m[0]*2-(p1[0]+p2[0])/2},${m[1]*2-(p1[1]+p2[1])/2} ${p2[0]},${p2[1]}" fill="none" stroke="#ff4d6d" stroke-width="${r*.05}" stroke-linecap="round" opacity=".9">${anim?`<animate attributeName="opacity" values=".6;1;.6" dur="2s" repeatCount="indefinite"/>`:''}</path>`; }
+
+/* ================= 도입 ================= */
+function buildHero(){ let s=`<svg id="heroSvg" viewBox="0 0 600 400" role="img" aria-label="활동하는 태양과 지구">`;
+  for(let i=0;i<60;i++) s+=`<circle cx="${(i*151)%600}" cy="${(i*67+i*i*2.3)%400}" r="${.5+(i%3)*.4}" fill="#fff" opacity="${.2+(i%4)*.12}"/>`;
+  s+=`<g class="hot" data-h="코로나"><circle cx="200" cy="200" r="190" fill="url(#hk)"><animate attributeName="r" values="175;200;175" dur="5s" repeatCount="indefinite"/></circle></g><defs><radialGradient id="hk"><stop offset=".55" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>`;
+  s+=`<g class="hot" data-h="채층"><circle cx="200" cy="200" r="114" fill="none" stroke="#ff2d55" stroke-width="7" opacity=".85"/></g>`;
+  s+=`<g class="hot" data-h="광구">${sunDisk(200,200,110,{spots:[]})}</g>`;
+  s+=`<g class="hot" data-h="흑점">${SPOTS.slice(0,4).map(p=>`<circle cx="${200+p[0]*110}" cy="${200+p[1]*110}" r="${p[2]*110}" fill="#4a1d0a"/>`).join('')}</g>`;
+  s+=`<g class="hot" data-h="홍염">${promG(200,200,112,-2.2,48,true)}${promG(200,200,112,2.6,34,true)}</g>`;
+  s+=`<g class="hot" data-h="플레어"><circle cx="${200+.2*110}" cy="${200+.15*110}" r="18" fill="#fff"><animate attributeName="opacity" values="0;0;1;0;0" dur="4s" repeatCount="indefinite"/><animate attributeName="r" values="4;4;24;30;4" dur="4s" repeatCount="indefinite"/></circle></g>`;
+  for(let i=0;i<14;i++){ const y=150+i*7; s+=`<circle r="2.4" fill="#ffd27a"><animateMotion dur="${2.4+(i%4)*.4}s" begin="-${(i*.37).toFixed(2)}s" repeatCount="indefinite" path="M300,${y} Q420,${y+(i%2?-20:20)} 520,${300+(i%5)*4}"/><animate attributeName="opacity" values="0;1;1;0" dur="${2.4+(i%4)*.4}s" begin="-${(i*.37).toFixed(2)}s" repeatCount="indefinite"/></circle>`; }
+  s+=`<g class="hot" data-h="지구"><circle cx="530" cy="320" r="26" fill="#2f7de1"/><path d="M515,310 q10,-8 20,0 q-4,12 -14,10z" fill="#3fae5a"/><ellipse cx="530" cy="296" rx="16" ry="5" fill="none" stroke="#5cff9d" stroke-width="3"><animate attributeName="opacity" values=".3;1;.3" dur="1.8s" repeatCount="indefinite"/></ellipse><ellipse cx="530" cy="344" rx="16" ry="5" fill="none" stroke="#5cff9d" stroke-width="3"><animate attributeName="opacity" values="1;.3;1" dur="1.8s" repeatCount="indefinite"/></ellipse></g>`;
+  s+=`<text x="420" y="140" fill="#ffd27a" font-size="14" font-weight="800">태양풍 →</text><text x="510" y="372" fill="#cfe" font-size="12" font-weight="800">지구</text></svg>`;
+  $('heroBox').innerHTML=s;
+  const HI={'코로나':'🤍 코로나 — 채층 위로 멀리 뻗은 백색 대기층','채층':'❤️ 채층 — 광구 바로 위 붉은색의 얇은 대기층','광구':'🟡 광구 — 우리 눈에 보이는 태양의 둥근 표면','흑점':'⚫ 흑점 — 주변보다 온도가 낮아 어둡게 보여요','홍염':'🔥 홍염 — 물질이 불꽃처럼 코로나까지 뻗어 나가요','플레어':'💥 플레어 — 흑점 부근의 강력한 폭발','지구':'🌍 지구 — 태양풍이 오면 극지방에 오로라가 생겨요'};
+  $('heroBox').querySelectorAll('.hot').forEach(g=>g.addEventListener('click',e=>{ e.stopPropagation(); sfx('twinkle'); toast(HI[g.dataset.h]); }));
+  let zoom=false; const drawTS=()=>{ $('thinkSun').innerHTML=`<svg viewBox="0 0 420 130" style="width:100%;max-height:130px"><rect width="420" height="130" rx="12" fill="#1a0b24"/>${zoom?`<g>${sunDisk(210,65,240,{spots:[[0,-.05,.12],[.08,0,.06]],gran:true})}</g><text x="12" y="120" fill="#fff" font-size="13" font-weight="800">🔍 확대: 검은 점 주변이 더 밝고 뜨거워요</text>`:`${sunDisk(210,65,55,{spots:[[0,-.05,.12],[.08,0,.06]]})}<circle class="hot" id="tsZoom" cx="360" cy="40" r="22" fill="#fff3"/><text x="360" y="47" text-anchor="middle" font-size="20">🔍</text>`}</svg>`;
+    const z=$('tsZoom'); if(z) z.addEventListener('click',()=>{ zoom=true; sfx('zoom'); drawTS(); }); else $('thinkSun').firstChild.addEventListener('click',()=>{ zoom=false; sfx('tap'); drawTS(); }); afterView(); }; drawTS();
+  let pd=0; const drawP=()=>{ const x=380-pd*170; $('thinkProbe').innerHTML=`<svg viewBox="0 0 420 110" style="width:100%;max-height:110px"><rect width="420" height="110" rx="12" fill="#1a0b24"/>${sunDisk(-20,55,95,{corona:1.5})}${pd>=1?promG(-20,55,95,-.25,40,true)+`<circle cx="70" cy="40" r="16" fill="#fff" opacity=".9"><animate attributeName="r" values="6;22;6" dur="1.2s" repeatCount="indefinite"/></circle>`:''}<g transform="translate(${x},55)"><rect x="-10" y="-8" width="20" height="16" fill="#cfd4e6"/><rect x="-28" y="-3" width="16" height="6" fill="#4b5cf0"/><rect x="12" y="-3" width="16" height="6" fill="#4b5cf0"/><path d="M-14,-10 L14,-10" stroke="#fff" stroke-width="3"/></g></svg>`; }; drawP();
+  $('probeBtn').addEventListener('click',()=>{ if(pd>=1){ pd=0; drawP(); sfx('tap'); return; } const t0=performance.now(); sfx('zoom'); const step=()=>{ pd=Math.min(1,(performance.now()-t0)/1500); drawP(); if(pd<1) requestAnimationFrame(step); else { sfx('pop'); toast('🔥 가까이 가 보니 물질이 뿜어져 나오고 밝게 폭발하는 곳이 보여요!'); } }; requestAnimationFrame(step); }); }
+
+/* ================= 개념 ================= */
+let C1=0; const GR={cells:[],t:0};
+function granInit(){ GR.cells=[]; for(let i=0;i<70;i++) GR.cells.push({x:Math.random()*360,y:Math.random()*360,age:Math.random()*5,life:3+Math.random()*4,s:18+Math.random()*14}); }
+function granTask(dt){ const cv=$('granCv'); if(!visible(cv)) return false; const c=cv.getContext('2d'); GR.t+=dt; c.fillStyle='#7a2a0a'; c.fillRect(0,0,360,360);
+  GR.cells.forEach(g=>{ g.age+=dt*.8; if(g.age>g.life){ g.age=0; g.x=Math.random()*360; g.y=Math.random()*360; g.life=3+Math.random()*4; } const k=Math.sin(Math.PI*g.age/g.life); const r=g.s*(.6+.4*k);
+    const gr=c.createRadialGradient(g.x,g.y,0,g.x,g.y,r); gr.addColorStop(0,`rgba(255,236,150,${.95*k})`); gr.addColorStop(.75,`rgba(255,160,50,${.8*k})`); gr.addColorStop(1,'rgba(255,120,30,0)'); c.fillStyle=gr; c.beginPath(); c.arc(g.x,g.y,r,0,7); c.fill(); });
+  c.fillStyle='#fff'; c.font='bold 16px sans-serif'; c.textAlign='center'; c.fillText('밝은 쌀알 = 뜨거운 물질이 올라오는 곳',180,340); return true; }
+function drawCF1(){ $('granCv').classList.toggle('hidden',C1!==1); $('cf1').classList.toggle('hidden',C1===1);
+  if(C1===0) $('cf1').innerHTML=`<svg viewBox="0 0 520 320" role="img" aria-label="태양의 광구"><rect width="520" height="320" rx="16" fill="#1a0b24"/>${sunDisk(260,160,130)}<rect x="300" y="70" width="60" height="60" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 4"><animate attributeName="opacity" values=".4;1;.4" dur="1.4s" repeatCount="indefinite"/></rect><text x="370" y="64" fill="#fff" font-size="14" font-weight="800">확대해 볼 곳</text><text x="260" y="312" text-anchor="middle" fill="#ffd27a" font-size="15" font-weight="800">광구 = 우리 눈에 보이는 태양의 둥근 표면</text></svg>`;
+  if(C1===2){ let s=`<svg viewBox="0 0 520 320" role="img" aria-label="광구 아래의 대류"><rect width="520" height="320" rx="16" fill="#3a1206"/><rect x="0" y="0" width="520" height="70" fill="#1a0b24"/><path d="M0,70 ${[...Array(9)].map((_,i)=>`Q${i*65+32},${58} ${i*65+65},70`).join(' ')}" fill="#ffb43d"/>`;
+    for(let i=0;i<4;i++){ const x=40+i*130; s+=`<path d="M${x+20},260 C${x+20},150 ${x+50},100 ${x+65},80 M${x+65},80 C${x+80},100 ${x+110},150 ${x+110},260" fill="none" stroke="#ffe08a" stroke-width="4" stroke-dasharray="10 8"><animate attributeName="stroke-dashoffset" values="36;0" dur="1s" repeatCount="indefinite"/></path><text x="${x+65}" y="${290}" text-anchor="middle" fill="#ffe08a" font-size="12" font-weight="800">대류</text><text x="${x+65}" y="60" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">밝은 쌀알</text>`; }
+    s+=`<text x="14" y="24" fill="#fff" font-size="14" font-weight="800">↑ 뜨거운 물질은 올라오고, 식은 물질은 테두리로 내려가요</text><text x="14" y="48" fill="#ffb43d" font-size="13" font-weight="800">광구</text><text x="14" y="310" fill="#ffd27a" font-size="13" font-weight="800">광구 아래</text></svg>`; $('cf1').innerHTML=s; }
+  if(C1===1) kick(); }
+let CF2cut=false;
+function drawCF2(){ const sp=[.15,.05,.12]; let s=`<svg viewBox="0 0 520 320" role="img" aria-label="흑점"><rect width="520" height="320" rx="16" fill="#1a0b24"/>`;
+  if(!CF2cut) s+=`${sunDisk(260,160,140,{spots:[sp,[-.3,-.25,.06],[-.25,-.3,.04]]})}<text x="260" y="312" text-anchor="middle" fill="#ffd27a" font-size="14" font-weight="800">밝은 광구 옆에 있으니 흑점이 검게 보여요</text>`;
+  else s+=`<rect x="0" y="0" width="520" height="320" rx="16" fill="#000"/><circle cx="260" cy="150" r="90" fill="#ff8a2a"/><circle cx="260" cy="150" r="56" fill="#e0641a"/><circle cx="260" cy="150" r="110" fill="#ff8a2a" opacity=".25"><animate attributeName="r" values="100;125;100" dur="2s" repeatCount="indefinite"/></circle><text x="260" y="290" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">흑점만 떼어 어두운 곳에 두면? → 밝게 빛나요! (약 4000℃)</text>`;
+  $('cf2').innerHTML=s+'</svg>'; }
+function drawCF3(){ const v=+$('cf3s').value/100, mx=lerp(-80,260,v), cov=clamp(1-Math.abs(mx-260)/200,0,1), cx=260,cy=165,r=100; const total=Math.abs(mx-260)<4;
+  let s=`<svg viewBox="0 0 520 330" role="img" aria-label="달이 태양을 가리는 모습"><rect width="520" height="330" rx="16" fill="${total?'#05030c':cov>.8?'#1b1530':'#3a5d9a'}"/>`;
+  if(cov>.9){ const k=(cov-.9)/.1; s+=`<g opacity="${k}"><defs><radialGradient id="cor3"><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${r*2}" fill="url(#cor3)"/>`;
+    for(let i=0;i<10;i++){ const a=i*.628+.2, L=r*(1.6+.5*(i%3)); s+=`<path d="M${cx+r*Math.cos(a)},${cy+r*Math.sin(a)} L${cx+L*Math.cos(a-.05)},${cy+L*Math.sin(a-.05)} L${cx+L*Math.cos(a+.05)},${cy+L*Math.sin(a+.05)}Z" fill="#fff" opacity=".35"/>`; }
+    s+=`<circle class="hot" data-c3="ch" cx="${cx}" cy="${cy}" r="${r+4}" fill="none" stroke="#ff2d55" stroke-width="8"/>${promG(cx,cy,r+2,-2.4,30,true)}</g>`; }
+  s+=sunDisk(cx,cy,r,{gran:false,spots:[]});
+  s+=`<circle cx="${mx}" cy="${cy}" r="${r+1}" fill="#14121c"/>`;
+  if(total) s+=`<g font-size="14" font-weight="900"><line x1="${cx+r*.7}" y1="${cy-r*.75}" x2="430" y2="44" stroke="#ff8aa2" stroke-width="2"/><text x="434" y="48" fill="#ff8aa2">채층(붉은색)</text><line x1="${cx-r*1.3}" y1="${cy+r*.9}" x2="70" y2="300" stroke="#fff" stroke-width="2"/><text x="20" y="318" fill="#fff">코로나(백색)</text><line x1="${cx-r*.6}" y1="${cy-r*1.1}" x2="110" y2="40" stroke="#ff4d6d" stroke-width="2"/><text x="40" y="34" fill="#ff4d6d">홍염</text></g>`;
+  s+='</svg>'; $('cf3').innerHTML=s; $('cf3p').textContent=Math.round(cov*100)+'%'; $('cf3v').textContent=total?'채층·코로나·홍염!':cov>.9?'희미하게…':'없음'; $('cf3sv').textContent=total?'개기일식':cov>0?'부분적으로 가림':'떨어져 있음';
+  if(total&&!CF3.done){ CF3.done=true; sfx('ding'); burstAt($('cf3'),{count:24,colors:['#fff','#ff8aa2','#ffd27a']}); toast('🌑 광구가 완전히 가려지자 태양의 대기가 보여요!'); } if(!total) CF3.done=false; }
+const CF3={done:false};
+const CF4={prom:0,flare:0};
+function drawCF4(){ const cx=200,cy=170,r=130; let s=`<svg viewBox="0 0 520 330" role="img" aria-label="홍염과 플레어"><rect width="520" height="330" rx="16" fill="#1a0b24"/>${sunDisk(cx,cy,r,{spots:[[.35,-.3,.07],[.42,-.25,.04]]})}`;
+  if(CF4.prom>0){ const h=CF4.prom*110; s+=promG(cx,cy,r,-.2,h,false)+promG(cx,cy,r,.15,h*.7,false); s+=`<text x="380" y="${150}" fill="#ff4d6d" font-size="15" font-weight="900">홍염</text>`; }
+  if(CF4.flare>0){ const k=CF4.flare, fx=cx+.35*r, fy=cy-.3*r; s+=`<circle cx="${fx}" cy="${fy}" r="${10+60*(1-k)}" fill="#fff" opacity="${k}"/><circle cx="${fx}" cy="${fy}" r="${20+120*(1-k)}" fill="none" stroke="#ffe08a" stroke-width="4" opacity="${k}"/>`; for(let i=0;i<12;i++){ const a=i*.52, d=40+200*(1-k); s+=`<circle cx="${fx+d*Math.cos(a)}" cy="${fy+d*Math.sin(a)}" r="3" fill="#ffd27a" opacity="${k}"/>`; } s+=`<text x="${fx+30}" y="${fy-40}" fill="#fff" font-size="15" font-weight="900" opacity="${Math.min(1,k*2)}">플레어 (흑점 부근 폭발)</text>`; }
+  $('cf4').innerHTML=s+'</svg>'; }
+function cf4Task(dt){ let any=false; if(CF4.pa){ CF4.prom=Math.min(1,CF4.prom+dt*.7); if(CF4.prom>=1) CF4.pa=false; any=true; } if(CF4.flare>0){ CF4.flare=Math.max(0,CF4.flare-dt*.45); any=true; } if(any&&visible($('cf4'))) drawCF4(); return any; }
+/* 태양 활동 캔버스 (개념5·탐구2 공용) */
+function activitySpots(L){ const n=Math.round(1+L*.14); const out=[]; for(let i=0;i<n;i++){ const a=i*2.1+.5, rr=.15+((i*37)%50)/100; out.push([rr*Math.cos(a),(i%2?.35:-.3)*(.6+((i*13)%40)/100),.03+((i*7)%5)/120]); } return out; }
+const WIND=[]; for(let i=0;i<160;i++) WIND.push({p:Math.random(),y:Math.random()*2-1,s:.6+Math.random()*.8});
+function drawActivity(cv,L,t,opt={}){ if(!visible(cv)) return; const c=cv.getContext('2d'); const W=520,H=320; c.setTransform(1,0,0,1,0,0); c.fillStyle='#0b0614'; c.fillRect(0,0,W,H);
+  const sx=opt.earth?95:200, sy=160, r=opt.earth?78:110, cor=1.25+L/100*.9; const g=c.createRadialGradient(sx,sy,r,sx,sy,r*cor); g.addColorStop(0,'rgba(255,255,255,.75)'); g.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=g; c.beginPath(); c.arc(sx,sy,r*cor,0,7); c.fill();
+  const sg=c.createRadialGradient(sx,sy,0,sx,sy,r); sg.addColorStop(0,'#fff3b0'); sg.addColorStop(.7,'#ffb43d'); sg.addColorStop(1,'#e8590c'); c.fillStyle=sg; c.beginPath(); c.arc(sx,sy,r,0,7); c.fill();
+  c.strokeStyle='rgba(255,45,85,.7)'; c.lineWidth=4; c.beginPath(); c.arc(sx,sy,r+2,0,7); c.stroke();
+  activitySpots(L).forEach(p=>{ c.fillStyle='#4a1d0a'; c.beginPath(); c.arc(sx+p[0]*r,sy+p[1]*r,p[2]*r,0,7); c.fill(); });
+  const nProm=Math.round(L/30); for(let i=0;i<nProm;i++){ const a=-2.4+i*1.3+Math.sin(t*.0005+i)*.05, h=r*(.25+.1*Math.sin(t*.002+i)); c.strokeStyle='#ff4d6d'; c.lineWidth=r*.05; c.beginPath(); const a1=a-.12,a2=a+.12; c.moveTo(sx+r*Math.cos(a1),sy+r*Math.sin(a1)); c.quadraticCurveTo(sx+(r+h*2)*Math.cos(a),sy+(r+h*2)*Math.sin(a),sx+r*Math.cos(a2),sy+r*Math.sin(a2)); c.stroke(); }
+  if(opt.flare>0){ const p=activitySpots(Math.max(L,20))[0]; const fx=sx+p[0]*r, fy=sy+p[1]*r, k=opt.flare; c.fillStyle=`rgba(255,255,255,${k})`; c.beginPath(); c.arc(fx,fy,8+30*(1-k),0,7); c.fill(); }
+  const ex=opt.earth?440:W+60, ey=160, er=34; const nW=Math.round(20+L*1.3)+(opt.flare>0?60:0);
+  for(let i=0;i<nW&&i<WIND.length;i++){ const w=WIND[i]; const sp=(.12+L/100*.35+(opt.flare>0?.4:0))*w.s; const prog=(w.p+t*.0002*sp*3)%1; const x=sx+r+prog*((opt.earth?ex-er:W)-(sx+r)); const yy=sy+w.y*(r*.9)*(1-prog*.3)+(opt.earth&&prog>.75?(w.y>0?1:-1)*(prog-.75)*60:0);
+    c.fillStyle=`rgba(255,210,122,${.25+.6*(1-prog)})`; c.fillRect(x,yy,3,2); }
+  if(opt.earth){ c.fillStyle='#2f7de1'; c.beginPath(); c.arc(ex,ey,er,0,7); c.fill(); c.fillStyle='#3fae5a'; c.beginPath(); c.ellipse(ex-8,ey-4,12,9,0,0,7); c.fill(); c.beginPath(); c.ellipse(ex+12,ey+10,8,6,0,0,7); c.fill(); c.fillStyle='#fff'; c.beginPath(); c.ellipse(ex,ey-er+3,14,4,0,0,7); c.fill();
+    const band=clamp((L-10)/90,0,1); if(band>0){ const al=.4+.5*Math.abs(Math.sin(t*.003)); c.strokeStyle=`rgba(92,255,157,${al})`; c.lineWidth=3+band*5; const w2=8+band*18; c.beginPath(); c.ellipse(ex,ey-er+6+band*6,w2,3+band*2,0,0,7); c.stroke(); c.beginPath(); c.ellipse(ex,ey+er-6-band*6,w2,3+band*2,0,0,7); c.stroke(); }
+    c.fillStyle='#fff'; c.font='bold 13px sans-serif'; c.textAlign='center'; c.fillText('지구',ex,ey+er+18); }
+  c.fillStyle='#ffd27a'; c.font='bold 14px sans-serif'; c.textAlign='left'; c.fillText('태양풍 →',opt.earth?190:330,40); }
+function cf5Draw(t){ const L=+$('cf5s').value; drawActivity($('cf5cv'),L,t||performance.now()); $('cf5a').textContent=activitySpots(L).length+'개'; $('cf5b').textContent=L<35?'작다':L<70?'보통':'크다'; $('cf5c').textContent=L<35?'약함':L<70?'보통':'강함'; $('cf5v').textContent=L<35?'조용':L<70?'보통':'활발'; }
+function cf5Task(dt,t){ if(!visible($('cf5cv'))) return false; cf5Draw(t); return true; }
+const CON_DRAW=[drawCF1,drawCF2,drawCF3,drawCF4,()=>cf5Draw(),()=>{}];
+function buildConcepts(){ granInit(); addTask(granTask); addTask(cf4Task); addTask(cf5Task);
+  document.querySelectorAll('[data-c1]').forEach(b=>b.addEventListener('click',()=>{ C1=+b.dataset.c1; document.querySelectorAll('[data-c1]').forEach(x=>x.classList.toggle('on',x===b)); sfx(C1===1?'zoom':'tap'); drawCF1(); afterView(); kick(); }));
+  $('cf2btn').addEventListener('click',()=>{ CF2cut=!CF2cut; $('cf2btn').textContent=CF2cut?'↩ 태양에 다시 붙이기':'✂️ 흑점만 떼어서 보기'; sfx(CF2cut?'sparkle':'tap'); drawCF2(); if(CF2cut) burstAt($('cf2'),{count:16,colors:['#ff8a2a','#ffd27a']}); });
+  $('cf3s').addEventListener('input',()=>{ sfx('tick'); drawCF3(); });
+  $('cf4a').addEventListener('click',()=>{ CF4.prom=0; CF4.pa=true; sfx('heat'); $('cf4i').innerHTML='🔥 <b>홍염</b> — 광구·채층의 물질이 불꽃처럼(고리 모양으로) 코로나까지 뻗어 나가요.'; kick(); });
+  $('cf4b').addEventListener('click',()=>{ CF4.flare=1; sfx('boom'); $('cf4i').innerHTML='💥 <b>플레어</b> — 흑점 부근의 강력한 폭발! 많은 물질과 에너지가 우주 공간으로 방출돼요.'; kick(); });
+  $('cf5s').addEventListener('input',()=>{ sfx('tick'); kick(); });
+  drawCF1(); drawCF2(); drawCF3(); drawCF4(); }
+const MYTHS=[
+ ['흑점은 온도가 매우 낮은 검은 구멍이다.','흑점도 약 4000 ℃로 뜨거워요. 주변(약 6000 ℃)보다 온도가 <b>낮아서 상대적으로</b> 어둡게 보일 뿐이에요.','지도서 237쪽 유의점'],
+ ['광구 바로 위 붉은색의 얇은 대기층은 코로나이다.','그것은 <b>채층</b>이에요. 코로나는 채층 위로 멀리 뻗은 <b>백색</b> 대기층이에요.','스스로 확인하기 239쪽'],
+ ['태양의 대기(채층·코로나)는 언제든지 맨눈으로 볼 수 있다.','대기는 광구보다 어두워서 평소에는 안 보이고, <b>달이 광구를 완전히 가릴 때</b> 볼 수 있어요.',''],
+ ['홍염과 플레어는 같은 현상이다.','홍염은 물질이 <b>불꽃처럼 뻗어 나가는</b> 현상, 플레어는 흑점 부근의 <b>강력한 폭발</b>이에요.',''],
+ ['태양의 활동이 활발하면 흑점 수가 줄어든다.','활동이 활발할수록 흑점 수가 <b>많아지고</b>, 홍염·플레어가 자주 생기며 코로나가 커져요.','대단원 마무리 5번'],
+ ['쌀알 무늬는 태양 표면에 있는 작은 흑점들이다.','쌀알 무늬는 광구 아래의 <b>대류</b> 때문에 생기는 밝은 무늬예요.',''],
+ ['태양은 천체 망원경으로 직접 들여다보며 관측한다.','절대 안 돼요! <b>태양 광선 차단판과 투영판</b>을 써서 투영판에 비친 상을 관찰해요.','교과서 236쪽 안전'],
+ ['태양의 활동은 멀리 있는 지구와는 상관없다.','태양풍이 강해지면 <b>오로라·통신 오류·인공위성 고장·정전</b> 등 지구에 영향을 줘요.','']];
+
+/* ================= 탐구 ================= */
+const EXP_TABS=['탐구 계획서','태양 관측','우주 기상 상황실','흑점 수 그래프'];
+const T1={set:false,board:false,marks:lsGet('t1marks',[]),day:1};
+const T1SP=[[-.35,-.15,.07],[-.27,-.22,.045],[.18,.2,.08],[.27,.16,.045],[.05,-.45,.05]];
+function t1ok(){ const ss=[...document.querySelectorAll('.t1s')].every(c=>c.checked); const x=+$('t1x').value, y=+$('t1y').value; const cen=Math.hypot(x,y)<10, foc=Math.abs(+$('t1f').value-58)<6; return {ss,cen,foc}; }
+function drawT1(){ const cv=$('t1cv'); if(!visible(cv)) return; const c=cv.getContext('2d'); const W=520,H=320; c.setTransform(1,0,0,1,0,0); const o=t1ok();
+  c.fillStyle='#2a3b5a'; c.fillRect(0,0,W,H); c.fillStyle='#3a5d9a'; c.fillRect(0,0,W,200); c.fillStyle='#4c7a3a'; c.fillRect(0,250,W,70);
+  // 망원경 그림
+  c.save(); c.translate(120,240); c.scale(.8,.8); c.fillStyle='#555'; c.fillRect(-4,0,8,60); c.rotate(-.6); c.fillStyle=T1.set?'#e9ecf6':'#8a90b0'; c.fillRect(-10,-12,150,24); c.fillStyle='#333'; c.fillRect(140,-15,10,30); c.fillStyle='#666'; c.fillRect(40,-26,40,9);
+  if(T1.board){ c.fillStyle='#ccc'; c.fillRect(-30,-40,8,80); c.fillStyle='#fff'; c.fillRect(-90,-34,50,68); c.strokeStyle='#aaa'; c.strokeRect(-90,-34,50,68); c.fillStyle='#333'; c.fillRect(-22,-4,14,8); } c.restore();
+  c.font='bold 13px sans-serif'; c.fillStyle='#fff'; c.textAlign='left'; c.fillText(T1.board?'태양 투영판 ↓':'',14,170);
+  // 투영판 확대
+  const bx=385,by=160,bs=128; c.fillStyle='#fff'; c.fillRect(bx-bs,by-bs+10,bs*2-20,bs*2-20); c.strokeStyle='#999'; c.strokeRect(bx-bs,by-bs+10,bs*2-20,bs*2-20); c.fillStyle='#6b7096'; c.textAlign='center'; c.fillText('투영판 (종이)',bx-10,by+bs-16);
+  if(T1.set&&T1.board&&o.ss){ const px=bx-10+(+$('t1x').value)*1.3, py=by-(+$('t1y').value)*1.2, r=82; const blur=Math.abs(+$('t1f').value-58)*.35;
+    c.save(); c.beginPath(); c.rect(bx-bs,by-bs+10,bs*2-20,bs*2-20); c.clip(); const n=blur>1?6:1;
+    for(let k=0;k<n;k++){ const a=k/n*6.28, ox=n>1?Math.cos(a)*blur:0, oy=n>1?Math.sin(a)*blur:0; c.globalAlpha=n>1?.25:1; const g=c.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,r); g.addColorStop(0,'#fff8d0'); g.addColorStop(.8,'#ffe08a'); g.addColorStop(1,'#f5b84a'); c.fillStyle=g; c.beginPath(); c.arc(px+ox,py+oy,r,0,7); c.fill();
+      t1spots().forEach(s=>{ c.fillStyle='#5a3a1a'; c.beginPath(); c.arc(px+ox+s[0]*r,py+oy+s[1]*r,s[2]*r,0,7); c.fill(); }); }
+    c.globalAlpha=1; if($('t1ov').checked) for(let d=1;d<T1.day;d++) t1spots(d).forEach(s=>{ c.strokeStyle='rgba(75,92,240,.6)'; c.setLineDash([3,3]); c.beginPath(); c.arc(px+s[0]*r,py+s[1]*r,s[2]*r+2,0,7); c.stroke(); c.setLineDash([]); });
+    T1.marks.forEach(m=>{ c.strokeStyle='#e03131'; c.lineWidth=3; c.beginPath(); c.arc(px+m[0]*r,py+m[1]*r,9,0,7); c.stroke(); }); c.restore(); T1.geo={px,py,r}; }
+  else T1.geo=null;
+  const st=[o.ss,o.ss&&T1.set,o.ss&&T1.set&&T1.board,o.ss&&T1.set&&T1.board&&o.cen,o.ss&&T1.set&&T1.board&&o.cen&&o.foc,T1.marks.length>=T1SP.length];
+  [...$('t1steps').children].forEach((s,i)=>{ s.classList.toggle('done',st[i]); s.classList.toggle('now',!st[i]&&(i===0||st[i-1])); });
+  $('t1xv').textContent=o.cen?'가운데 ✔':(+$('t1x').value>0?'오른쪽':'왼쪽'); $('t1yv').textContent=o.cen?'가운데 ✔':(+$('t1y').value>0?'위':'아래'); $('t1fv').textContent=o.foc?'선명 ✔':'흐림';
+  $('t1msg').innerHTML=!o.ss?'⚠️ 먼저 <b>안전 점검</b> 항목을 모두 확인해요.':!T1.set?'🔭 맑은 날 태양이 잘 보이는 곳에 망원경을 <b>설치</b>해요.':!T1.board?'📋 접안렌즈 쪽에 <b>태양 광선 차단판</b>과 종이를 고정한 <b>태양 투영판</b>을 설치해요.':!o.cen?'↔↕ 경통의 방향을 조정해 태양의 모습이 <b>투영판 가운데</b>에 오게 해요.':!o.foc?'🎯 태양의 모습이 선명하게 맺히도록 <b>초점</b>을 조절해요.':T1.marks.length<T1SP.length?`✏️ 투영판에 보이는 <b>검은 점</b>을 눌러 그려 보세요. (${T1.marks.length}/${T1SP.length})`:'✨ 흑점을 모두 그렸어요! 📅 며칠 관측 탭에서 흑점의 위치 변화도 확인해 봐요.'; }
+function t1spots(d){ d=d||T1.day; return T1SP.map(s=>{ const lon=Math.asin(clamp(s[0]/Math.sqrt(1-s[1]*s[1]),-1,1))+(d-1)*.23; const x=Math.sin(lon)*Math.sqrt(1-s[1]*s[1]); return Math.cos(lon)>0?[x,s[1],s[2]*Math.max(.35,Math.cos(lon))]:null; }).filter(Boolean); }
+function buildT1(){ document.querySelectorAll('.t1s').forEach(c=>c.addEventListener('change',()=>{ sfx(c.checked?'pop':'tap'); drawT1(); if([...document.querySelectorAll('.t1s')].every(x=>x.checked)) toast('✅ 안전 점검 완료!'); }));
+  $('t1set').addEventListener('click',()=>{ if(![...document.querySelectorAll('.t1s')].every(x=>x.checked)){ sfx('wrong'); toast('⚠️ 안전 점검을 먼저 해요'); return; } T1.set=true; sfx('click'); drawT1(); });
+  $('t1board').addEventListener('click',()=>{ if(!T1.set){ toast('🔭 망원경을 먼저 설치해요'); return; } T1.board=true; sfx('click'); drawT1(); });
+  $('t1eye').addEventListener('click',()=>{ sfx('wrong'); $('modalBox').innerHTML=`<div class="ic">🚫</div><h2>위험해요! 절대 하면 안 돼요</h2><p>천체 망원경으로 태양을 직접 보면 렌즈가 모은 강한 빛 때문에 <b>눈을 크게 다칠 수 있어요.</b> 태양은 반드시 <b>태양 투영판</b>에 비친 상으로 관찰해요. 일식을 볼 때도 태양 필터나 태양 관측 안경을 써요.</p><div class="row" style="justify-content:flex-end"><button class="btn" id="modalClose">알겠어요</button></div>`; $('modal').classList.remove('hidden'); $('modalClose').onclick=()=>{ $('modal').classList.add('hidden'); sfx('tap'); }; });
+  ['t1x','t1y','t1f'].forEach(id=>$(id).addEventListener('input',()=>{ sfx('tick'); const was=T1.was; drawT1(); const o=t1ok(); const now=o.cen&&o.foc; if(now&&!was){ sfx('ding'); burstAt($('t1cv'),{count:16}); } T1.was=now; }));
+  $('t1d').addEventListener('input',()=>{ T1.day=+$('t1d').value; T1.marks=[]; lsSet('t1marks',[]); $('t1dv').textContent=T1.day+'일째'; sfx('tick'); drawT1(); });
+  $('t1ov').addEventListener('change',()=>{ sfx('tap'); drawT1(); });
+  $('t1cv').addEventListener('click',e=>{ if(!T1.geo) return; const o=t1ok(); if(!(o.cen&&o.foc)) return; const R=$('t1cv').getBoundingClientRect(); const x=(e.clientX-R.left)/R.width*520, y=(e.clientY-R.top)/R.height*320; const {px,py,r}=T1.geo;
+    const hit=t1spots().find(s=>Math.hypot(px+s[0]*r-x,py+s[1]*r-y)<Math.max(14,s[2]*r+8)); if(!hit){ sfx('tap'); return; } const m=[hit[0],hit[1]]; if(T1.marks.some(k=>Math.hypot(k[0]-m[0],k[1]-m[1])<.02)) return;
+    T1.marks.push(m); lsSet('t1marks',T1.marks); sfx('stick'); floatText(e.clientX,e.clientY,'흑점 '+T1.marks.length); drawT1(); if(T1.marks.length===t1spots().length){ sfx('fanfare'); fireworks(); } });
+  addTask(()=>{ return false; }); }
+function floatText(x,y,t){ const d=document.createElement('div'); d.className='float-txt'; d.textContent=t; d.style.left=x+'px'; d.style.top=y+'px'; d.style.color='#e8590c'; document.body.appendChild(d); setTimeout(()=>d.remove(),1200); }
+/* 탭2 */
+const EFF=[{k:'aur',ic:'🌌',n:'오로라',th:10,card:'고위도 지역에서는 오로라가 더 넓게, 자주 발생한다. (태양풍이 공기 입자와 충돌하면서 빛을 낸다.)'},{k:'com',ic:'📡',n:'무선 통신',th:45,card:'무선 통신이 끊기거나 오류가 발생할 수 있다.'},{k:'sat',ic:'🛰',n:'인공위성',th:60,card:'인공위성이 고장 날 수 있다.'},{k:'air',ic:'✈️',n:'북극 항로',th:55,card:'북극 지방 하늘을 비행하기 어려워지고, 승무원과 승객이 태양 방사선에 노출될 수 있다. (교과서 기사: 북극 지방을 우회해 비행 시간이 평균 1시간 20분씩 길어졌다.)'},{k:'pow',ic:'⚡',n:'송전 시설',th:75,card:'송전 시설이 고장 나 대규모 정전이 발생할 수 있다.'},{k:'ast',ic:'👩‍🚀',n:'우주인',th:65,card:'우주인이 더 많은 태양 방사선에 노출될 수 있다.'}];
+const T2={L:15,flare:0,got:lsGet('t2got',[]),rec:lsGet('t2rec',{})};
+let t2check=null;
+function t2level(){ return clamp(T2.L+(T2.flare>0?40*T2.flare:0),0,100); }
+function renderT2(){ const L=t2level(); $('t2eff').innerHTML=EFF.map(e=>`<div class="eff${L>=e.th?' on':''}${T2.got.includes(e.k)?' got':''}" data-ef="${e.k}"><span class="ic">${e.ic}</span>${e.n}${L>=e.th?' ⚠️':''}</div>`).join('');
+  $('t2eff').querySelectorAll('[data-ef]').forEach(d=>d.addEventListener('click',()=>{ const e=EFF.find(x=>x.k===d.dataset.ef); if(t2level()<e.th){ sfx('tap'); $('t2card').innerHTML=`${e.ic} <b>${e.n}</b> — 지금은 이상 없음. 태양의 활동을 더 높여 보세요.`; return; }
+    $('t2card').innerHTML=`📰 <b>자료 카드: ${e.ic} ${e.n}</b><br>${e.card}`; if(!T2.got.includes(e.k)){ T2.got.push(e.k); lsSet('t2got',T2.got); sfx('ding'); burstAt(d,{count:12}); $('t2cnt').textContent=T2.got.length; if(T2.got.length===6){ sfx('fanfare'); fireworks(); toast('📚 6가지 영향 자료를 모두 모았어요! 추론 탭에 정리해요.'); } } else sfx('tap'); renderT2(); afterView(); }));
+  $('t2cnt').textContent=T2.got.length; $('t2v').textContent=T2.L<35?'조용':T2.L<70?'보통':'활발'; }
+function renderT2rec(){ const keys=['조용','보통','활발']; $('t2rec').innerHTML=`<tr><th>태양 활동</th><th>흑점 수(가상)</th><th>코로나</th><th>태양풍</th><th>오로라</th><th>영향 수</th></tr>`+keys.map(k=>{ const r=T2.rec[k]; return `<tr><td>${k}</td>${r?`<td class="fill">${r[0]}개</td><td class="fill">${r[1]}</td><td class="fill">${r[2]}</td><td class="fill">${r[3]}</td><td class="fill">${r[4]}가지</td>`:'<td></td><td></td><td></td><td></td><td></td>'}</tr>`; }).join(''); }
+function t2record(){ const L=T2.L, k=L<35?'조용':L<70?'보통':'활발'; T2.rec[k]=[activitySpots(L).length,L<35?'작다':L<70?'보통':'크다',L<35?'약함':L<70?'보통':'강함',L<10?'거의 없음':L<55?'고위도':'더 넓은 지역',EFF.filter(e=>L>=e.th).length]; lsSet('t2rec',T2.rec); renderT2rec(); if(k==='활발'&&t2check) t2check(); }
+function t2Task(dt,t){ if(T2.flare>0){ T2.flare=Math.max(0,T2.flare-dt*.25); if(T2.flare===0) renderT2(); } if(!visible($('t2cv'))) return T2.flare>0; drawActivity($('t2cv'),T2.L,t,{earth:true,flare:T2.flare}); return true; }
+function buildT2(){ addTask(t2Task); $('t2s').addEventListener('input',()=>{ T2.L=+$('t2s').value; sfx('tick'); renderT2(); t2record(); kick(); });
+  $('t2flare').addEventListener('click',()=>{ T2.flare=1; sfx('boom'); renderT2(); toast('💥 플레어! 많은 물질과 에너지가 지구 쪽으로…'); kick(); });
+  t2check=buildPredict('t2pred','t2','태양의 활동이 활발해지면 지구에서 오로라가 나타나는 지역은 어떻게 될까?',['좁아진다','넓어진다','변하지 않는다'],1,'오로라가 자주 발생하고, 발생하는 지역도 넓어져요.');
+  renderT2(); renderT2rec(); }
+/* 탭3 */
+const SSN={2000:173.9,2001:170.4,2002:163.6,2003:99.3,2004:65.3,2005:45.8,2006:24.7,2007:12.6,2008:4.2,2009:4.8,2010:24.9,2011:80.8,2012:84.5,2013:94.0,2014:113.3,2015:69.8,2016:39.8,2017:21.7,2018:7.0,2019:3.6,2020:8.8,2021:29.6,2022:83.2};
+const T3={pred:null};
+function drawT3(q){ const y0=+$('t3y').value; const X=y=>50+(y-2000)*(450/24), Y=n=>250-n/250*220; let s=`<svg viewBox="0 0 520 290" role="img" aria-label="연도별 흑점 수 그래프"><rect width="520" height="290" rx="14" fill="#fff"/>`;
+  for(let k=0;k<=5;k++){ const n=k*50; s+=`<line x1="50" y1="${Y(n)}" x2="506" y2="${Y(n)}" stroke="#eef0f6"/><text x="44" y="${Y(n)+4}" text-anchor="end" font-size="11" fill="#6b7096">${n}</text>`; }
+  for(let y=2000;y<=2024;y+=5) s+=`<text x="${X(y)}" y="270" text-anchor="middle" font-size="11" fill="#6b7096">${y}</text>`;
+  s+=`<rect x="${X(2007.5)}" y="30" width="${X(2009.5)-X(2007.5)}" height="220" fill="#4b5cf0" opacity=".1"/><text x="${X(2008.5)}" y="46" text-anchor="middle" font-size="14" font-weight="900" fill="#4b5cf0">(가)</text><rect x="${X(2013.5)}" y="30" width="${X(2014.5)-X(2013.5)}" height="220" fill="#e8590c" opacity=".1"/><text x="${X(2014)}" y="46" text-anchor="middle" font-size="14" font-weight="900" fill="#e8590c">(나)</text>`;
+  const pts=Object.keys(SSN).map(y=>`${X(+y).toFixed(1)},${Y(SSN[y]).toFixed(1)}`); s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#e8590c" stroke-width="3"/>`; Object.keys(SSN).forEach(y=>s+=`<circle cx="${X(+y)}" cy="${Y(SSN[y])}" r="${+y===y0?6:3}" fill="${+y===y0?'#ffcc3d':'#e8590c'}" stroke="#7a2a1f"/>`);
+  if(T3.pred){ s+=`<line x1="${X(T3.pred)}" y1="30" x2="${X(T3.pred)}" y2="250" stroke="#7048e8" stroke-width="2" stroke-dasharray="5 4"/><text x="${X(T3.pred)}" y="24" text-anchor="middle" font-size="12" font-weight="900" fill="#7048e8">내 예측</text>`; }
+  if(T3.show){ s+=`<path d="M${X(2022)},${Y(83.2)} Q${X(2023.5)},${Y(160)} ${X(2024.5)},${Y(150)}" fill="none" stroke="#e8590c" stroke-width="2.5" stroke-dasharray="4 4"/><text x="${X(2021)}" y="${Y(175)}" font-size="11" font-weight="800" fill="#a14b00">2023~2024년 실제 관측 (확장)</text>`; }
+  s+=`<text x="12" y="20" font-size="12" font-weight="800" fill="#33397a">흑점 수(개, 연평균 근삿값)</text><text x="508" y="286" text-anchor="end" font-size="10" fill="#6b7096">자료: 벨기에 왕립천문대 SILSO</text></svg>`;
+  $('t3fig').innerHTML=s; $('t3yv').textContent=y0+'년'; $('t3n').textContent=Math.round(SSN[y0])+'개'; }
+function buildT3(){ $('t3y').addEventListener('input',()=>{ sfx('tick'); drawT3(); });
+  $('t3a').innerHTML=['(가)','(나)'].map(k=>`<button class="chip" data-t3a="${k}">${k}</button>`).join('');
+  $('t3a').querySelectorAll('[data-t3a]').forEach(b=>b.addEventListener('click',()=>{ const ok=b.dataset.t3a==='(나)'; b.classList.add(ok?'ok':'no'); sfx(ok?'correct':'wrong'); $('t3am').innerHTML=ok?'✔ <b>(나)</b> — 활동이 활발한 시기에는 흑점 수가 많아져요. (나)가 (가)보다 흑점 수가 훨씬 많아요.':'✖ (가)는 흑점 수가 거의 없는 시기예요. 다시 비교해 봐요.'; if(ok) burstAt(b,{count:16}); afterView(); }));
+  $('t3p').addEventListener('input',()=>{ T3.pred=+$('t3p').value; $('t3pv').textContent=T3.pred+'년'; sfx('tick'); drawT3(); });
+  $('t3pb').addEventListener('click',()=>{ const p=+$('t3p').value; T3.pred=p; const ok=p>=2024&&p<=2026; T3.show=true; drawT3(); sfx(ok?'combo':'ding'); if(ok) burstAt($('t3pb'),{count:20});
+    $('t3pm').innerHTML=(ok?'✔ <b>좋은 예측!</b> ':'🤔 ')+'흑점 수가 가장 적었던 2008~2009년, 2019년 사이가 약 11년이에요. 극대도 2000~2001년 → 2014년 → 약 2025년 무렵으로 예상할 수 있어요. 그러니 <b>2025년 무렵부터 다시 감소</b>할 거예요. 실제로 2024년 무렵 흑점 수가 매우 많았어요. <span class="badge ext">확장</span>'; afterView(); });
+  $('t3pv').textContent=$('t3p').value+'년'; }
+const MATS=['🔭 천체 망원경','🛡 태양 광선 차단판','📋 태양 투영판','📄 종이','📱 스마트 기기','📚 참고 도서'];
+function buildExperiments(){ const on=lsGet('mats',[]); $('mats').innerHTML=MATS.map((m,i)=>`<span class="mat${on.includes(i)?' on':''}" data-mat="${i}">${m}</span>`).join('');
+  $('mats').querySelectorAll('[data-mat]').forEach(m=>m.addEventListener('click',()=>{ const i=+m.dataset.mat, a=lsGet('mats',[]); const k=a.indexOf(i); if(k<0) a.push(i); else a.splice(k,1); lsSet('mats',a); m.classList.toggle('on'); sfx('tap'); if(a.length===MATS.length){ sfx('combo'); toast('🧰 준비물 확인 완료!'); } }));
+  buildT1(); buildT2(); buildT3(); }
+const EXP_DRAW=[()=>{},drawT1,()=>{ renderT2(); kick(); },()=>drawT3()];
+/* 효과음 추가 */
+{ const _s=sfx; sfx=function(n){ if(n==='boom'){ try{ tone(90,.5,{type:'sawtooth',vol:.14,to:40}); noise(.6,{vol:.25,f1:1800,f2:150,attack:.005}); }catch(e){} return; } _s(n); }; }
+
+/* ================= 스티커 판 ================= */
+function boardSunFig(){ const cx=150,cy=170,r=120; let s=`<svg viewBox="0 0 560 330" role="img" aria-label="태양의 표면과 대기 그림"><rect width="560" height="330" rx="14" fill="#14081e"/><defs><radialGradient id="bk1"><stop offset=".55" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${r*1.9}" fill="url(#bk1)"/><circle cx="${cx}" cy="${cy}" r="${r+5}" fill="none" stroke="#ff2d55" stroke-width="9"/>${sunDisk(cx,cy,r,{spots:[[.3,-.1,.09]]})}${promG(cx,cy,r+3,-1.0,60,false)}<circle cx="${cx+.3*r+22}" cy="${cy-.1*r-20}" r="16" fill="#fff"/>`;
+  s+=`<circle cx="430" cy="235" r="62" fill="#7a2a0a"/>`; for(let i=0;i<26;i++){ const a=i*2.4, rr=55*Math.sqrt((i+.5)/26); s+=`<circle cx="${430+rr*Math.cos(a)}" cy="${235+rr*Math.sin(a)}" r="9" fill="#ffc35a"/>`; } s+=`<line x1="${cx+40}" y1="${cy+60}" x2="370" y2="230" stroke="#fff" stroke-dasharray="4 4"/><text x="430" y="160" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">광구 확대</text>`;
+  const marks=[[420,300,1,'쌀알'],[cx+.3*r,cy-.1*r+28,2],[cx-r-14,cy+40,3],[44,300,4],[cx+r*.55,cy-r*1.25,5],[cx+.3*r+46,cy-.1*r-36,6]];
+  marks.forEach(m=>s+=`<circle cx="${m[0]}" cy="${m[1]}" r="13" fill="#ffcc3d" stroke="#2a2100" stroke-width="2"/><text x="${m[0]}" y="${m[1]+5}" text-anchor="middle" font-size="14" font-weight="900" fill="#2a2100">${m[2]}</text>`);
+  return s+'</svg>'; }
+const BOARDS=[
+ {short:'태양 그림',title:'판 1 · 태양의 표면과 대기 이름표',desc:'그림 이름표형 — 번호에 맞는 이름을 붙여요 (교과서 237쪽 그림 VII-3, VII-4)',summary:'표면(광구): 쌀알 무늬·흑점 / 대기: 채층·코로나·홍염·플레어',
+  names:['쌀알 무늬','흑점','채층','코로나','홍염','플레어'],
+  html(){ return `<div class="fig">${boardSunFig()}</div><div class="g3" style="margin-top:6px">${this.names.map((n,i)=>`<div class="row" style="flex-wrap:nowrap;gap:4px"><span class="num-mark">${i+1}</span>${SL('n'+i,'?','flex:1;min-width:0')}</div>`).join('')}</div>`; },
+  get slots(){ const H=[['광구 확대 그림 속 밝은 알갱이','대류 때문에 생기는 무늬'],['광구의 어두운 점','주변보다 온도가 낮아요'],['광구 바로 위 붉은 테두리','붉은색의 얇은 대기층'],['멀리 퍼진 하얀 빛','채층 위 백색 대기층'],['불꽃처럼 솟은 고리','광구·채층 물질이 뻗어 나가요'],['흑점 옆의 하얀 섬광','흑점 부근의 강력한 폭발']]; return this.names.map((n,i)=>({id:'n'+i,ans:n,name:(i+1)+'번',h:H[i]})); },
+  get stickers(){ return this.names.slice(); },traps:['오로라','대적점']},
+ {short:'문장 완성',title:'판 2 · 태양 관측 결과 문장 완성하기',desc:'실험 결과형 — 탐구 ①·③ 결과를 떠올려 빈칸을 채워요 (교과서 236~239쪽)',summary:'흑점은 주변보다 온도가 낮아 어둡게 보이고, 약 11년 주기로 수가 변해요.',
+  rows:[['흑점은 주변보다 온도가','상대적으로 어둡게 보인다.','낮아서'],['흑점의 수는 약','을 주기로 변한다.','11년'],['흑점 수가 많을 때 코로나의 크기는','.','커진다'],['쌀알 무늬는 광구 아래에서 일어나는','현상 때문에 생긴다.','대류'],['태양의 대기는 달이 광구를 완전히 가리는','때 관찰할 수 있다.','개기일식'],['태양은 망원경으로 직접 보지 않고','에 맺힌 상으로 관측한다.','태양 투영판']],
+  html(){ return `<div class="stk-grid">${this.rows.map((r,i)=>`<div class="row" style="font-size:14.5px;font-weight:700;background:#f6f7fd;border-radius:10px;padding:4px 8px"><span>${r[0]}</span>${SL('w'+i,'?','flex:0 0 120px')}<span>${r[1]}</span></div>`).join('')}</div>`; },
+  get slots(){ const H=[['흑점 약 4000 ℃ vs 광구 약 6000 ℃','“흑점만 떼어 보기”를 떠올려요'],['그래프에서 극소와 극소 사이','2008년 → 2019년'],['활발한 시기에 코로나는?','상황실에서 활동을 높였을 때'],['끓는 찌개 같은 움직임','뜨거운 물질이 올라오고 식은 물질이 내려가요'],['달이 태양을 완전히 가리는 현상','개념 ③ 슬라이더 끝'],['안전한 태양 관측 도구','종이를 고정한 판']]; return this.rows.map((r,i)=>({id:'w'+i,ans:r[2],name:'문장 '+(i+1),h:H[i]})); },
+  stickers:['낮아서','11년','커진다','대류','개기일식','태양 투영판'],traps:['높아서','1년','작아진다']},
+ {short:'활동과 영향',title:'판 3 · 태양의 활동이 활발할 때',desc:'관계도형 — 태양에서 나타나는 현상 → 지구에 미치는 영향 (교과서 239쪽)',summary:'태양 활동↑ → 흑점·홍염·플레어·코로나·태양풍↑ → 오로라·통신 오류·위성 고장·정전·방사선 노출!',
+  sun:['흑점 수 증가','홍염·플레어 자주 발생','코로나 크기 증가','태양풍 강해짐'],earth:['오로라 더 넓게 자주','인공위성 고장','무선 통신 오류','대규모 정전','태양 방사선 노출'],
+  html(){ return `<div class="g2" style="align-items:start"><div class="cls-box" style="background:#fff1e6"><h4>☀️ 태양에서 나타나는 현상</h4>${this.sun.map((_,i)=>SL('s'+i,'?')).join('')}</div><div class="cls-box" style="background:#e9f6ff"><h4>🌍 지구에 미치는 영향</h4>${this.earth.map((_,i)=>SL('e'+i,'?')).join('')}</div></div><p class="muted" style="text-align:center;margin-top:4px">☀️ 태양의 활동이 활발해지면 ──────▶ 🌍</p>`; },
+  get slots(){ return this.sun.map((_,i)=>({id:'s'+i,ans:this.sun,name:'태양 칸 '+(i+1),h:['태양 자체에서 일어나는 변화예요','흑점·홍염·플레어·코로나·태양풍']})).concat(this.earth.map((_,i)=>({id:'e'+i,ans:this.earth,name:'지구 칸 '+(i+1),h:['지구에서 일어나는 일이에요','상황실에서 모은 자료 카드 6가지']}))); },
+  get stickers(){ return this.sun.concat(this.earth); },traps:['흑점 수 감소','계절의 변화']}];
+
+/* ================= 실생활 ================= */
+const LIFE=[
+ ['🌌','오로라 여행','오로라를 보러 노르웨이·캐나다 같은 고위도 지역으로 여행을 가요.','오로라는 태양풍이 공기 입자와 충돌하면서 빛을 내는 현상이에요. 주로 고위도 지역에서 나타나고, 태양의 활동이 활발할 때는 더 넓은 지역에서 자주 나타나요. 2024년 5월 강한 태양 활동 때는 우리나라 일부 천문대에서도 붉은 오로라가 관측되었어요. (확장)','태양풍과 오로라'],
+ ['✈️','북극 항로를 피해 간 비행기','“태양 흑점 폭발 때문에 비행기 연착” (교과서 238쪽 기사)','흑점 부근에서 강력한 폭발(플레어)이 일어나 통신 오류가 예상되자, 미국에서 북극 지방을 거쳐 오던 비행기들이 북극을 우회해 비행 시간이 평균 1시간 20분씩 길어졌어요.','플레어 → 무선 통신 오류, 태양 방사선'],
+ ['📍','길 안내가 이상해요','태양 활동이 활발한 날에는 위성 신호를 쓰는 길 안내에 오차가 커질 수 있어요.','인공위성과 주고받는 전파 신호가 태양의 활동으로 방해를 받으면 무선 통신 오류가 생길 수 있어요. 그래서 위성 위치 정보의 오차가 커지기도 해요.','태양 활동 → 무선 통신 오류, 인공위성 영향'],
+ ['⚡','캐나다의 대정전','1989년 캐나다 퀘벡주에서는 태양 폭풍 때문에 수백만 명이 약 9시간 동안 전기를 쓰지 못했어요. (확장)','태양의 활동이 매우 활발해지면 송전 시설에 이상이 생겨 대규모 정전이 일어날 수 있어요. 그래서 전력 회사들도 우주 날씨에 관심을 기울여요.','태양 활동 → 송전 시설 고장, 대규모 정전'],
+ ['🛰','우주 날씨 예보','날씨 예보처럼 “우주 날씨 예보”도 있어요.','우리나라도 태양의 활동 때문에 일어나는 피해를 줄이려고 실시간으로 태양의 활동을 관측·분석해 예보하는 시스템을 운영해요. 우주항공청 우주환경센터 누리집에서 실시간 태양의 모습을 볼 수 있어요.','태양 활동 관측과 예보 (교과서 239쪽)'],
+ ['🍲','끓는 된장찌개의 무늬','찌개가 끓을 때 표면에 보글보글 올라오는 무늬가 생겨요.','아래에서 데워진 국물이 위로 올라오고 식은 국물이 내려가는 대류가 일어나기 때문이에요. 태양의 쌀알 무늬도 광구 아래의 대류 때문에 생겨요.','광구의 쌀알 무늬 — 대류'],
+ ['📜','옛 기록 속 흑점','고려 시대 기록에 “태양에 검은 점이 있다.”라고 적혀 있어요.','옛사람들도 해가 뜨거나 질 때, 안개가 낀 날처럼 햇빛이 약할 때 큰 흑점을 관측해 기록으로 남겼어요. 오늘날에는 태양 투영판이나 태양 필터로 안전하게 관측해요.','흑점 — 광구의 어두운 무늬'],
+ ['🕶','일식 관측 안경','일식을 볼 때는 꼭 태양 관측 안경을 써요.','태양 빛은 매우 강해서 맨눈이나 망원경으로 직접 보면 눈을 다칠 수 있어요. 태양의 흑점이나 일식을 관찰할 때는 태양 필터나 투영판을 사용해요.','안전한 태양 관측 (교과서 236쪽)']];
+
+/* ================= 개념 확인 ================= */
+const QFIG={
+ spot:()=>`<svg viewBox="0 0 460 150"><rect width="460" height="150" rx="10" fill="#7a2a0a"/>${[...Array(40)].map((_,i)=>`<circle cx="${(i*67)%460}" cy="${(i*41+i*i)%150}" r="12" fill="#ffc35a" opacity=".85"/>`).join('')}<circle cx="230" cy="75" r="34" fill="#a8420a"/><circle cx="230" cy="75" r="20" fill="#3a1206"/><text x="280" y="50" fill="#fff" font-size="16" font-weight="900">(가)</text><text x="12" y="140" fill="#fff" font-size="12" font-weight="800">ㄱ. (가)는 쌀알 무늬이다. ㄴ. (가)는 주변보다 온도가 낮다. ㄷ. (가)의 크기와 모양은 다양하다.</text></svg>`,
+ ssn:()=>{ const X=y=>40+(y-2000)*18, Y=n=>130-n/200*110; return `<svg viewBox="0 0 460 150"><rect width="460" height="150" rx="10" fill="#fff"/><polyline points="${Object.keys(SSN).map(y=>X(+y)+','+Y(SSN[y])).join(' ')}" fill="none" stroke="#e8590c" stroke-width="3"/><rect x="${X(2007.5)}" y="14" width="36" height="116" fill="#4b5cf0" opacity=".12"/><text x="${X(2008.5)}" y="28" text-anchor="middle" font-weight="900" fill="#4b5cf0">(가)</text><rect x="${X(2013.5)}" y="14" width="18" height="116" fill="#e8590c" opacity=".14"/><text x="${X(2014)}" y="28" text-anchor="middle" font-weight="900" fill="#e8590c">(나)</text>${[2000,2005,2010,2015,2020].map(y=>`<text x="${X(y)}" y="146" text-anchor="middle" font-size="11" fill="#6b7096">${y}</text>`).join('')}<text x="300" y="20" font-size="11" fill="#6b7096">흑점 수 (연평균)</text></svg>`; }};
+const QUIZ=[
+ {t:'개념 이해',q:'광구에서 볼 수 있는 쌀알 무늬가 생기는 까닭은?',opts:['광구 아래에서 일어나는 대류 현상 때문에','작은 흑점들이 모여 있기 때문에','달의 그림자가 비치기 때문에','코로나가 광구를 덮고 있기 때문에'],exp:'쌀알 무늬는 광구 아래에서 일어나는 대류 현상 때문에 생겨요. 뜨거운 물질이 올라오는 곳은 밝게 보여요.'},
+ {t:'자료 해석',q:'그림은 태양 표면의 일부를 확대한 것이다. 옳은 것을 <보기>에서 모두 고른 것은?',fig:QFIG.spot,opts:['ㄴ, ㄷ','ㄱ','ㄱ, ㄴ','ㄱ, ㄷ'],exp:'(가)는 흑점이에요. 흑점은 주변보다 온도가 낮고, 크기와 모양이 다양해요. (대단원 마무리 4번)'},
+ {t:'개념 이해',q:'흑점이 어둡게 보이는 까닭으로 옳은 것은?',opts:['주변보다 온도가 낮아서 상대적으로 어둡게 보인다.','빛을 전혀 내지 않는 구멍이기 때문이다.','달이 광구를 가리기 때문이다.','주변보다 온도가 높기 때문이다.'],exp:'흑점(약 4000 ℃)은 실제로 어두운 것이 아니라 주변 광구(약 6000 ℃)보다 온도가 낮아 상대적으로 어둡게 보여요.'},
+ {t:'개념 이해',q:'태양의 대기에 대한 설명으로 옳지 않은 것은?',opts:['흑점 수가 많을 때 홍염은 발생하지 않는다.','코로나는 채층 위로 멀리 뻗어 있다.','채층은 광구 바로 위에 있는 붉은색 대기층이다.','플레어는 흑점 부근에서 일어나는 폭발 현상이다.'],exp:'태양의 활동이 활발해 흑점 수가 많은 시기에는 홍염과 플레어가 오히려 자주 발생해요. (대단원 마무리 5번)'},
+ {t:'적용',q:'태양의 채층과 코로나를 평소에 맨눈으로 보기 어렵고, 개기일식 때 관찰할 수 있는 까닭은?',opts:['태양의 대기가 광구보다 어두워서 광구가 완전히 가려져야 보이기 때문','태양의 대기는 밤에만 빛나기 때문','태양의 대기는 지구 대기 속에 있기 때문','개기일식 때만 태양의 대기가 생기기 때문'],exp:'태양의 대기는 광구에 비해 어둡기 때문에 평소에는 볼 수 없고, 달이 광구를 완전히 가릴 때 관찰할 수 있어요.'},
+ {t:'개념 이해',q:'태양에서 방출되는 입자의 흐름을 무엇이라고 하는가?',opts:['태양풍','플레어','홍염','코로나'],exp:'태양은 끊임없이 우주 공간으로 물질과 에너지를 방출해요. 태양에서 방출되는 입자의 흐름을 태양풍이라고 해요.'},
+ {t:'적용',q:'흑점 수가 적을 때에 비해 흑점 수가 많을 때 코로나의 크기는 어떻게 변할까?',opts:['커진다.','작아진다.','변하지 않는다.','코로나가 사라진다.'],exp:'흑점 수가 많은 시기는 태양의 활동이 활발한 시기라서 코로나의 크기가 커져요. (스스로 확인하기 239쪽)'},
+ {t:'통합',q:'태양의 활동이 활발해질 때 지구에서 나타날 수 있는 현상이 아닌 것은?',opts:['지구의 계절이 바뀐다.','오로라가 더 넓은 지역에 자주 발생한다.','무선 통신이 끊기거나 오류가 생긴다.','인공위성이 고장 날 수 있다.'],exp:'계절의 변화는 태양 활동과 관계없어요. 태양 활동이 활발하면 오로라, 통신 오류, 인공위성 고장, 정전, 태양 방사선 노출 등이 일어날 수 있어요.'},
+ {t:'자료 해석',q:'그래프는 연도별 흑점 수를 나타낸 것이다. 태양의 활동이 더 활발했던 시기와 그 까닭은?',fig:QFIG.ssn,opts:['(나), 흑점 수가 더 많기 때문','(가), 흑점 수가 더 적기 때문','(가), 흑점이 없으면 태양이 더 밝기 때문','(나), 흑점 수가 더 적기 때문'],exp:'태양의 활동이 활발한 시기에는 흑점 수가 많아져요. (나) 시기가 (가) 시기보다 흑점 수가 많으므로 더 활발했어요. (과학 글쓰기 13번)'},
+ {t:'적용',q:'천체 망원경으로 태양을 관측하는 방법으로 옳은 것은?',opts:['태양 광선 차단판과 태양 투영판을 설치하고, 투영판에 맺힌 상을 관찰한다.','파인더로 태양을 직접 보며 방향을 맞춘다.','접안렌즈에 눈을 대고 흑점을 관찰한다.','관측 후 경통 뚜껑을 열어 둔 채로 보관한다.'],exp:'태양은 절대 직접 보지 않아요. 파인더 뚜껑은 닫고, 투영판에 비친 태양의 상을 관찰하며, 관측 후에는 경통 뚜껑을 닫고 식혀요. (교과서 236쪽)'}];
+const RESULT_MSG=['완벽해요! 우주 날씨 예보관 인정! ☀️','아주 잘했어요! 태양의 활동을 잘 이해했어요.'];
+
+/* ================= 공통 엔진: 오개념 · 탐구 탭 · 스티커 · 실생활 · 퀴즈 · 시작 ================= */
+function buildMyths(){ $('mythGrid').innerHTML=MYTHS.map((m,i)=>`<div class="myth" data-myth="${i}"><div class="no">❌ ${m[0]}</div><div class="yes">✅ ${m[1]}</div>${m[2]?`<div class="src">${m[2]}</div>`:''}<div class="tapme">👆 눌러서 확인</div></div>`).join('');
+  const op=lsGet('myth',[]); document.querySelectorAll('.myth').forEach(m=>{ const i=+m.dataset.myth; if(op.includes(i)) m.classList.add('open');
+    m.addEventListener('click',()=>{ const o=m.classList.toggle('open'); sfx(o?'sparkle':'tap'); if(o){ burstAt(m,{count:12,speed:4,size:6}); const a=lsGet('myth',[]); if(!a.includes(i)){ a.push(i); lsSet('myth',a); if(a.length===MYTHS.length){ sfx('combo'); toast('🎉 오개념을 모두 바로잡았어요!'); fireworks(); } } } afterView(); }); }); }
+
+/* ---------- 탐구 탭 ---------- */
+function buildExpTabs(){ $('expTabs').innerHTML=EXP_TABS.map((n,i)=>`<button class="tab" data-tabi="${i}"><span class="tn">${i+1}</span>${n}</button>`).join('');
+  $('expTabs').querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ sfx('tap'); showPage('pg-exp',+b.dataset.tabi,true); }));
+  pageHooks['pg-exp']=i=>{ $('expTabs').querySelectorAll('.tab').forEach((b,k)=>b.classList.toggle('on',k===i)); const b=$('expTabs').children[i]; if(b&&b.scrollIntoView) try{ b.scrollIntoView({inline:'nearest',block:'nearest'}); }catch(e){}
+    try{ (EXP_DRAW[i]||(()=>{}))(); }catch(e){ console.error(e); } kick(); };
+  pageHooks['pg-con']=i=>{ try{ (CON_DRAW[i]||(()=>{}))(); }catch(e){ console.error(e); } kick(); }; }
+
+/* ---------- 예측하기 공통 ---------- */
+function buildPredict(boxId,key,question,opts,correct,onReveal){ const box=$(boxId); const saved=lsGet('pred-'+key,null);
+  box.innerHTML=`<p><b>🔮 ${question}</b></p><div class="row">${opts.map((o,i)=>`<button class="chip${saved===i?' on':''}" data-pi="${i}">${o}</button>`).join('')}</div><div class="info" id="${boxId}-r" style="margin-top:6px">${saved==null?'먼저 예측을 고른 뒤 실험해 보세요.':'예측 완료! 실험으로 확인해 보세요.'}</div>`;
+  box.querySelectorAll('[data-pi]').forEach(b=>b.addEventListener('click',()=>{ lsSet('pred-'+key,+b.dataset.pi); box.querySelectorAll('[data-pi]').forEach(x=>x.classList.toggle('on',x===b)); sfx('pick'); $(boxId+'-r').textContent='예측 완료! 실험으로 확인해 보세요.'; }));
+  return ()=>{ const p=lsGet('pred-'+key,null); const r=$(boxId+'-r'); if(!r) return; if(p==null){ r.innerHTML='🔮 예측을 먼저 골라 두면 맞았는지 알려 줘요.'; return; }
+    if(p===correct){ r.innerHTML='✔ <b>예측 적중!</b> '+(onReveal||''); r.style.background='#e6f8ef'; if(!lsGet('predok-'+key,false)){ lsSet('predok-'+key,true); sfx('combo'); burstAt(r,{count:24}); } }
+    else { r.innerHTML='✖ 예측과 달랐어요. 실제 결과: <b>'+opts[correct]+'</b> '+(onReveal||''); r.style.background='#fdecec'; } }; }
+
+/* ================= 스티커 붙이기 (범용 판 엔진) ================= */
+function SL(id,ph,style=''){ return `<div class="slot" id="slot-${id}" data-slot="${id}" style="${style}"><span class="ph">${ph||''}</span></div>`; }
+const STK={cur:0,boards:BOARDS.map(()=>({placed:{},ok:{},tries:0,done:false,hint:{}}))};
+let picked=null;
+function stkLoad(){ const s=lsGet('stk',null); if(s&&s.boards&&s.boards.length===BOARDS.length){ STK.cur=s.cur||0; STK.boards=s.boards.map(b=>Object.assign({placed:{},ok:{},tries:0,done:false,hint:{}},b)); } }
+function stkSave(){ lsSet('stk',{cur:STK.cur,boards:STK.boards}); }
+function stickerList(bi){ const B=BOARDS[bi]; return B.stickers.map((l,i)=>({id:'s'+i,label:l,trap:false})).concat((B.traps||[]).map((l,i)=>({id:'t'+i,label:l,trap:true}))); }
+function stkOrder(bi){ const k='stkord'+bi; let o=lsGet(k,null); const L=stickerList(bi); if(!o||o.length!==L.length){ o=shuffle(L.map(s=>s.id)); lsSet(k,o); } return o.map(id=>L.find(s=>s.id===id)); }
+function stkChip(bi,s){ const B=BOARDS[bi]; const sw=B.sw&&B.sw[s.label]?`<span class="sw" style="background:${B.sw[s.label]}"></span>`:''; return sw+s.label; }
+function slotOk(sl,label){ return Array.isArray(sl.ans)?sl.ans.includes(label):label===sl.ans; }
+function flyTo(fromEl,toEl,html){ if(!fromEl||!toEl||REDUCED) return; const a=fromEl.getBoundingClientRect(), b=toEl.getBoundingClientRect(); const d=document.createElement('div'); d.className='sticker fly'; d.innerHTML=html; d.style.left=a.left+'px'; d.style.top=a.top+'px'; document.body.appendChild(d);
+  requestAnimationFrame(()=>{ d.style.transform=`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.85)`; d.style.opacity='.2'; }); setTimeout(()=>d.remove(),480); }
+function renderBoard(){ const bi=STK.cur, B=BOARDS[bi], st=STK.boards[bi]; const list=stickerList(bi);
+  $('boardTabs').innerHTML=BOARDS.map((b,k)=>`<button class="board-tab${k===bi?' on':''}${STK.boards[k].done?' done':''}" data-bt="${k}" ${k>0&&!STK.boards[k-1].done?'disabled':''}>${k>0&&!STK.boards[k-1].done?'🔒 ':''}판 ${k+1} · ${b.short}</button>`).join('');
+  $('boardTabs').querySelectorAll('[data-bt]').forEach(b=>b.addEventListener('click',()=>{ STK.cur=+b.dataset.bt; picked=null; stkSave(); sfx('tap'); renderBoard(); }));
+  $('stkTitle').textContent=B.title; $('stkDesc').textContent=B.desc||'';
+  $('stkBoard').innerHTML=B.html(); $('stkStamp').innerHTML=st.done?'<div class="stamp">완성!</div>':''; $('stkSum').innerHTML=st.done?'📝 '+B.summary:'';
+  const used=new Set(Object.values(st.placed)); const tray=stkOrder(bi).filter(s=>!used.has(s.id));
+  $('stkTray').innerHTML=tray.map((s,i)=>`<button class="sticker c${(i%3)+1}${picked===s.id?' picked':''}" data-sid="${s.id}" style="--tilt:${((i%5)-2)*1.2}deg">${stkChip(bi,s)}</button>`).join('')||'<span class="muted">보관함이 비었어요</span>';
+  $('stkTray').querySelectorAll('[data-sid]').forEach(b=>b.addEventListener('click',()=>{ if(st.done) return; picked=picked===b.dataset.sid?null:b.dataset.sid; sfx('pick'); renderBoard(); }));
+  B.slots.forEach(sl=>{ const el=$('slot-'+sl.id); if(!el) return; el.classList.toggle('ready',!!picked&&!st.ok[sl.id]); const sid=st.placed[sl.id];
+    if(st.ok[sl.id]) el.classList.add('ok');
+    if(sid){ const s=list.find(x=>x.id===sid); el.innerHTML=`<span class="sticker">${stkChip(bi,s)}</span>`; }
+    el.addEventListener('click',()=>{ if(st.done||st.ok[sl.id]) return; if(picked){ const from=document.querySelector(`#stkTray [data-sid="${picked}"]`); const s=list.find(x=>x.id===picked); flyTo(from,el,stkChip(bi,s)); st.placed[sl.id]=picked; picked=null; el.classList.remove('no'); sfx('stick'); stkSave(); setTimeout(renderBoard,REDUCED?0:300); }
+      else if(st.placed[sl.id]){ delete st.placed[sl.id]; sfx('peel'); stkSave(); renderBoard(); } }); });
+  $('stkCount').textContent=Object.keys(st.placed).length+' / '+B.slots.length; $('stkTry').textContent=st.tries;
+  $('stkNext').classList.toggle('hidden',!(st.done&&bi<BOARDS.length-1)); $('stkCheck').classList.toggle('hidden',st.done);
+  renderBoardHints(); afterView(); }
+function checkStickers(){ const bi=STK.cur, B=BOARDS[bi], st=STK.boards[bi], list=stickerList(bi); st.tries++; let all=true; const bad=[];
+  B.slots.forEach(sl=>{ const el=$('slot-'+sl.id); const s=list.find(x=>x.id===st.placed[sl.id]); const ok=!!s&&slotOk(sl,s.label);
+    if(ok){ if(!st.ok[sl.id]){ st.ok[sl.id]=true; el.classList.add('ok'); burstAt(el,{count:8,speed:4,size:5}); } } else { all=false; st.hint[sl.id]=Math.min((st.hint[sl.id]||0)+1,sl.h.length); if(s){ el.classList.add('no','shake'); bad.push(sl.id); } } });
+  stkSave(); $('stkTry').textContent=st.tries;
+  if(all){ st.done=true; stkSave(); sfx('stamp'); setTimeout(()=>sfx('fanfare'),250); fireworks(); renderBoard(); if(bi===BOARDS.length-1) toast('🎉 스티커 판을 모두 완성했어요! 실생활로 가 봐요.'); else toast('🔓 다음 판이 열렸어요!'); }
+  else { sfx(bad.length?'wrong':'tap'); if(!bad.length) toast('빈칸을 모두 채워 주세요 — 아래 힌트를 확인해요'); else toast('✖ 표시된 칸을 다시 생각해 봐요'); setTimeout(()=>{ bad.forEach(id=>delete st.placed[id]); stkSave(); renderBoard(); },800); renderBoardHints(); } }
+function renderBoardHints(){ const bi=STK.cur, B=BOARDS[bi], st=STK.boards[bi]; const hs=B.slots.filter(sl=>st.hint[sl.id]&&!st.ok[sl.id]);
+  $('stkHints').innerHTML=hs.length?'<b>💡 힌트</b>'+hs.slice(0,4).map(sl=>`<p>${sl.name} → ${sl.h[Math.min(st.hint[sl.id],sl.h.length)-1]}</p>`).join(''):''; }
+
+/* ================= 실생활 ================= */
+function buildLife(){ const N=LIFE.length, op=lsGet('life',[]); $('lifeGrid').innerHTML=LIFE.map((l,i)=>`<div class="life-card${op.includes(i)?' open':''}" data-life="${i}"><div class="ic">${l[0]}</div><h3>${l[1]}</h3><p>${l[2]}</p></div>`).join('');
+  const cnt=()=>$('lifeCount').textContent=lsGet('life',[]).length+' / '+N; cnt();
+  $('lifeGrid').querySelectorAll('.life-card').forEach(c=>c.addEventListener('click',()=>{ const i=+c.dataset.life, l=LIFE[i]; sfx('sparkle'); c.querySelector('.ic').classList.remove('unlock'); void c.offsetWidth; c.querySelector('.ic').classList.add('unlock');
+    $('modalBox').innerHTML=`<div class="ic">${l[0]}</div><h2>${l[1]} — 왜 그럴까?</h2><p>${l[3]}</p><div class="cap green">🔗 이 단원의 어떤 개념? <b>${l[4]}</b></div><div class="row" style="justify-content:flex-end"><button class="btn" id="modalClose">알겠어요 ✔</button></div>`;
+    $('modal').classList.remove('hidden'); $('modalClose').onclick=()=>{ $('modal').classList.add('hidden'); sfx('tap'); };
+    const o=lsGet('life',[]); if(!o.includes(i)){ o.push(i); lsSet('life',o); c.classList.add('open'); cnt(); if(o.length===N){ sfx('combo'); fireworks(); toast('🎉 실생활 카드를 모두 봤어요!'); } } }));
+  $('modal').addEventListener('click',e=>{ if(e.target===$('modal')) $('modal').classList.add('hidden'); }); }
+
+/* ================= 개념 확인 10문항 ================= */
+let qz=null;
+function startQuiz(list,retry){ const idx=list||QUIZ.map((_,i)=>i); qz={list:shuffle(idx),i:0,score:0,wrong:[],t0:Date.now(),retry:!!retry,done:false,combo:0}; if(cur!==5) goTo(5); renderQuestion(); }
+function renderQuestion(){ const qi=qz.list[qz.i], q=QUIZ[qi]; $('qType').textContent=q.t; $('qNum').textContent=(qz.i+1)+' / '+qz.list.length; $('qText').textContent=(qz.i+1)+'. '+q.q;
+  $('qFig').innerHTML=q.fig?(typeof q.fig==='function'?q.fig():q.fig):'';
+  const order=shuffle(q.opts.map((o,i)=>i)); $('qOpts').innerHTML=order.map(i=>`<button class="opt" data-o="${i}">${q.opts[i]}</button>`).join(''); $('fb').innerHTML=''; $('qNext').classList.add('hidden');
+  $('qBar').style.width=(qz.i/qz.list.length*100)+'%';
+  $('qOpts').querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.o,b))); afterView(); }
+function answer(o,btn){ const qi=qz.list[qz.i], q=QUIZ[qi], ok=o===0; $('qOpts').querySelectorAll('.opt').forEach(b=>{ b.disabled=true; if(+b.dataset.o===0) b.classList.add('ok'); }); if(!ok){ btn.classList.add('no','shake'); }
+  if(ok){ qz.score++; qz.combo++; sfx(qz.combo>=3?'combo':'correct'); burstAt(btn,{count:18,speed:6}); if(qz.combo>=2){ const c=document.createElement('div'); c.className='combo'; c.textContent='🔥 '+qz.combo+'연속!'; document.body.appendChild(c); setTimeout(()=>c.remove(),1000); } } else { qz.combo=0; qz.wrong.push(qi); sfx('wrong'); }
+  $('fb').innerHTML=`<div class="feedback ${ok?'ok':'no'}"><b>${ok?'⭕ 정답이에요!':'❌ 아쉬워요! 정답은 초록색 보기예요.'}</b><br>${q.exp}</div>`;
+  $('qBar').style.width=((qz.i+1)/qz.list.length*100)+'%'; const nb=$('qNext'); nb.textContent=qz.i===qz.list.length-1?'결과 보기 🏁':'다음 문제 →'; nb.classList.remove('hidden'); afterView(); }
+function nextQ(){ sfx('tap'); if(qz.i<qz.list.length-1){ qz.i++; renderQuestion(); penRedraw(); } else showResult(); }
+function showResult(){ qz.done=true; const total=qz.list.length, sc=qz.score, rate=sc/total, sec=Math.round((Date.now()-qz.t0)/1000); goTo(6);
+  const stars=rate>=.9?3:rate>=.7?2:rate>=.4?1:0; $('trophy').textContent=rate>=.9?'🏆':rate>=.7?'🥈':'💪';
+  [...$('stars').children].forEach((s,i)=>{ s.classList.remove('on'); if(i<stars) setTimeout(()=>{ s.classList.add('on'); sfx('pop'); },500+i*320); });
+  $('scoreBig').nextElementSibling.textContent=' / '+total; let n=0; $('scoreBig').textContent=0; const iv=setInterval(()=>{ if(n>=sc){ clearInterval(iv); return; } n++; $('scoreBig').textContent=n; sfx('tick'); },110);
+  $('resultMsg').textContent=qz.retry?`틀렸던 ${total}문제 중 ${sc}문제를 맞혔어요!`:rate===1?RESULT_MSG[0]:rate>=.8?RESULT_MSG[1]:rate>=.5?'좋아요! 틀린 문제를 다시 풀어 보면 완벽해질 거예요.':'괜찮아요! 개념과 가상실험을 다시 보고 도전해 봐요.';
+  $('resultTime').textContent=`⏱ 걸린 시간 ${Math.floor(sec/60)}분 ${sec%60}초`;
+  $('wrongBox').innerHTML=qz.wrong.length?'<h3>📌 틀린 문제</h3>'+qz.wrong.map(qi=>`<p style="font-size:14px">• ${QUIZ[qi].q}<br><span class="muted">정답: ${QUIZ[qi].opts[0]}</span></p>`).join(''):'<h3>🎯 틀린 문제가 없어요!</h3>';
+  $('retryWrong').classList.toggle('hidden',!qz.wrong.length);
+  setTimeout(()=>{ if(rate>=.8){ sfx('fanfare'); fireworks(); } else { sfx('correct'); confetti(innerWidth/2,innerHeight*.3,{count:40}); } },350); afterView(); }
+
+/* ================= 시작 ================= */
+function init(){ buildSky(); FX.cv=$('fx'); FX.ctx=FX.cv.getContext('2d'); fxResize(); addEventListener('resize',()=>{ fxResize(); kick(); });
+  const sb=$('soundBtn'); const upd=()=>{ sb.textContent=SND.on?'🔊':'🔇'; }; upd();
+  sb.addEventListener('click',()=>{ SND.on=!SND.on; lsSet('sound',SND.on); upd(); if(SND.on) sfx('correct'); toast(SND.on?'🔊 효과음 켜짐':'🔇 효과음 꺼짐'); });
+  document.addEventListener('pointerdown',e=>{ const b=e.target.closest('.btn'); if(!b||b.disabled) return; const r=b.getBoundingClientRect(), z=Math.max(r.width,r.height); const s=document.createElement('span'); s.className='ripple'; s.style.width=s.style.height=z+'px'; s.style.left=(e.clientX-r.left-z/2)+'px'; s.style.top=(e.clientY-r.top-z/2)+'px'; b.appendChild(s); setTimeout(()=>s.remove(),650); });
+  document.addEventListener('pointerdown',e=>{ if(PEN.on) return; if(e.target.closest('.chip,.tab,.step-dot,.btn,.myth,.life-card,.board-tab,.hot,.sticker,.slot,.opt')) confetti(e.clientX,e.clientY,{count:7,speed:3.5,size:5,g:.1,decay:.045,shapes:['s','c']}); });
+  document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g){ goTo(+g.dataset.go); return; }
+    const a=e.target.closest('[data-ans]'); if(a){ const box=$(a.dataset.ans); const h=box.classList.toggle('hidden'); a.textContent=h?'예시 답안 보기':'예시 답안 숨기기'; sfx(h?'tap':'sparkle'); afterView(); } });
+  document.querySelectorAll('[data-save]').forEach(t=>{ const k=t.dataset.save; t.value=lsGet('note-'+k,''); let tm=null;
+    t.addEventListener('input',()=>{ clearTimeout(tm); tm=setTimeout(()=>{ lsSet('note-'+k,t.value); },400); }); });
+  document.querySelectorAll('[data-save-check]').forEach(c=>{ const k='chk-'+c.dataset.saveCheck; c.checked=!!lsGet(k,false); c.addEventListener('change',()=>{ lsSet(k,c.checked); if(c.checked){ sfx('pop'); burstAt(c,{count:12,speed:5,size:6}); if([...document.querySelectorAll('[data-save-check]')].every(x=>x.checked)){ sfx('combo'); toast('✅ 학습목표를 모두 달성했어요!'); } } }); });
+  buildHero(); $('startBtn').addEventListener('click',()=>goTo(1));
+  const pg=lsGet('progress',0); if(pg>0){ $('resumeBtn').classList.remove('hidden'); $('resumeBtn').addEventListener('click',()=>goTo(pg)); }
+  buildMyths(); buildConcepts(); buildExpTabs(); buildExperiments(); buildLife(); stkLoad(); buildPagers(); buildSubtabs(); buildPen();
+  $('stkCheck').addEventListener('click',checkStickers);
+  $('stkReset').addEventListener('click',()=>{ STK.boards[STK.cur]={placed:{},ok:{},tries:0,done:false,hint:{}}; picked=null; stkSave(); sfx('peel'); renderBoard(); });
+  $('stkNext').addEventListener('click',()=>{ if(STK.cur<BOARDS.length-1){ STK.cur++; picked=null; stkSave(); sfx('unlock'); renderBoard(); } });
+  $('qNext').addEventListener('click',nextQ); $('retryWrong').addEventListener('click',()=>startQuiz(qz.wrong.slice(),true)); $('retryAll').addEventListener('click',()=>startQuiz());
+  enterHooks[0]=()=>kick(); enterHooks[1]=()=>{ pageHooks['pg-con'](PAGE['pg-con']||0); }; enterHooks[2]=()=>{ pageHooks['pg-exp'](PAGE['pg-exp']||0); }; enterHooks[3]=()=>renderBoard(); enterHooks[5]=()=>{ if(!qz||qz.done) startQuiz(); };
+  goTo(0); addEventListener('resize',()=>{ afterView(); if(cur===1) pageHooks['pg-con'](PAGE['pg-con']||0); if(cur===2) pageHooks['pg-exp'](PAGE['pg-exp']||0); });
+  document.addEventListener('click',()=>{ setTimeout(fitCheck,60); setTimeout(fitCheck,500); }); document.addEventListener('pointerup',()=>setTimeout(fitCheck,950)); setInterval(fitCheck,1200); }
+
+init();
+</script>
+</body>
+</html>

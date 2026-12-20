@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>태양계 구성 천체 가상실험실 | 중1 Ⅶ. 태양계</title>
+<style>
+:root{
+  --bg1:#0b1033; --bg2:#141a4d; --ink:#1d2147; --ink2:#5b6088; --line:#e3e6f3;
+  --card:#ffffff; --soft:#f3f5fc;
+  --color-primary:#4b5cf0; --color-primary-dark:#3241c4;
+  --gold:#ffcc3d; --gold-d:#e0a400; --teal:#11a8a0; --orange:#f08a24;
+  --color-success:#12a874; --color-error:#e03131; --color-text:#1d2147; --color-text-light:#6b7096;
+  --r:18px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;overflow:hidden;}
+body{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,-apple-system,sans-serif;color:var(--ink);
+  background:radial-gradient(1200px 700px at 80% -10%,#2a2f7a 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#3a1f5e 0%,transparent 60%),linear-gradient(160deg,var(--bg1),var(--bg2));
+  -webkit-tap-highlight-color:transparent;}
+#skyBg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+#app{position:relative;z-index:1;height:100vh;height:100dvh;max-width:1280px;margin:0 auto;padding:6px 14px 2px;display:flex;flex-direction:column;overflow:hidden;}
+button{font-family:inherit;}
+/* 상단 바 */
+.topbar{flex:none;display:flex;align-items:center;gap:10px;padding:4px 0 8px;color:#fff;}
+.brand{font-weight:900;font-size:18px;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.brand small{font-weight:700;opacity:.7;font-size:12px;}
+.steps{flex:1;display:flex;gap:4px;justify-content:center;min-width:0;}
+.step-dot{border:none;background:rgba(255,255,255,.1);color:#cfd3ff;border-radius:12px;padding:5px 10px;font-weight:800;font-size:13px;display:flex;align-items:center;gap:5px;cursor:pointer;min-height:40px;white-space:nowrap;}
+.step-dot i{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;}
+.step-dot.done i{background:var(--color-success);color:#fff;}
+.step-dot.active{background:var(--gold);color:#2a2100;}
+.step-dot.active i{background:#2a2100;color:var(--gold);}
+.icon-btn{border:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer;flex:none;}
+body.pen-on #penBtn{background:var(--gold);}
+@media (max-width:900px){ .step-dot span{display:none;} .brand small{display:none;} }
+@media (max-width:560px){ .brand{font-size:15px;} .brand .bt{display:none;} }
+footer{flex:none;text-align:center;color:rgba(255,255,255,.55);font-size:11px;padding:2px 0;}
+/* 화면/쪽 */
+.screen{display:none;}
+.screen.active{flex:1;min-height:0;display:flex;flex-direction:column;}
+.pages{flex:1;min-height:0;position:relative;}
+.page{position:absolute;inset:0;display:none;overflow:hidden;}
+.page.active{display:block;animation:riseIn .38s both;}
+.page.scrolly{overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.fit{transform-origin:top center;width:100%;}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.pager{flex:none;display:flex;align-items:center;gap:10px;padding:6px 0 2px;}
+.pager .pg-mid{flex:1;display:flex;justify-content:center;gap:7px;flex-wrap:wrap;align-items:center;}
+.pager .dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3);border:none;padding:0;cursor:pointer;transition:all .2s;}
+.pager .dot.on{width:30px;border-radius:8px;background:var(--gold);}
+.pager .pg-lbl{font-weight:800;color:#cfd3ff;font-size:14px;}
+/* 카드·버튼 */
+.card{background:var(--card);border-radius:var(--r);padding:14px 16px;box-shadow:0 8px 26px rgba(5,8,40,.35);margin-bottom:10px;}
+.card.dark{background:#141947;color:#eef0ff;border:1px solid rgba(255,255,255,.12);}
+.card.soft{background:var(--soft);box-shadow:none;}
+.pad-s{padding:10px 12px;}
+h1,h2,h3{margin:0 0 8px;line-height:1.3;}
+h2{font-size:21px;} h3{font-size:17px;}
+p{margin:4px 0;line-height:1.6;}
+.muted{color:var(--ink2);font-size:14px;}
+.btn{position:relative;overflow:hidden;border:none;border-radius:14px;background:var(--color-primary);color:#fff;font-weight:800;font-size:16px;padding:10px 18px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 var(--color-primary-dark);transition:transform .1s;}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--color-primary-dark);}
+.btn.secondary{background:#e9ecfb;color:#33397a;box-shadow:0 4px 0 #c8cdec;}
+.btn.gold{background:var(--gold);color:#2a2100;box-shadow:0 4px 0 var(--gold-d);}
+.btn.sm{min-height:42px;padding:7px 12px;font-size:14px;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn.on{background:#2a2f7a;box-shadow:0 4px 0 #161a52;}
+.pager .btn{min-height:46px;}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out;pointer-events:none;}
+@keyframes rip{to{transform:scale(2.4);opacity:0;}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.row.center{justify-content:center;}
+.chip{border:2px solid #d9ddf3;background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:15px;min-height:44px;cursor:pointer;color:#33397a;}
+.chip.on{background:var(--color-primary);color:#fff;border-color:var(--color-primary);}
+.chip.ok{background:#e6f8ef;border-color:var(--color-success);color:#0b6e4b;}
+.chip.no{background:#fdecec;border-color:var(--color-error);color:#a51d1d;}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800;background:#eef0ff;color:#3a3f8f;margin:2px 3px 2px 0;}
+.badge.gold{background:#fff3c4;color:#6b4e00;}
+.badge.ext{background:#ffe7d1;color:#a14b00;}
+.badge.sup{background:#e2f6f4;color:#0b6e68;}
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start;}
+.two>.col{min-width:0;}
+.two.even{grid-template-columns:1fr 1fr;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+textarea,input[type=text],select{font-family:inherit;font-size:15px;border:2px solid #d9ddf3;border-radius:12px;padding:8px 10px;width:100%;background:#fbfcff;color:var(--ink);}
+textarea{min-height:56px;resize:vertical;}
+select{min-height:44px;width:auto;}
+.saved{font-size:12px;color:var(--color-success);font-weight:800;margin-left:6px;}
+.ansbox{background:#eefaf3;border-left:4px solid var(--color-success);border-radius:10px;padding:8px 12px;margin-top:6px;font-size:14.5px;}
+.hidden{display:none !important;}
+input[type=range]{width:100%;height:44px;accent-color:var(--color-primary);}
+.slider-row{display:flex;align-items:center;gap:10px;}
+.slider-row label{font-weight:800;white-space:nowrap;font-size:15px;}
+.slider-row b{min-width:76px;text-align:right;font-size:16px;color:var(--color-primary-dark);}
+.fig svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 330px);margin:0 auto;}
+.fig.tall svg{max-height:calc(100dvh - 300px);}
+.fig canvas{display:block;width:100%;border-radius:14px;}
+@media (orientation:portrait){ .two,.two.even,.g2c{grid-template-columns:1fr;} .fig svg{max-height:34dvh;} .fig.tall svg{max-height:38dvh;} }
+.cap{background:#fff7d6;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.55;margin:6px 0;border-left:4px solid var(--gold);}
+.cap.blue{background:#eef1ff;border-left-color:var(--color-primary);}
+.cap.green{background:#e8f8f0;border-left-color:var(--color-success);}
+.cap.red{background:#fdecec;border-left-color:var(--color-error);}
+table.rec{border-collapse:collapse;width:100%;font-size:14.5px;}
+table.rec th,table.rec td{border:1.5px solid #d9ddf3;padding:6px 6px;text-align:center;}
+table.rec th{background:#eef0ff;font-weight:800;}
+table.rec td.fill{background:#fffbe6;font-weight:800;color:#5a4300;}
+/* 도입 */
+.hero-title{color:#fff;}
+.hero-title h1{font-size:clamp(28px,3.6vw,42px);margin:4px 0 6px;letter-spacing:-.5px;}
+.hero-title h1 em{font-style:normal;color:var(--gold);}
+.hero-title .lead{color:#d9dcff;font-size:16px;}
+.goal-list{list-style:none;padding:0;margin:8px 0;counter-reset:g;}
+.goal-list li{counter-increment:g;position:relative;background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:7px 12px 7px 44px;margin-bottom:6px;font-size:15px;font-weight:600;}
+.goal-list li::before{content:counter(g);position:absolute;left:10px;top:7px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#2a2100;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.flow{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0;}
+.flow span{background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:5px 9px;font-size:13px;font-weight:800;}
+.chasi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0;}
+.chasi div{background:rgba(255,204,61,.13);border:1px solid rgba(255,204,61,.4);color:#ffe9a8;border-radius:10px;padding:6px 8px;font-size:12.5px;font-weight:700;line-height:1.4;}
+.chasi b{color:var(--gold);display:block;font-size:13px;}
+#heroCv{width:100%;height:auto;aspect-ratio:4/3;max-height:calc(100dvh - 200px);border-radius:22px;display:block;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.4);}
+@media (orientation:portrait){ #heroCv{max-height:30dvh;aspect-ratio:16/9;} }
+/* 개념 */
+.core{background:linear-gradient(135deg,#ffe58a,#ffcc3d);border-radius:var(--r);padding:12px 16px;margin-bottom:10px;color:#3b2c00;box-shadow:0 8px 24px rgba(0,0,0,.3);}
+.core h3{margin:0 0 4px;font-size:16px;}
+.core p{font-size:16.5px;font-weight:700;margin:0;}
+.c-head{display:flex;align-items:center;gap:10px;margin:0 0 8px;}
+.c-head .num{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#6a7bff,#3241c4);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none;font-size:17px;}
+.c-head h3{margin:0;font-size:20px;}
+.c-text p{font-size:16px;}
+.c-text .key{background:#fff3c4;border-radius:6px;padding:0 4px;font-weight:800;}
+.myth-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.myth{background:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;position:relative;min-height:120px;box-shadow:0 6px 18px rgba(0,0,0,.25);}
+.myth .no{color:#b42318;font-weight:800;font-size:15px;}
+.myth .yes{color:#0b6e4b;font-weight:800;font-size:15px;margin-top:6px;display:none;}
+.myth.open .yes{display:block;animation:riseIn .3s both;}
+.myth .src{font-size:12px;color:var(--ink2);display:none;}
+.myth.open .src{display:block;}
+.myth .tapme{font-size:12px;color:var(--ink2);margin-top:6px;}
+.myth.open .tapme{display:none;}
+@media (orientation:portrait){ .myth-grid{grid-template-columns:repeat(2,1fr);} }
+/* 탐구 */
+.tabs{flex:none;display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{border:none;border-radius:12px;padding:8px 11px;font-weight:800;font-size:14px;background:rgba(255,255,255,.12);color:#dfe2ff;cursor:pointer;white-space:nowrap;min-height:44px;}
+.tab.on{background:#fff;color:var(--color-primary-dark);box-shadow:0 3px 0 rgba(0,0,0,.25);}
+.tab .tn{display:inline-block;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.18);font-size:12px;line-height:20px;text-align:center;margin-right:4px;}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px;padding-bottom:8px;border-bottom:2px solid var(--line);}
+.subtabs button{border:none;border-radius:12px;padding:8px 12px;font-size:14.5px;font-weight:800;background:#eef1f8;color:#5a5f80;min-height:44px;cursor:pointer;}
+.subtabs button.on{background:var(--color-primary);color:#fff;box-shadow:0 3px 0 var(--color-primary-dark);}
+.subpane{display:none;}
+.subpane.on{display:block;animation:riseIn .3s both;}
+.lab-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;color:#fff;}
+.lab-title h2{margin:0;font-size:19px;}
+.lab-title .badge{margin:0;}
+.readout{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0;}
+.readout div{flex:1;min-width:100px;background:#f3f5fc;border-radius:12px;padding:6px 10px;text-align:center;}
+.readout small{display:block;color:var(--ink2);font-weight:700;font-size:12.5px;}
+.readout b{font-size:21px;color:var(--color-primary-dark);}
+.steps-list{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 8px;}
+.steps-list span{flex:1;min-width:90px;font-size:13px;font-weight:800;padding:6px 8px;border-radius:10px;background:#eef0f8;color:#7a7fa3;text-align:center;}
+.steps-list span.now{background:var(--gold);color:#2a2100;}
+.steps-list span.done{background:#e6f8ef;color:#0b6e4b;}
+details.ext{background:#fff7ef;border:2px dashed #ffc58f;border-radius:12px;padding:6px 10px;margin:6px 0;}
+details.ext summary{font-weight:800;cursor:pointer;color:#a14b00;min-height:36px;display:flex;align-items:center;gap:6px;}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.plan-grid .card{margin:0;}
+@media (orientation:portrait){ .plan-grid{grid-template-columns:1fr;} }
+.check-item{display:flex;align-items:center;gap:10px;padding:6px 4px;font-size:15px;font-weight:600;cursor:pointer;}
+.check-item input{width:26px;height:26px;accent-color:var(--color-success);flex:none;}
+.mat{display:inline-flex;align-items:center;gap:4px;border:2px solid #d9ddf3;border-radius:12px;padding:6px 10px;margin:3px;font-weight:700;cursor:pointer;background:#fff;min-height:42px;}
+.mat.on{border-color:var(--color-success);background:#e6f8ef;}
+.mat.on::after{content:'✔';color:var(--color-success);}
+/* 스티커 */
+.stk-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;color:#fff;}
+.stk-head h2{margin:0;font-size:19px;}
+.board-tabs{display:flex;gap:6px;flex:1;flex-wrap:wrap;}
+.board-tab{border:none;border-radius:12px;padding:7px 12px;font-weight:800;font-size:14px;background:rgba(255,255,255,.14);color:#dfe2ff;min-height:42px;cursor:pointer;}
+.board-tab.on{background:#fff;color:var(--color-primary-dark);}
+.board-tab.done::after{content:' ✔';color:var(--color-success);}
+.board-tab:disabled{opacity:.45;}
+.sticker-status{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;}
+.stk-two{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;align-items:start;}
+@media (orientation:portrait){ .stk-two{grid-template-columns:1fr;} }
+.sticker-tray{display:flex;flex-wrap:wrap;gap:9px;min-height:64px;align-content:flex-start;}
+.sticker{border:none;border-radius:12px;padding:10px 13px;font-size:15.5px;font-weight:800;min-height:48px;color:#2b2d50;background:#fff7d6;box-shadow:0 3px 0 rgba(0,0,0,.14),0 4px 10px rgba(0,0,0,.08);transform:rotate(var(--tilt,0deg));transition:transform .15s,box-shadow .15s;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.sticker.c1{background:#dff1ff;} .sticker.c2{background:#ffe9d6;} .sticker.c3{background:#e8e3ff;}
+.sticker .sw{width:18px;height:18px;border-radius:50%;border:2px solid rgba(0,0,0,.25);display:inline-block;flex:none;}
+.sticker.picked{transform:rotate(0) scale(1.08);box-shadow:0 10px 20px rgba(0,0,0,.25);outline:3px solid var(--color-primary);}
+.slot{min-height:46px;min-width:84px;border:2.5px dashed #b9c4d8;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:4px;position:relative;background:rgba(255,255,255,.85);cursor:pointer;}
+.slot .sticker{transform:none;padding:6px 9px;font-size:14px;min-height:38px;box-shadow:none;}
+.slot.ready{border-color:var(--color-primary);background:#eef3ff;animation:pulse 1.2s infinite;}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(75,92,240,.25);}}
+.slot.ok{border-style:solid;border-color:var(--color-success);background:#effbf5;}
+.slot.ok::after{content:'✔';position:absolute;top:-11px;right:-8px;background:var(--color-success);color:#fff;width:22px;height:22px;border-radius:50%;font-size:13px;display:flex;align-items:center;justify-content:center;}
+.slot.no{border-style:solid;border-color:var(--color-error);background:#fff1f1;}
+.slot.no::after{content:'✖';position:absolute;top:-11px;right:-8px;background:var(--color-error);color:#fff;width:22px;height:22px;border-radius:50%;font-size:13px;display:flex;align-items:center;justify-content:center;}
+.slot .ph{font-size:12px;color:#8a90b5;font-weight:700;}
+.abs-board{position:relative;}
+.abs-board .slot{position:absolute;transform:translate(-50%,-50%);min-width:96px;}
+.stk-table{border-collapse:separate;border-spacing:5px;width:100%;}
+.stk-table th{background:#eef0ff;border-radius:10px;padding:6px;font-size:14px;}
+.stk-table td{padding:0;}
+.stk-table td.lab{background:#f6f7fd;border-radius:10px;padding:6px;font-weight:800;font-size:14px;text-align:center;}
+.stk-table .slot{min-width:0;width:100%;}
+.band{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.band .slot{min-width:0;}
+.band-arrow{height:22px;margin:4px 0;background:linear-gradient(90deg,#ff5a3c,#ff9d3c,#ffd84a,#fff3b0,#ffffff,#cfe3ff,#8fb8ff);border-radius:11px;position:relative;font-size:12px;font-weight:800;display:flex;justify-content:space-between;align-items:center;padding:0 10px;color:#3b2c00;}
+.hintbox{font-size:14px;margin-top:6px;}
+.hintbox p{margin:3px 0;background:#fff7d6;border-radius:8px;padding:4px 8px;}
+.stamp{position:absolute;right:16px;top:10px;border:5px solid var(--color-error);color:var(--color-error);font-weight:900;font-size:30px;padding:2px 14px;border-radius:12px;transform:rotate(-12deg);animation:stampIn .5s cubic-bezier(.2,1.6,.4,1) both;background:rgba(255,255,255,.85);z-index:5;}
+@keyframes stampIn{from{transform:rotate(-12deg) scale(2.4);opacity:0;}to{transform:rotate(-12deg) scale(1);opacity:1;}}
+/* 실생활 */
+.life-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.life-card{background:#fff;border-radius:16px;padding:14px;cursor:pointer;position:relative;box-shadow:0 6px 18px rgba(0,0,0,.25);min-height:130px;}
+.life-card .ic{font-size:34px;}
+.life-card h3{font-size:16px;margin:6px 0 4px;}
+.life-card p{font-size:13.5px;color:var(--ink2);margin:0;}
+.life-card.open{outline:3px solid var(--color-success);}
+.life-card.open::after{content:'✔';position:absolute;top:8px;right:12px;color:var(--color-success);font-weight:900;font-size:20px;}
+@media (orientation:portrait){ .life-grid{grid-template-columns:repeat(2,1fr);} }
+.modal{position:fixed;inset:0;z-index:800;background:rgba(5,8,40,.6);display:flex;align-items:center;justify-content:center;padding:20px;}
+.modal-box{max-width:620px;width:100%;animation:riseIn .35s both;}
+.modal-box .ic{font-size:46px;}
+/* 퀴즈 */
+.q-card{max-width:900px;margin:0 auto;}
+.q-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.q-bar{flex:1;height:12px;background:#e9ecfb;border-radius:8px;overflow:hidden;}
+.q-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--orange));width:0;transition:width .4s;}
+.q-type{font-size:12.5px;font-weight:800;color:#fff;background:var(--color-primary);border-radius:999px;padding:3px 10px;}
+.q-text{font-size:18px;font-weight:800;margin:6px 0 10px;line-height:1.5;}
+.q-fig svg{max-height:26dvh;width:auto;max-width:100%;display:block;margin:0 auto 8px;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+@media (max-width:640px){ .opts{grid-template-columns:1fr;} }
+.opt{border:2.5px solid #d9ddf3;background:#fff;border-radius:14px;padding:10px 12px;text-align:left;font-size:15.5px;font-weight:700;min-height:50px;cursor:pointer;color:var(--ink);}
+.opt.ok{border-color:var(--color-success);background:#e6f8ef;}
+.opt.ok::before{content:'✔ ';color:var(--color-success);}
+.opt.no{border-color:var(--color-error);background:#fdecec;}
+.opt.no::before{content:'✖ ';color:var(--color-error);}
+.opt:disabled{cursor:default;}
+.feedback{border-radius:12px;padding:8px 12px;margin-top:8px;font-size:15px;line-height:1.55;}
+.feedback.ok{background:#e6f8ef;} .feedback.no{background:#fdecec;}
+/* 결과 */
+.res-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media (orientation:portrait){ .res-two{grid-template-columns:1fr;} }
+.trophy{font-size:64px;text-align:center;animation:bounce 1s both;}
+@keyframes bounce{0%{transform:scale(.2);}60%{transform:scale(1.2);}100%{transform:scale(1);}}
+.stars{text-align:center;font-size:34px;}
+.stars span{filter:grayscale(1);opacity:.35;transition:all .3s;display:inline-block;}
+.stars span.on{filter:none;opacity:1;transform:scale(1.15);}
+.score{text-align:center;font-size:20px;font-weight:800;}
+.score b{font-size:50px;color:var(--color-primary-dark);}
+/* 펜 */
+#penCv{position:fixed;inset:0;z-index:700;pointer-events:none;touch-action:none;background:transparent !important;border-radius:0;}
+body.pen-on #penCv{pointer-events:auto;cursor:crosshair;}
+.pen-bar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:750;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;background:rgba(255,255,255,.97);border-radius:18px;padding:8px 10px;box-shadow:0 10px 30px rgba(0,0,0,.35);border:2px solid #dbe2f5;max-width:calc(100vw - 20px);}
+.pen-lbl{font-weight:900;color:var(--color-primary-dark);margin-right:2px;}
+.pcol{width:38px;height:38px;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 0 2px #ced4da;cursor:pointer;padding:0;font-size:11px;font-weight:900;color:#5c4b00;}
+.pcol.hl{width:auto;border-radius:12px;padding:0 8px;}
+.pcol.on{box-shadow:0 0 0 3px var(--color-primary);transform:scale(1.12);}
+.ptool{border:none;border-radius:12px;background:#eef1f8;color:#3b3f63;font-weight:800;font-size:14px;min-height:40px;padding:6px 10px;cursor:pointer;}
+.ptool.on{background:var(--color-primary);color:#fff;}
+.ptool.close{background:#fff0f0;color:#c92a2a;}
+.pen-sep{width:2px;height:28px;background:#e3e8f2;border-radius:2px;}
+/* 기타 */
+#fx{position:fixed;inset:0;z-index:900;pointer-events:none;}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-20px);background:#1d2147;color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;z-index:950;opacity:0;transition:all .3s;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.toast.show{opacity:1;transform:translateX(-50%);}
+.float-txt{position:fixed;z-index:960;font-weight:900;font-size:20px;pointer-events:none;transform:translate(-50%,0);animation:floatUp 1.2s ease-out forwards;text-shadow:0 2px 4px rgba(0,0,0,.3);}
+@keyframes floatUp{to{transform:translate(-50%,-60px);opacity:0;}}
+.tapable{cursor:pointer;}
+svg text{font-family:inherit;}
+.sel-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0;font-size:15px;font-weight:700;}
+.myth-grid{grid-template-columns:repeat(4,1fr);}
+.myth{min-height:110px;}
+@media (orientation:portrait){ .myth-grid{grid-template-columns:repeat(2,1fr);} }
+@keyframes shake{20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
+.shake{animation:shake .4s;}
+.fly{position:fixed;z-index:940;pointer-events:none;transition:transform .45s cubic-bezier(.3,1.3,.5,1),opacity .45s;}
+.combo{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:960;font-size:34px;font-weight:900;color:#ff8a3d;text-shadow:0 3px 0 #fff,0 6px 16px rgba(0,0,0,.35);pointer-events:none;animation:comboIn 1s ease-out forwards;}
+@keyframes comboIn{0%{transform:translate(-50%,-50%) scale(.3);opacity:0;}30%{transform:translate(-50%,-50%) scale(1.2);opacity:1;}100%{transform:translate(-50%,-90%) scale(1);opacity:0;}}
+.num-mark{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#ffcc3d;color:#2a2100;font-weight:900;font-size:14px;flex:none;}
+.stk-grid{display:grid;gap:7px;margin-top:8px;}
+.stk-grid .row{flex-wrap:nowrap;}
+.stk-grid .slot{flex:1;min-width:0;}
+.cls-box{border-radius:14px;padding:8px;background:#f3f5fc;}
+.cls-box h4{margin:0 0 6px;font-size:15px;text-align:center;}
+.cls-box .slot{margin-bottom:6px;min-width:0;}
+.unlock{animation:bounce .6s both;}
+.info{background:#f3f5fc;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.55;min-height:48px;}
+.info b{color:var(--color-primary-dark);}
+.flash{animation:flash .6s;}
+@keyframes flash{0%{filter:brightness(2.2) drop-shadow(0 0 8px #fff);}100%{filter:none;}}
+.hot{cursor:pointer;}
+.hot:hover{filter:brightness(1.15);}
+.basket{border:2.5px dashed #b9c4d8;border-radius:14px;min-height:70px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;background:#fbfcff;cursor:pointer;}
+.basket.ready{border-color:var(--color-primary);background:#eef3ff;animation:pulse 1.2s infinite;}
+.mini-tbl{border-collapse:collapse;width:100%;font-size:14px;}
+.mini-tbl th,.mini-tbl td{border:1.5px solid #d9ddf3;padding:5px 6px;text-align:center;}
+.mini-tbl th{background:#eef0ff;}
+.mini-tbl td.q{cursor:pointer;background:#fffbe6;font-weight:800;color:#8a6d00;}
+.mini-tbl td.q.show{background:#e6f8ef;color:#0b6e4b;}
+.cv-fig{display:block;width:100%;border-radius:14px;background:#04061c;}
+
+
+#heroSvg{width:100%;height:auto;max-height:calc(100dvh - 210px);display:block;border-radius:22px;background:radial-gradient(circle at 50% 50%,#1b2160,#070a26 70%);box-shadow:0 0 0 2px rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.4);}
+@media (orientation:portrait){ #heroSvg{max-height:30dvh;} }
+.pl-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.pl-btns .chip{padding:6px 12px;}
+.matrix{border-collapse:separate;border-spacing:4px;width:100%;font-size:14px;}
+.matrix th{background:#eef0ff;border-radius:8px;padding:5px;font-size:13px;}
+.matrix td.f{background:#f6f7fd;border-radius:8px;padding:5px 8px;font-weight:700;text-align:left;font-size:13.5px;}
+.matrix td.c{width:46px;height:40px;border:2px solid #d9ddf3;border-radius:10px;text-align:center;font-size:20px;cursor:pointer;background:#fff;}
+.matrix td.c.on{background:#e8ecff;border-color:var(--color-primary);}
+.matrix td.c.on::after{content:'○';color:var(--color-primary-dark);font-weight:900;}
+.matrix td.c.good{border-color:var(--color-success);background:#e6f8ef;}
+.matrix td.c.bad{border-color:var(--color-error);background:#fdecec;}
+.datacard{border-radius:14px;background:#fff7d6;padding:8px 12px;font-size:14.5px;line-height:1.55;border-left:5px solid var(--gold);}
+.bodybtn{border:2px solid #d9ddf3;background:#fff;border-radius:14px;padding:6px 8px;font-weight:800;font-size:14px;min-height:46px;cursor:pointer;display:flex;align-items:center;gap:6px;justify-content:center;}
+.bodybtn.got{border-color:var(--color-success);background:#e6f8ef;}
+.bodybtn.got::after{content:'✔';color:var(--color-success);}
+.bodybtn.on{outline:3px solid var(--color-primary);}
+.tele-cv{width:100%;height:auto;aspect-ratio:520/300;display:block;border-radius:14px;background:#04061c;}
+.log-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.log-grid .lg{background:#f3f5fc;border-radius:12px;padding:6px;text-align:center;font-size:13px;font-weight:700;}
+.log-grid canvas{width:100%;height:auto;aspect-ratio:1;border-radius:50%;background:#000;display:block;margin:0 auto 4px;}
+.lander-cv{width:100%;height:auto;aspect-ratio:520/320;display:block;border-radius:14px;}
+
+</style>
+</head>
+<body>
+<canvas id="skyBg" aria-hidden="true"></canvas>
+<div id="app">
+<header class="topbar">
+  <div class="brand">🪐 <span class="bt">태양계 구성 천체</span> <small>가상실험실</small></div>
+  <nav class="steps" id="stepIndicator" aria-label="학습 단계"></nav>
+  <button class="icon-btn" id="penBtn" aria-label="펜 쓰기" title="펜 쓰기">✏️</button>
+  <button class="icon-btn" id="soundBtn" aria-label="효과음" title="효과음 켜기/끄기">🔊</button>
+</header>
+
+<!-- ================= 1. 도입 ================= -->
+<section class="screen" id="screen-intro">
+ <div class="pages" id="pg-intro">
+  <div class="page"><div class="fit">
+   <div class="two" style="align-items:center">
+    <div class="col hero-title">
+     <div><span class="badge gold">중1 과학 · Ⅶ. 태양계</span><span class="badge">교과서 228~235쪽</span><span class="badge">성취기준 [9과07-01]</span></div>
+     <h1>1. 태양계 <em>구성 천체</em></h1>
+     <p class="lead">태양 주위에는 무엇이 돌고 있을까? 자료를 모으고, 망원경으로 관측하고, 행성을 두 무리로 나눠 봐요.</p>
+     <ul class="goal-list">
+      <li>태양계를 구성하는 천체의 특징을 설명할 수 있다.</li>
+      <li>천체 망원경으로 달과 행성을 관측할 수 있다.</li>
+      <li>태양계 행성을 지구형 행성과 목성형 행성으로 분류할 수 있다.</li>
+     </ul>
+     <div class="flow"><span>① 도입</span><span>② 개념</span><span>③ 탐구</span><span>④ 스티커</span><span>⑤ 실생활</span><span>⑥ 개념 확인</span></div>
+     <div class="chasi"><div><b>1차시</b>태양계 구성 천체<br>개념 ①~④ · 탐구 1</div><div><b>2차시</b>달과 행성 관측<br>탐구 2</div><div><b>3차시</b>태양계 행성 분류<br>개념 ⑤ · 탐구 3~4</div></div>
+     <div class="row" style="margin-top:8px"><button class="btn gold" id="startBtn">🚀 시작하기</button><button class="btn secondary hidden" id="resumeBtn">↩ 이어서 하기</button></div>
+    </div>
+    <div class="col"><div id="heroBox"></div>
+     <p class="muted" style="color:#c9ccf5;text-align:center;margin-top:6px">천체를 눌러 보세요 — 모두 태양 주위를 돌고 있을까요?</p></div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>💭 생각 열기</h2><span class="badge gold">정답이 없어요. 내 생각을 자유롭게!</span></div>
+   <div class="g2 g2c">
+    <div class="card"><h3>🌌 태양계에는 어떤 천체가 있을까?</h3><p class="muted">아래에서 태양계에 속한다고 생각하는 것을 모두 골라 보세요.</p>
+     <div class="row" id="think0chips"></div><div class="info" id="think0r" style="margin-top:6px">골라 본 뒤 <b>확인</b>을 눌러요.</div>
+     <div class="row" style="margin-top:6px"><button class="btn sm" id="think0btn">확인</button></div>
+     <textarea data-save="think0" placeholder="태양계에는 ○○, ○○ 같은 천체가 있을 것 같다." style="margin-top:6px"></textarea><button class="btn sm secondary" data-ans="ans0">예시 답안 보기</button>
+     <div class="ansbox hidden" id="ans0">태양계에는 스스로 빛을 내는 태양과 지구, 화성과 같은 행성, 달, 혜성 등의 천체들이 있다.</div></div>
+    <div class="card"><h3>🔴 화성은 지구와 목성 중 어느 행성과 특징이 비슷할까?</h3><p class="muted">“나와 비슷한 행성들은 이쪽으로 와!” 화성은 어디로 가야 할까요?</p>
+     <div class="row center"><button class="chip" data-mars="0">🌍 지구 쪽</button><button class="chip" data-mars="1">🟠 목성 쪽</button></div>
+     <div id="marsFig"></div>
+     <textarea data-save="think1" placeholder="화성은 ○○와 비슷하다. 그 까닭은…"></textarea><button class="btn sm secondary" data-ans="ans1">예시 답안 보기</button>
+     <div class="ansbox hidden" id="ans1">화성은 지구와 특징이 비슷하다. 화성은 지구와 같이 표면이 단단한 암석으로 이루어져 있기 때문이다. 목성은 표면이 기체로 이루어져 있다.</div></div>
+   </div>
+  </div></div>
+ </div>
+ <div class="pager" data-pages="pg-intro" data-next-label="개념으로" data-next-screen="1"></div>
+</section>
+
+<!-- ================= 2. 개념 ================= -->
+<section class="screen" id="screen-concept">
+ <div class="pages" id="pg-con">
+  <div class="page"><div class="fit">
+   <div class="core"><h3>⭐ 핵심 아이디어</h3><p>태양계는 태양과 그 주위를 공전하는 행성·왜소 행성·소행성·혜성, 행성 주위를 공전하는 위성으로 이루어져 있고, 행성은 특징에 따라 <u>지구형 행성</u>과 <u>목성형 행성</u>으로 나눌 수 있다.</p></div>
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">1</span><h3>태양계와 구성 천체</h3></div>
+     <p><b>태양</b>과 태양 주위를 공전하는 천체 및 이들이 차지하는 공간을 <span class="key">태양계</span>라고 해요.</p>
+     <p>태양계는 태양, 행성, 왜소 행성, 소행성, 혜성, 위성 등으로 이루어져 있어요.</p>
+     <div class="info" id="c1info">👉 그림에서 천체를 눌러 특징을 확인하세요.</div><p class="muted">찾은 천체 종류: <b id="c1cnt">0</b> / 6</p>
+     <p class="muted">그림에서 천체의 크기와 거리는 실제 비율과 달라요.</p></div>
+    <div class="col card"><div class="fig" id="cf1"></div></div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">2</span><h3>혜성 — 꼬리는 어느 쪽으로?</h3></div>
+     <p><b>혜성</b>은 얼음과 먼지로 이루어져 있고, 대부분 태양 주위를 <b>타원 궤도</b>로 공전해요.</p>
+     <div class="cap">☄️ 태양에 가까워지면 <b>태양 반대쪽</b>으로 꼬리가 생겨요. 혜성이 가는 방향의 뒤쪽이 아니에요!</div>
+     <p>슬라이더로 혜성을 궤도를 따라 움직여 보세요. 꼬리의 <b>방향</b>과 <b>길이</b>를 관찰해요.</p>
+     <div class="readout"><div><small>태양까지 거리</small><b id="cf2d">-</b></div><div><small>꼬리</small><b id="cf2t">-</b></div></div></div>
+    <div class="col card"><div class="fig" id="cf2"></div>
+     <div class="slider-row"><label>☄️ 혜성 위치</label><input type="range" id="cf2s" min="0" max="360" value="200"><b id="cf2v"></b></div>
+     <div class="row center"><button class="btn sm secondary" id="cf2play">▶ 자동으로 공전</button></div></div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">3</span><h3>태양과 가까운 네 행성</h3></div>
+     <p>행성은 태양 주위를 공전하며, 크기와 표면의 특징이 다양해요. 행성을 눌러 특징을 알아보세요.</p>
+     <div class="pl-btns" id="c3btns"></div>
+     <div class="info" id="c3info" style="margin-top:8px"></div>
+     <div class="row hidden" id="marsSeason" style="margin-top:6px"><b>화성의 계절:</b><button class="chip on" data-ms="s">☀️ 여름</button><button class="chip" data-ms="w">❄️ 겨울</button></div></div>
+    <div class="col card"><div class="fig" id="cf3"></div></div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">4</span><h3>태양에서 먼 네 행성</h3></div>
+     <p>목성, 토성, 천왕성, 해왕성은 표면이 기체로 이루어진 커다란 행성이에요. 행성을 눌러 보세요.</p>
+     <div class="pl-btns" id="c4btns"></div>
+     <div class="info" id="c4info" style="margin-top:8px"></div></div>
+    <div class="col card"><div class="fig" id="cf4"></div></div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="two">
+    <div class="col card c-text"><div class="c-head"><span class="num">5</span><h3>지구형 행성과 목성형 행성</h3></div>
+     <p><b>지구형 행성</b>(수성, 금성, 지구, 화성)과 <b>목성형 행성</b>(목성, 토성, 천왕성, 해왕성)으로 나눌 수 있어요.</p>
+     <table class="mini-tbl" id="c5tbl"></table>
+     <p class="muted" style="margin-top:4px">노란 칸을 눌러 답을 확인해요. 각 행성 하나하나보다 <b>무리의 공통점</b>에 주목!</p></div>
+    <div class="col card"><div class="row" style="margin-bottom:4px"><button class="chip on" data-c5="r">반지름 비교</button><button class="chip" data-c5="m">질량 비교</button></div><div class="fig" id="cf5"></div><p class="muted" id="cf5cap" style="text-align:center"></p></div>
+   </div>
+  </div></div>
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>🔍 오개념 바로잡기</h2><span class="badge gold">카드를 눌러 확인해요</span></div>
+   <div class="myth-grid" id="mythGrid"></div>
+  </div></div>
+ </div>
+ <div class="pager" data-pages="pg-con" data-prev-screen="0" data-next-label="탐구로" data-next-screen="2"></div>
+</section>
+
+<!-- ================= 3. 탐구 ================= -->
+<section class="screen" id="screen-experiment">
+ <nav class="tabs" id="expTabs"></nav>
+ <div class="pages" id="pg-exp">
+  <!-- 탭0 탐구 계획서 -->
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>📝 탐구 계획서</h2><span class="badge gold">자동 저장돼요</span></div>
+   <div class="plan-grid">
+    <div class="card"><h3>❓ 문제 인식</h3><p>태양계를 구성하는 천체는 어떤 특징이 있을까? 태양계 행성은 어떤 기준으로 나눌 수 있을까?</p>
+     <h3 style="margin-top:8px">💡 가설</h3><textarea data-save="hyp" placeholder="예) 행성은 질량과 반지름에 따라 두 무리로 나눌 수 있을 것이다."></textarea></div>
+    <div class="card"><h3>🧰 준비물 (눌러서 확인)</h3><div id="mats"></div>
+     <h3 style="margin-top:8px">🔁 변인 (탐구 3 · 행성 분류)</h3>
+     <p style="font-size:14.5px">• <b>분류 기준(바꾸는 것)</b>: 질량, 반지름, 위성 수<br>• <b>같게 할 것</b>: 같은 자료(NASA 자료)로 비교하기<br>• <b>알아볼 것</b>: 행성들이 어떤 두 무리로 나뉘는지</p></div>
+    <div class="card"><h3>🧪 탐구 과정</h3><ol style="margin:0;padding-left:20px;font-size:14.5px;line-height:1.7">
+     <li><b>탐구 1</b> 천체 자료 카드를 모으고 분석표 완성하기</li><li><b>탐구 2</b> 가상 천체 망원경으로 달·목성·토성 관측하고 촬영하기</li>
+     <li><b>탐구 3</b> 그래프를 비교해 행성을 두 집단으로 분류하기</li><li><b>탐구 4</b> 탐사선을 착륙시켜 행성 표면 비교하기</li></ol></div>
+    <div class="card"><h3>🔭 예상 결과</h3><textarea data-save="expect" placeholder="예) 수성·금성·지구·화성은 한 무리, 나머지는 다른 무리가 될 것이다."></textarea></div>
+   </div>
+  </div></div>
+  <!-- 탭1 자료 수집 -->
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>탐구 ① 태양계 구성 천체 자료 수집 및 분석하기</h2><span class="badge gold">교과서 228~229쪽</span><span class="badge sup">디지털 탐구</span></div>
+   <div class="two even">
+    <div class="col card"><h3>🗂 1. 자료 모으기 — 천체를 눌러 자료 카드를 받으세요</h3>
+     <div class="g3" id="t1bodies"></div>
+     <div class="datacard" id="t1card" style="margin-top:8px">천체를 누르면 모둠 친구가 모은 자료 카드가 나타나요.</div>
+     <p class="muted" style="margin-top:6px">📚 자료 출처 예: 한국천문연구원 천문우주지식정보 → 천문학습관 → 태양계</p></div>
+    <div class="col card">
+     <div class="subtabs" data-group="t1"><button class="on" data-sub="tbl">✅ 분석표</button><button data-sub="sum">✍️ 정리</button></div>
+     <div class="subpane on" data-group="t1" data-sub="tbl">
+      <p style="font-size:14px"><b>3. 특징에 해당하는 천체에 ○ 표시</b> (칸을 눌러요) — 자료 카드를 <b>모두 모으면</b> 확인할 수 있어요.</p>
+      <table class="matrix" id="t1mx"></table>
+      <div class="row" style="margin-top:6px"><button class="btn gold sm" id="t1chk">✔ 분석표 확인</button><button class="btn secondary sm" id="t1rs">↺ 지우기</button><span id="t1msg" style="font-weight:800"></span></div></div>
+     <div class="subpane" data-group="t1" data-sub="sum">
+      <p><b>교과서 질문 · 행성과 소행성의 공통점과 차이점을 이야기해 보자.</b></p><textarea data-save="t1q1"></textarea>
+      <button class="btn sm secondary" data-ans="t1a1">예시 답안 보기</button><div class="ansbox hidden" id="t1a1">행성과 소행성은 모두 태양 주위를 공전한다는 공통점이 있다. 차이점은 행성은 둥근 모양이지만, 소행성은 모양이 불규칙하다.</div>
+      <p style="margin-top:8px"><b>스스로 확인하기 · 주로 얼음으로 이루어져 있고 태양에 가까워지면 꼬리가 생기는 천체는?</b></p>
+      <div class="row" id="t1q2"></div></div>
+    </div>
+   </div>
+  </div></div>
+  <!-- 탭2 망원경 관측 -->
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>탐구 ② 천체 망원경을 이용하여 달과 행성 관측하기</h2><span class="badge gold">교과서 232~233쪽</span><span class="badge sup">디지털 탐구</span></div>
+   <div class="two">
+    <div class="col card"><canvas class="tele-cv" id="t2cv" width="520" height="300"></canvas>
+     <div class="steps-list" id="t2steps"><span>1. 앱으로 조사</span><span>2. 망원경 설치</span><span>3. 파인더 맞추기</span><span>4. 초점 맞추기</span><span>5. 촬영</span></div></div>
+    <div class="col card">
+     <div class="subtabs" data-group="t2"><button class="on" data-sub="op">🎮 조작</button><button data-sub="log">📒 관측 일지</button><button data-sub="safe">⚠️ 안전</button></div>
+     <div class="subpane on" data-group="t2" data-sub="op">
+      <div class="row"><b>관측할 천체:</b><button class="chip on" data-tg="moon">🌓 달</button><button class="chip" data-tg="jup">🟠 목성</button><button class="chip" data-tg="sat">🪐 토성</button></div>
+      <div class="row" style="margin-top:6px"><button class="btn sm secondary" id="t2app">📱 앱으로 위치 조사</button><button class="btn sm secondary" id="t2set">🔭 망원경 설치</button></div>
+      <div class="info" id="t2msg" style="margin:6px 0">먼저 앱으로 오늘 밤 관측할 천체의 시각과 방향을 조사해요.</div>
+      <div class="slider-row"><label>↔ 방위</label><input type="range" id="t2az" min="90" max="270" value="180"><b id="t2azv">-</b></div>
+      <div class="slider-row"><label>↕ 고도</label><input type="range" id="t2alt" min="5" max="80" value="30"><b id="t2altv">-</b></div>
+      <div class="slider-row"><label>🎯 초점</label><input type="range" id="t2f" min="0" max="100" value="20"><b id="t2fv">-</b></div>
+      <div class="row"><button class="btn gold" id="t2shot">📷 접안렌즈에 대고 촬영</button></div></div>
+     <div class="subpane" data-group="t2" data-sub="log">
+      <div class="log-grid" id="t2log"></div>
+      <p style="margin-top:6px"><b>촬영한 사진을 보며 관측한 내용을 정리해 보자.</b></p><textarea data-save="t2q1" placeholder="달: … / 행성: …"></textarea>
+      <button class="btn sm secondary" data-ans="t2a1">예시 답안 보기</button><div class="ansbox hidden" id="t2a1">달: 표면의 어두운 부분과 밝은 부분이 보인다. 크기가 다양한 운석 구덩이가 보이고 주로 표면의 밝은 부분에 분포한다.<br>토성: 토성의 고리가 뚜렷하게 보인다. (목성: 적도와 나란한 줄무늬와 주위의 위성이 보인다.)</div></div>
+     <div class="subpane" data-group="t2" data-sub="safe">
+      <label class="check-item"><input type="checkbox" data-save-check2="s1">보호자와 함께 하며, 너무 늦은 시간까지 관측하지 않는다.</label>
+      <label class="check-item"><input type="checkbox" data-save-check2="s2">밤에는 사물이 잘 보이지 않으므로 조심히 행동한다.</label>
+      <label class="check-item"><input type="checkbox" data-save-check2="s3">주위가 트여 있는 장소에 천체 망원경을 설치한다.</label>
+      <div class="cap">💡 달은 <b>반달(상현달)</b>일 때 관측하면 운석 구덩이를 더 입체적으로 볼 수 있어요. 상현달은 해가 진 후부터 자정 무렵까지 볼 수 있어요.</div>
+      <div class="cap blue">🌐 직접 관측이 어려우면 천체 관측 앱이나 브이랩온(vlabon.re.kr)으로 목성·토성을 관측할 수 있어요.</div></div>
+    </div>
+   </div>
+  </div></div>
+  <!-- 탭3 행성 분류 -->
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>해 보기 ③ 태양계 행성 분류하기</h2><span class="badge gold">교과서 234쪽</span></div>
+   <div class="two">
+    <div class="col card"><div class="row"><button class="chip on" data-t3="moon">위성 수</button><button class="chip" data-t3="r">반지름</button><button class="chip" data-t3="m">질량</button><button class="chip" data-t3="d">평균 밀도 <span class="badge ext" style="margin:0">확장</span></button></div>
+     <div class="fig" id="t3fig"></div><p class="muted" style="text-align:center">(출처: 미국항공우주국[NASA], 2023.) 정확한 수치보다 <b>막대의 대략적인 모양</b>을 비교해요.</p></div>
+    <div class="col card">
+     <div class="subtabs" data-group="t3"><button class="on" data-sub="cls">🧺 분류</button><button data-sub="sum">✍️ 공통점</button></div>
+     <div class="subpane on" data-group="t3" data-sub="cls">
+      <p style="font-size:14.5px">행성을 고른 뒤 <b>집단 가</b> 또는 <b>집단 나</b> 바구니를 눌러 넣어요.</p>
+      <div class="row" id="t3pool"></div>
+      <div class="g2" style="margin-top:8px"><div><b>집단 가</b><div class="basket" id="t3A" data-bk="A"></div></div><div><b>집단 나</b><div class="basket" id="t3B" data-bk="B"></div></div></div>
+      <div class="row" style="margin-top:6px"><button class="btn gold sm" id="t3chk">✔ 분류 확인</button><button class="btn secondary sm" id="t3rs">↺ 다시</button></div>
+      <div class="info" id="t3msg" style="margin-top:6px">세 그래프를 모두 살펴보고 분류해 보세요.</div></div>
+     <div class="subpane" data-group="t3" data-sub="sum">
+      <p><b>각 집단에 속한 행성의 공통적인 특징을 정리해 보자.</b></p>
+      <p style="font-size:14px">집단 가</p><textarea data-save="t3a"></textarea><p style="font-size:14px">집단 나</p><textarea data-save="t3b"></textarea>
+      <button class="btn sm secondary" data-ans="t3ans">예시 답안 보기</button><div class="ansbox hidden" id="t3ans">집단 가(수성, 금성, 지구, 화성): 행성의 질량과 반지름이 작고, 위성이 없거나 적다.<br>집단 나(목성, 토성, 천왕성, 해왕성): 행성의 질량과 반지름이 크고, 위성의 수가 많다.<br>→ 집단 가는 지구와 성질이 비슷한 <b>지구형 행성</b>, 집단 나는 목성과 성질이 비슷한 <b>목성형 행성</b>이에요.</div></div>
+    </div>
+   </div>
+  </div></div>
+  <!-- 탭4 착륙 미션 -->
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>응용 ④ 탐사선 착륙 미션 — 표면이 다른 까닭</h2><span class="badge gold">교과서 260쪽 과학 역량 키우기</span></div>
+   <div class="two">
+    <div class="col card"><canvas class="lander-cv" id="t4cv" width="520" height="320"></canvas></div>
+    <div class="col card">
+     <div class="subtabs" data-group="t4"><button class="on" data-sub="op">🚀 미션</button><button data-sub="rec">📋 기록</button><button data-sub="sum">✍️ 정리</button></div>
+     <div class="subpane on" data-group="t4" data-sub="op">
+      <div class="pl-btns" id="t4btns"></div>
+      <div id="t4pred" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:6px"><button class="btn gold" id="t4go">🚀 착륙 시도</button></div>
+      <div class="info" id="t4msg" style="margin-top:6px">행성을 골라 탐사선을 내려 보내 보세요.</div></div>
+     <div class="subpane" data-group="t4" data-sub="rec"><table class="rec" id="t4rec"></table></div>
+     <div class="subpane" data-group="t4" data-sub="sum">
+      <p><b>수성의 표면에는 탐사선이 착륙할 수 있지만 토성의 표면에는 착륙할 수 없다. 그 까닭은?</b></p><textarea data-save="t4q1"></textarea>
+      <button class="btn sm secondary" data-ans="t4a1">예시 답안 보기</button><div class="ansbox hidden" id="t4a1">지구형 행성인 수성은 표면이 암석으로 이루어져 있어 탐사선이 착륙할 수 있지만, 목성형 행성인 토성은 표면이 기체로 이루어져 있어 탐사선이 착륙할 수 없다.</div></div>
+    </div>
+   </div>
+  </div></div>
+ </div>
+ <div class="pager" data-pages="pg-exp" data-prev-screen="1" data-next-label="스티커로" data-next-screen="3"></div>
+</section>
+
+
+<!-- ================= 4. 스티커 ================= -->
+<section class="screen" id="screen-sticker">
+ <div class="pages" id="pg-stk">
+  <div class="page"><div class="fit">
+   <div class="stk-head"><h2>🏷 스티커 붙이기</h2><div class="board-tabs" id="boardTabs"></div><div class="sticker-status"><span id="stkCount">0 / 0</span> · 시도 <span id="stkTry">0</span>회</div></div>
+   <div class="stk-two">
+    <div class="card" style="position:relative"><h3 id="stkTitle">-</h3><p class="muted" id="stkDesc" style="margin-top:-4px"></p><div id="stkBoard"></div><div id="stkStamp"></div><p class="muted" id="stkSum"></p></div>
+    <div>
+     <div class="card"><h3>🗂 스티커 보관함</h3><p class="muted">스티커를 고르고 → 빈칸을 눌러 붙여요. 붙은 스티커를 누르면 떼어져요. 어디에도 붙지 않는 함정 스티커도 있어요!</p><div class="sticker-tray" id="stkTray"></div>
+      <div class="hintbox" id="stkHints"></div></div>
+     <div class="row"><button class="btn secondary sm" id="stkReset">↺ 이 판 처음부터</button><button class="btn gold" id="stkCheck">✔ 확인하기</button><button class="btn hidden" id="stkNext">다음 판 ▶</button></div>
+    </div>
+   </div>
+  </div></div>
+ </div>
+ <div class="pager" data-prev-screen="2" data-next-label="실생활로" data-next-screen="4"></div>
+</section>
+
+<!-- ================= 5. 실생활 ================= -->
+<section class="screen" id="screen-life">
+ <div class="pages" id="pg-life">
+  <div class="page"><div class="fit">
+   <div class="lab-title"><h2>🏙 실생활 속 태양계 천체</h2><span class="badge gold">카드를 눌러 "왜 그럴까?"를 확인해요</span><span class="sticker-status" id="lifeCount">0 / 8</span></div>
+   <div class="life-grid" id="lifeGrid"></div>
+  </div></div>
+ </div>
+ <div class="pager" data-prev-screen="3" data-next-label="개념 확인으로" data-next-screen="5"></div>
+</section>
+
+<!-- ================= 6. 개념 확인 ================= -->
+<section class="screen" id="screen-quiz">
+ <div class="pages" id="pg-quiz">
+  <div class="page"><div class="fit">
+   <div class="card q-card">
+    <div class="q-top"><span class="q-type" id="qType">-</span><b id="qNum">1 / 10</b><div class="q-bar"><i id="qBar"></i></div></div>
+    <div class="q-text" id="qText">-</div>
+    <div class="q-fig" id="qFig"></div>
+    <div class="opts" id="qOpts"></div>
+    <div id="fb"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn hidden" id="qNext">다음 문제 →</button></div>
+   </div>
+  </div></div>
+ </div>
+ <div class="pager static"><button class="btn secondary" data-go="4">← 실생활</button><span class="pg-mid"><span class="pg-lbl">개념 확인 10문항</span></span><span style="width:110px"></span></div>
+</section>
+
+<!-- 결과 -->
+<section class="screen" id="screen-result">
+ <div class="pages" id="pg-res">
+  <div class="page"><div class="fit">
+   <div class="res-two">
+    <div class="card"><div class="trophy" id="trophy">🏆</div><div class="stars" id="stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+     <div class="score"><b id="scoreBig">0</b><span> / 10</span></div><p style="text-align:center;font-weight:800" id="resultMsg"></p><p class="muted" style="text-align:center" id="resultTime"></p>
+     <div id="wrongBox"></div></div>
+    <div class="card"><h3>✅ 학습목표 자가 점검 — 이제 나는…</h3>
+     <label class="check-item"><input type="checkbox" data-save-check="g1">태양계를 구성하는 천체(태양·행성·왜소 행성·소행성·혜성·위성)의 특징을 설명할 수 있다.</label>
+     <label class="check-item"><input type="checkbox" data-save-check="g2">천체 망원경으로 달과 행성을 관측하는 방법을 설명할 수 있다.</label>
+     <label class="check-item"><input type="checkbox" data-save-check="g3">태양계 행성을 지구형 행성과 목성형 행성으로 분류할 수 있다.</label>
+     <div class="cap">📸 이 화면을 캡처해서 선생님께 제출하세요!</div>
+     <div class="row"><button class="btn gold hidden" id="retryWrong">✖ 틀린 문제만 다시</button><button class="btn secondary" id="retryAll">↺ 처음부터 다시 풀기</button><button class="btn secondary" data-go="0">🏠 처음 화면</button></div></div>
+   </div>
+  </div></div>
+ </div>
+</section>
+
+<footer>Made by Lee Jae Kwang</footer>
+</div>
+
+
+<canvas id="penCv" aria-hidden="true"></canvas>
+<div class="pen-bar hidden" id="penBar">
+ <span class="pen-lbl">✏️</span>
+ <button class="pcol on" data-c="#1b1d4a" style="--c:#1b1d4a" aria-label="검정"></button>
+ <button class="pcol" data-c="#e03131" style="--c:#e03131" aria-label="빨강"></button>
+ <button class="pcol" data-c="#1c7ed6" style="--c:#1c7ed6" aria-label="파랑"></button>
+ <button class="pcol" data-c="#2b8a3e" style="--c:#2b8a3e" aria-label="초록"></button>
+ <button class="pcol" data-c="#f08c00" style="--c:#f08c00" aria-label="주황"></button>
+ <button class="pcol" data-c="#7048e8" style="--c:#7048e8" aria-label="보라"></button>
+ <button class="pcol hl" data-c="rgba(255,230,0,0.45)" style="--c:rgba(255,230,0,0.6)" aria-label="형광펜">형광</button>
+ <span class="pen-sep"></span>
+ <button class="ptool on" data-w="4">가늘게</button><button class="ptool" data-w="9">굵게</button>
+ <button class="ptool" id="penEraser">🧽 지우개</button><button class="ptool" id="penUndo">↶ 되돌리기</button><button class="ptool" id="penClear">🗑 모두 지우기</button>
+ <button class="ptool close" id="penClose">✖ 펜 끄기</button>
+</div>
+<div class="modal hidden" id="modal"><div class="card modal-box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+'use strict';
+/* ============ 저장 ============ */
+const LSP='vlab-solar';
+function lsGet(k,d){try{const v=localStorage.getItem(LSP+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(LSP+k,JSON.stringify(v));}catch(e){}}
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDUCED=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}})();
+const SVGNS='http://www.w3.org/2000/svg';
+function fmt(n,d=1){ return (Math.round(n*Math.pow(10,d))/Math.pow(10,d)).toFixed(d).replace('-','−'); }
+function fmtS(n){ let t=(Math.round(n*100)/100).toFixed(2); if(t.endsWith('0')) t=t.slice(0,-1); return t.replace('-','−'); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+
+/* ============ 효과음 (Web Audio 합성, 외부 파일 없음) ============ */
+const SND={ctx:null,on:lsGet('sound',true),master:null,buf:null};
+function audio(){ if(!SND.on) return null;
+  try{ if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; SND.ctx=new C(); SND.master=SND.ctx.createGain(); SND.master.gain.value=.5; SND.master.connect(SND.ctx.destination);}
+    if(SND.ctx.state==='suspended') SND.ctx.resume(); return SND.ctx; }catch(e){return null;} }
+function tone(f,dur,o={}){ const c=audio(); if(!c) return; const t=c.currentTime+(o.when||0), vol=o.vol||.22;
+  const os=c.createOscillator(), g=c.createGain(); os.type=o.type||'sine'; os.frequency.setValueAtTime(f,t); if(o.to) os.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+(o.attack||.006)); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  os.connect(g); g.connect(SND.master); os.start(t); os.stop(t+dur+.05); }
+function noise(dur,o={}){ const c=audio(); if(!c) return;
+  if(!SND.buf){SND.buf=c.createBuffer(1,Math.floor(c.sampleRate*1.5),c.sampleRate); const d=SND.buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;}
+  const t=c.currentTime+(o.when||0); const s=c.createBufferSource(); s.buffer=SND.buf; s.loop=true;
+  const fl=c.createBiquadFilter(); fl.type=o.type||'bandpass'; fl.Q.value=o.q||1; fl.frequency.setValueAtTime(o.f1||800,t); fl.frequency.exponentialRampToValueAtTime(o.f2||2000,t+dur);
+  const g=c.createGain(), a=o.attack!=null?o.attack:dur*.4; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(o.vol||.15,t+a); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(fl); fl.connect(g); g.connect(SND.master); s.start(t); s.stop(t+dur+.05); }
+function sfx(n){ try{ switch(n){
+  case 'tap': tone(660,.07,{type:'triangle',vol:.13}); break;
+  case 'tick': tone(1250,.035,{type:'square',vol:.04}); break;
+  case 'pick': tone(520,.1,{vol:.2,to:900}); break;
+  case 'stick': tone(320,.09,{type:'square',vol:.07,to:150}); noise(.09,{vol:.15,f1:2200,f2:600,attack:.004}); break;
+  case 'peel': noise(.18,{vol:.12,f1:900,f2:3500,attack:.01}); break;
+  case 'correct': tone(784,.12,{type:'triangle',vol:.26}); tone(1047,.24,{type:'triangle',vol:.26,when:.1}); break;
+  case 'wrong': tone(230,.28,{type:'sawtooth',vol:.09,to:130}); break;
+  case 'combo': [523,659,784,1047].forEach((f,i)=>tone(f,.15,{type:'triangle',vol:.22,when:i*.07})); break;
+  case 'fanfare': [[523,0,.15],[659,.12,.15],[784,.24,.15],[1047,.36,.2],[784,.58,.14],[1047,.7,.6]].forEach(a=>tone(a[0],a[2],{type:'triangle',vol:.25,when:a[1]})); break;
+  case 'pop': tone(380+Math.random()*320,.07,{vol:.2,to:1300}); break;
+  case 'whoosh': noise(.3,{vol:.08,f1:400,f2:2600,q:.7}); break;
+  case 'stamp': tone(110,.2,{type:'square',vol:.12,to:55}); noise(.16,{vol:.2,f1:900,f2:200,attack:.003}); break;
+  case 'unlock': tone(660,.1,{type:'triangle',vol:.2}); tone(990,.28,{type:'triangle',vol:.2,when:.09}); break;
+  case 'sparkle': [1319,1568,2093].forEach((f,i)=>tone(f,.12,{type:'sine',vol:.11,when:i*.06})); break;
+  case 'ding': tone(1568,.5,{type:'sine',vol:.16}); tone(2349,.4,{type:'sine',vol:.06,when:.02}); break;
+  case 'shutter': noise(.05,{vol:.25,f1:5000,f2:2000,attack:.002}); noise(.07,{vol:.2,f1:3000,f2:1200,attack:.002,when:.09}); break;
+  case 'orbit': tone(220,.6,{vol:.07,to:330}); break;
+  case 'heat': for(let i=0;i<6;i++) tone(250+Math.random()*350,.08,{vol:.1,to:700+Math.random()*500,when:i*.12}); break;
+  case 'click': tone(190,.05,{type:'square',vol:.08,to:120}); noise(.05,{vol:.15,f1:3000,f2:1200,attack:.002}); break;
+  case 'beep': tone(1760,.07,{type:'square',vol:.05}); break;
+  case 'zoom': tone(300,.45,{vol:.12,to:1500}); noise(.4,{vol:.05,f1:600,f2:5000}); break;
+  case 'twinkle': tone(1800+Math.random()*900,.18,{type:'sine',vol:.07}); break;
+}}catch(e){} }
+
+/* ============ 애니메이션 루프 & 효과 ============ */
+const TASKS=[]; let loopOn=false, lastT=0;
+function addTask(fn){TASKS.push(fn);}
+function kick(){ if(!loopOn){loopOn=true; lastT=performance.now(); requestAnimationFrame(loop);} }
+function loop(t){ const dt=clamp((t-lastT)/1000,.001,.05); lastT=t; let any=false;
+  for(const f of TASKS){ try{ if(f(dt,t)) any=true; }catch(e){ console.error(e); } }
+  const fxAny=fxStep(); if(any||fxAny) requestAnimationFrame(loop); else loopOn=false; }
+const FX={cv:null,ctx:null,parts:[],dpr:1,dirty:false};
+const FXCOL=['#ffcc3d','#ff8a3d','#ffffff','#8fb8ff','#ff5a7a','#7ae0d0','#c9a7ff'];
+function fxResize(){ if(!FX.cv) return; FX.dpr=Math.min(2,window.devicePixelRatio||1); FX.cv.width=Math.round(innerWidth*FX.dpr); FX.cv.height=Math.round(innerHeight*FX.dpr); }
+function confetti(x,y,o={}){ let n=o.count||40; if(REDUCED) n=Math.ceil(n/4); const sp=o.speed||9, cols=o.colors||FXCOL, shapes=o.shapes||['s','c','r'];
+  for(let i=0;i<n;i++){ const a=(o.angle!=null?o.angle:-Math.PI/2)+(Math.random()-.5)*(o.spread!=null?o.spread:Math.PI*2); const v=sp*(.4+Math.random()*.8);
+    FX.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:o.g!=null?o.g:.25,rot:Math.random()*6,vr:(Math.random()-.5)*.4,s:(o.size||8)*(.6+Math.random()*.8),shape:shapes[i%shapes.length],col:cols[i%cols.length],life:1,dec:o.decay||(.01+Math.random()*.008),drag:o.drag||.985}); }
+  kick(); }
+function burstAt(el,o={}){ if(!el) return; const r=el.getBoundingClientRect(); confetti(r.left+r.width/2,r.top+r.height/2,o); }
+function fireworks(){ const W=innerWidth,H=innerHeight; for(let k=0;k<5;k++) setTimeout(()=>{ confetti(W*(.15+Math.random()*.7),H*(.18+Math.random()*.35),{count:55,speed:11,g:.16}); sfx('pop'); },k*260); }
+function starPath(c,r){ c.beginPath(); for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2, rr=i%2?r*.45:r; c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);} c.closePath(); c.fill(); }
+function fxStep(){ const P=FX.parts, c=FX.ctx; if(!c) return false;
+  if(!P.length){ if(FX.dirty){ c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,FX.cv.width,FX.cv.height); FX.dirty=false; } return false; }
+  FX.dirty=true; c.setTransform(FX.dpr,0,0,FX.dpr,0,0); c.clearRect(0,0,innerWidth,innerHeight);
+  for(let i=P.length-1;i>=0;i--){ const p=P[i]; p.vx*=p.drag; p.vy=p.vy*p.drag+p.g; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life-=p.dec;
+    if(p.life<=0||p.y>innerHeight+40){P.splice(i,1);continue;}
+    c.save(); c.globalAlpha=Math.min(1,p.life*1.6); c.translate(p.x,p.y); c.rotate(p.rot); c.fillStyle=p.col; const s=p.s;
+    if(p.shape==='c'){c.beginPath();c.arc(0,0,s/2,0,7);c.fill();} else if(p.shape==='s') starPath(c,s*.7); else c.fillRect(-s/2,-s/2,s,s*.62);
+    c.restore(); }
+  return true; }
+function floatAt(el,txt,color){ if(!el) return; const r=el.getBoundingClientRect(); const d=document.createElement('div'); d.className='float-txt'; d.textContent=txt; d.style.left=(r.left+r.width/2)+'px'; d.style.top=r.top+'px'; d.style.color=color||'#12a874'; document.body.appendChild(d); setTimeout(()=>d.remove(),1200); }
+let toastTimer=null;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2300); }
+
+/* ============ 캔버스·SVG 도우미 ============ */
+function prepCanvas(cv){ const w=cv.clientWidth; if(!w) return null; const H=+cv.getAttribute('height'); const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv._w!==w||cv._dpr!==dpr){ cv.style.height=H+'px'; cv.width=Math.round(w*dpr); cv.height=Math.round(H*dpr); cv._w=w; cv._dpr=dpr; }
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H}; }
+function visible(el){ return !!(el && el.offsetParent!==null); }
+
+/* ============ 화면 이동 ============ */
+const SCREENS=['screen-intro','screen-concept','screen-experiment','screen-sticker','screen-life','screen-quiz','screen-result'];
+const STEP_NAMES=['도입','개념','탐구','스티커','실생활','개념 확인'];
+let cur=-1; const enterHooks={};
+function renderSteps(){ const box=$('stepIndicator');
+  if(!box.children.length){ STEP_NAMES.forEach((n,k)=>{ const b=document.createElement('button'); b.className='step-dot'; b.innerHTML='<i>'+(k+1)+'</i><span>'+n+'</span>'; b.setAttribute('aria-label',(k+1)+'단계 '+n);
+    b.addEventListener('click',()=>{ sfx('tap'); goTo(k===5?(qz&&qz.done?6:5):k); }); box.appendChild(b); }); }
+  const pos=Math.min(cur,6); [...box.children].forEach((b,k)=>{ b.classList.toggle('active',k===pos||(pos===6&&k===5)); b.classList.toggle('done',k<pos); }); }
+function goTo(i){ if(i===cur) return; const prev=cur;
+  SCREENS.forEach((id,k)=>$(id).classList.toggle('active',k===i)); cur=i; renderSteps();
+  if(prev>=0) sfx('whoosh'); if(i<=5) lsSet('progress',i);
+  if(enterHooks[i]) enterHooks[i](); afterView(); kick(); }
+
+/* ============ 한 화면 레이아웃: 쪽 넘김 · 자동 맞춤 ============ */
+const PAGE={}; const pageHooks={};
+function pagesOf(id){ return [...$(id).querySelectorAll(':scope > .page')]; }
+function showPage(id,i,silent){ const P=pagesOf(id); if(!P.length) return; i=clamp(i,0,P.length-1); PAGE[id]=i; P.forEach((p,k)=>p.classList.toggle('active',k===i)); if(!silent) sfx('whoosh'); lsSet('page-'+id,i);
+  if(pageHooks[id]) pageHooks[id](i); updatePagers(); afterView(); }
+function fitPage(pg){ const f=pg.querySelector(':scope > .fit'); if(!f) return; const H=pg.clientHeight; if(!H) return;
+  f.style.transform='none'; const h=f.scrollHeight; let s=h>H+1?H/h:1; pg.classList.toggle('scrolly',s<.6); if(s<.6) s=1;
+  f.style.transform=s<1?`scale(${s})`:'none'; pg._sig=h+'x'+pg.clientWidth+'x'+H; f.dataset.s=s; }
+function fitNow(){ document.querySelectorAll('.screen.active .page.active').forEach(fitPage); }
+function fitCheck(){ document.querySelectorAll('.screen.active .page.active').forEach(pg=>{ const f=pg.querySelector(':scope > .fit'); if(!f) return; const s=+f.dataset.s||1; const h=f.scrollHeight; if(pg._sig!==h+'x'+pg.clientWidth+'x'+pg.clientHeight) fitPage(pg); }); }
+function afterView(){ requestAnimationFrame(()=>{ fitNow(); penRedraw(); kick(); }); setTimeout(fitNow,420); }
+function pagerBtns(pg){ let html='';
+  if(pg.dataset.pages){ const id=pg.dataset.pages, n=pagesOf(id).length, i=PAGE[id]||0;
+    html=`<button class="btn secondary pg-prev">${i===0?'← 이전 단계':'◀ 이전'}</button><span class="pg-mid">${Array.from({length:n},(_,k)=>`<button class="dot${k===i?' on':''}" data-k="${k}" aria-label="${k+1}쪽"></button>`).join('')}<span class="pg-lbl">${i+1} / ${n}</span></span><button class="btn pg-next">${i===n-1?pg.dataset.nextLabel+' →':'다음 ▶'}</button>`; }
+  else html=`<button class="btn secondary pg-prev">← 이전 단계</button><span class="pg-mid"></span><button class="btn pg-next">${pg.dataset.nextLabel} →</button>`;
+  pg.innerHTML=html;
+  if(pg.dataset.prevScreen==null&&pg.dataset.pages&&(PAGE[pg.dataset.pages]||0)===0) pg.querySelector('.pg-prev').style.visibility='hidden';
+  pg.querySelector('.pg-prev').onclick=()=>{ if(pg.dataset.pages){ const id=pg.dataset.pages, i=PAGE[id]||0; if(i>0) return showPage(id,i-1); } if(pg.dataset.prevScreen!=null) goTo(+pg.dataset.prevScreen); };
+  pg.querySelector('.pg-next').onclick=()=>{ if(pg.dataset.pages){ const id=pg.dataset.pages, i=PAGE[id]||0, n=pagesOf(id).length; if(i<n-1) return showPage(id,i+1); } if(pg.dataset.nextScreen!=null) goTo(+pg.dataset.nextScreen); };
+  pg.querySelectorAll('.dot').forEach(d=>d.onclick=()=>showPage(pg.dataset.pages,+d.dataset.k)); }
+function updatePagers(){ document.querySelectorAll('.pager:not(.static)').forEach(pagerBtns); }
+function buildPagers(){ document.querySelectorAll('.pager[data-pages]').forEach(pg=>{ const id=pg.dataset.pages; showPage(id,lsGet('page-'+id,0),true); }); document.querySelectorAll('.pages').forEach(p=>{ if(!p.querySelector('.page.active')){ const f=p.querySelector('.page'); if(f) f.classList.add('active'); } }); updatePagers(); }
+function buildSubtabs(){ document.querySelectorAll('.subtabs').forEach(st=>{ const g=st.dataset.group; st.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ st.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll(`.subpane[data-group="${g}"]`).forEach(p=>p.classList.toggle('on',p.dataset.sub===b.dataset.sub)); sfx('tap'); if(subHooks[g]) subHooks[g](b.dataset.sub); afterView(); })); }); }
+const subHooks={};
+function openSub(g,s){ const b=document.querySelector(`.subtabs[data-group="${g}"] button[data-sub="${s}"]`); if(b) b.click(); }
+
+/* ============ 펜 쓰기 ============ */
+const PEN={on:false,c:'#1b1d4a',w:4,erase:false,S:{},cur:null,pid:null};
+function penKey(){ const sc=SCREENS[cur]||'x'; let k=sc; const sec=$(sc); const pgs=sec&&sec.querySelector('.pages[id]'); if(pgs) k+=':'+(PAGE[pgs.id]||0); if(sc==='screen-quiz'&&qz) k+=':'+qz.i; if(sc==='screen-sticker') k+=':'+STK.cur; return k; }
+function penSize(){ const cv=$('penCv'), d=Math.min(2,window.devicePixelRatio||1); cv.width=innerWidth*d; cv.height=innerHeight*d; cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px'; PEN.ctx=cv.getContext('2d'); PEN.ctx.setTransform(d,0,0,d,0,0); penRedraw(); }
+function penStroke(ctx,s){ const W=innerWidth,H=innerHeight; if(s.p.length<1) return; ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
+  if(s.e){ ctx.globalCompositeOperation='destination-out'; ctx.strokeStyle='#000'; ctx.lineWidth=s.w*5; } else { ctx.strokeStyle=s.c; ctx.lineWidth=s.c.startsWith('rgba')?s.w*3.2:s.w; }
+  ctx.beginPath(); ctx.moveTo(s.p[0][0]*W,s.p[0][1]*H); if(s.p.length===1) ctx.lineTo(s.p[0][0]*W+.1,s.p[0][1]*H+.1); for(let i=1;i<s.p.length;i++) ctx.lineTo(s.p[i][0]*W,s.p[i][1]*H); ctx.stroke(); ctx.restore(); }
+function penRedraw(){ const ctx=PEN.ctx; if(!ctx) return; ctx.clearRect(0,0,innerWidth,innerHeight); (PEN.S[penKey()]||[]).forEach(s=>penStroke(ctx,s)); if(PEN.cur) penStroke(ctx,PEN.cur); }
+function penSet(on){ PEN.on=on; document.body.classList.toggle('pen-on',on); $('penBar').classList.toggle('hidden',!on); sfx(on?'pop':'tap'); if(on) toast('✏️ 펜 모드 — 화면에 자유롭게 써 보세요. 끝나면 ✖ 펜 끄기'); }
+function buildPen(){ const cv=$('penCv'); penSize(); addEventListener('resize',penSize);
+  $('penBtn').addEventListener('click',()=>penSet(!PEN.on)); $('penClose').addEventListener('click',()=>penSet(false));
+  document.querySelectorAll('.pcol').forEach(b=>b.addEventListener('click',()=>{ PEN.c=b.dataset.c; PEN.erase=false; document.querySelectorAll('.pcol').forEach(x=>x.classList.toggle('on',x===b)); $('penEraser').classList.remove('on'); sfx('tap'); }));
+  document.querySelectorAll('.ptool[data-w]').forEach(b=>b.addEventListener('click',()=>{ PEN.w=+b.dataset.w; document.querySelectorAll('.ptool[data-w]').forEach(x=>x.classList.toggle('on',x===b)); sfx('tap'); }));
+  $('penEraser').addEventListener('click',()=>{ PEN.erase=!PEN.erase; $('penEraser').classList.toggle('on',PEN.erase); document.querySelectorAll('.pcol').forEach(x=>x.classList.toggle('on',!PEN.erase&&x.dataset.c===PEN.c)); sfx('tap'); });
+  $('penUndo').addEventListener('click',()=>{ const L=PEN.S[penKey()]; if(L&&L.length){ L.pop(); penRedraw(); sfx('peel'); } });
+  $('penClear').addEventListener('click',()=>{ PEN.S[penKey()]=[]; penRedraw(); sfx('peel'); toast('🗑 이 화면의 펜 글씨를 모두 지웠어요'); });
+  const pt=e=>[e.clientX/innerWidth,e.clientY/innerHeight];
+  cv.addEventListener('pointerdown',e=>{ if(!PEN.on||PEN.pid!=null) return; e.preventDefault(); PEN.pid=e.pointerId; try{ cv.setPointerCapture(e.pointerId); }catch(_){} PEN.cur={c:PEN.c,w:PEN.w,e:PEN.erase,p:[pt(e)]}; penRedraw(); });
+  cv.addEventListener('pointermove',e=>{ if(e.pointerId!==PEN.pid||!PEN.cur) return; e.preventDefault(); const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e]; evs.forEach(v=>PEN.cur.p.push(pt(v))); penRedraw(); });
+  const end=e=>{ if(e.pointerId!==PEN.pid) return; PEN.pid=null; if(PEN.cur){ const k=penKey(); (PEN.S[k]=PEN.S[k]||[]).push(PEN.cur); PEN.cur=null; penRedraw(); } };
+  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end); }
+
+/* ============ 배경 별 ============ */
+const SKY={stars:[]};
+function buildSky(){ const cv=$('skyBg'); const rs=()=>{ const d=Math.min(2,devicePixelRatio||1); cv.width=innerWidth*d; cv.height=innerHeight*d; cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px'; SKY.d=d; drawSky(0); };
+  for(let i=0;i<110;i++) SKY.stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,p:Math.random()*6.28,s:.5+Math.random()*1.5});
+  rs(); addEventListener('resize',rs);
+  if(!REDUCED) setInterval(()=>drawSky(performance.now()/1000),120); }
+function drawSky(t){ const cv=$('skyBg'), c=cv.getContext('2d'); c.setTransform(SKY.d,0,0,SKY.d,0,0); c.clearRect(0,0,innerWidth,innerHeight);
+  SKY.stars.forEach(s=>{ c.globalAlpha=.35+.45*(.5+.5*Math.sin(t*s.s+s.p)); c.fillStyle='#fff'; c.beginPath(); c.arc(s.x*innerWidth,s.y*innerHeight,s.r,0,7); c.fill(); }); c.globalAlpha=1; }
+
+
+/* ================= 행성 그림 ================= */
+let SVGID=0;
+const PL=['수성','금성','지구','화성','목성','토성','천왕성','해왕성'];
+const PLC={'수성':'#a7a3a0','금성':'#e9c77c','지구':'#2f7de1','화성':'#d4573b','목성':'#d9a066','토성':'#e5c983','천왕성':'#86dcdc','해왕성':'#3f6fd6'};
+function planetG(n,x,y,r,o={}){ const u='pg'+(++SVGID); const c=PLC[n]; let s=`<g class="${o.cls||''}" data-pl="${n}"><defs><clipPath id="${u}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><radialGradient id="${u}g" cx="35%" cy="35%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient></defs>`;
+  if(n==='토성'||(n==='천왕성'&&o.ring)||(n==='목성'&&o.ring)||(n==='해왕성'&&o.ring)){ const tilt=n==='천왕성'?80:-14, op=n==='토성'?1:.35, w=n==='토성'?r*.32:r*.08; s+=`<ellipse cx="${x}" cy="${y}" rx="${r*2}" ry="${r*.55}" fill="none" stroke="${n==='토성'?'#d9c08a':'#cde'}" stroke-width="${w}" opacity="${op}" transform="rotate(${tilt} ${x} ${y})"/>`; }
+  s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><g clip-path="url(#${u})">`;
+  if(n==='수성') [[-.4,-.3,.18],[.3,.2,.22],[.1,-.5,.12],[-.2,.45,.14],[.55,-.2,.1]].forEach(a=>s+=`<circle cx="${x+a[0]*r}" cy="${y+a[1]*r}" r="${a[2]*r}" fill="#7d7975" opacity=".7"/>`);
+  if(n==='금성') s+=`<path d="M${x-r},${y-r*.3} q${r},${-r*.3} ${r*2},0 M${x-r},${y+r*.25} q${r},${r*.25} ${r*2},0" stroke="#f6dfa6" stroke-width="${r*.22}" fill="none" opacity=".8"/>`;
+  if(n==='지구') s+=`<path d="M${x-r*.6},${y-r*.5} q${r*.4},${-r*.3} ${r*.7},${r*.1} q${-r*.1},${r*.5} ${-r*.4},${r*.6} q${-r*.4},${-r*.1} ${-r*.3},${-r*.7}Z M${x+r*.2},${y+r*.1} q${r*.5},${-r*.1} ${r*.6},${r*.4} q${-r*.3},${r*.4} ${-r*.6},${r*.2}Z" fill="#3fae5a"/><ellipse cx="${x}" cy="${y-r*.95}" rx="${r*.6}" ry="${r*.22}" fill="#fff" opacity=".9"/>`;
+  if(n==='화성'){ const cap=o.cap==null?.5:o.cap; s+=`<ellipse cx="${x}" cy="${y-r*.98}" rx="${r*(.3+.6*cap)}" ry="${r*(.12+.3*cap)}" fill="#fff"/><path d="M${x-r},${y+r*.2} q${r},${-r*.3} ${r*2},0" stroke="#a83b25" stroke-width="${r*.18}" fill="none" opacity=".6"/>`; }
+  if(n==='목성'){ [-.55,-.2,.15,.45].forEach((k,i)=>s+=`<rect x="${x-r}" y="${y+k*r}" width="${2*r}" height="${r*.16}" fill="${i%2?'#b97a46':'#f1d3a6'}" opacity=".9"/>`); s+=`<ellipse cx="${x+r*.35}" cy="${y+r*.28}" rx="${r*.22}" ry="${r*.12}" fill="#c4442c"/>`; }
+  if(n==='토성') [-.45,-.1,.3].forEach((k,i)=>s+=`<rect x="${x-r}" y="${y+k*r}" width="${2*r}" height="${r*.14}" fill="${i%2?'#c9a560':'#f3e1ac'}" opacity=".85"/>`);
+  if(n==='해왕성') s+=`<ellipse cx="${x-r*.25}" cy="${y-r*.15}" rx="${r*.22}" ry="${r*.13}" fill="#1d3f8f"/><path d="M${x-r},${y+r*.35} q${r},${-r*.2} ${r*2},0" stroke="#7aa2ee" stroke-width="${r*.1}" fill="none" opacity=".6"/>`;
+  s+=`</g><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${u}g)"/>`;
+  if(n==='토성') s+=`<path d="M${x-r*1.95},${y+r*.05} A${r*2},${r*.55} 0 0 0 ${x+r*1.95},${y-r*.05}" fill="none" stroke="#d9c08a" stroke-width="${r*.32}" transform="rotate(-14 ${x} ${y})"/>`;
+  if(o.label) s+=`<text x="${x}" y="${y+r+(n==='토성'?18:16)}" text-anchor="middle" fill="${o.lc||'#fff'}" font-size="${o.fs||14}" font-weight="800">${n}</text>`;
+  return s+'</g>'; }
+function sunG(x,y,r){ const u='sg'+(++SVGID); return `<defs><radialGradient id="${u}"><stop offset="0" stop-color="#fff6c2"/><stop offset=".55" stop-color="#ffcc3d"/><stop offset="1" stop-color="#ff8a24"/></radialGradient><radialGradient id="${u}h"><stop offset=".5" stop-color="#ffb43d" stop-opacity=".45"/><stop offset="1" stop-color="#ffb43d" stop-opacity="0"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="${r*1.8}" fill="url(#${u}h)"><animate attributeName="r" values="${r*1.6};${r*1.95};${r*1.6}" dur="3s" repeatCount="indefinite"/></circle><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${u})"/>`; }
+
+/* ================= 도입 히어로 ================= */
+const ORB=[['수성',44,.42,3,4],['금성',62,.42,6,6.5],['지구',82,.42,8,6.6],['화성',102,.42,12,5],['목성',150,.42,30,13],['토성',190,.42,46,11],['천왕성',222,.42,70,8],['해왕성',250,.42,90,8]];
+function ellPath(cx,cy,a,b){ return `M${cx+a},${cy} A${a},${b} 0 1 1 ${cx-a},${cy} A${a},${b} 0 1 1 ${cx+a},${cy}`; }
+function buildHero(){ const cx=300,cy=200; let s=`<svg id="heroSvg" viewBox="0 0 600 400" role="img" aria-label="태양 주위를 공전하는 태양계 천체들">`;
+  for(let i=0;i<90;i++){ const x=(i*137.5)%600, y=(i*71.3+i*i*3.1)%400; s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(i%3)*.4+.5}" fill="#fff" opacity="${.25+(i%5)*.1}"/>`; }
+  ORB.forEach(o=>s+=`<ellipse cx="${cx}" cy="${cy}" rx="${o[1]}" ry="${o[1]*o[2]}" fill="none" stroke="#5a64b8" stroke-width="1" opacity=".55"/>`);
+  for(let i=0;i<70;i++){ const a=i*0.9+Math.sin(i)*0.3, rr=118+(i*7%14); s+=`<circle cx="${(cx+rr*Math.cos(a)).toFixed(1)}" cy="${(cy+rr*.42*Math.sin(a)).toFixed(1)}" r="1.2" fill="#b9a68a" opacity=".8"/>`; }
+  s+=`<g class="hot" data-h="소행성대"><ellipse cx="${cx}" cy="${cy}" rx="123" ry="52" fill="none" stroke="transparent" stroke-width="14"/></g>`;
+  s+=`<g class="hot" data-h="태양">${sunG(cx,cy,22)}</g>`;
+  ORB.forEach((o,i)=>{ const p=ellPath(cx,cy,o[1],o[1]*o[2]); const st=((i*0.37)%1)*o[3]; s+=`<g class="hot" data-h="${o[0]}">${planetG(o[0],0,0,o[4],{})}<animateMotion dur="${o[3]}s" begin="-${st.toFixed(2)}s" repeatCount="indefinite" path="${p}"/>${o[0]==='지구'?`<circle r="2.4" fill="#ddd"><animateMotion dur="1.4s" repeatCount="indefinite" path="M12,0 A12,12 0 1 1 -12,0 A12,12 0 1 1 12,0"/></circle>`:''}</g>`; });
+  s+=`<g class="hot" data-h="혜성"><path d="M0,0 L40,-6 L40,6Z" fill="url(#cmt)" opacity=".85"/><circle r="4" fill="#e8f6ff"/><circle r="16" fill="transparent"/><animateMotion dur="18s" begin="-5s" repeatCount="indefinite" path="${ellPath(400,200,190,120)}"/></g>`;
+  s+=`<defs><linearGradient id="cmt"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#bfe6ff" stop-opacity="0"/></linearGradient></defs>`;
+  s+=`<g class="hot" data-h="명왕성(왜소 행성)"><circle r="3" fill="#cdb79e"/><circle r="12" fill="transparent"/><animateMotion dur="120s" begin="-30s" repeatCount="indefinite" path="${ellPath(cx,cy,275,118)}"/></g></svg>`;
+  $('heroBox').innerHTML=s;
+  const HI={'태양':'☀️ 태양 — 태양계에서 유일하게 스스로 빛을 내요.','소행성대':'🪨 소행성 — 주로 화성과 목성 궤도 사이에서 태양 주위를 공전해요.','혜성':'☄️ 혜성 — 태양에 가까워지면 꼬리가 생겨요.','명왕성(왜소 행성)':'⚪ 명왕성 — 행성보다 작은 왜소 행성이에요.'};
+  $('heroBox').querySelectorAll('.hot').forEach(g=>g.addEventListener('click',e=>{ e.stopPropagation(); const n=g.dataset.h; sfx('twinkle'); toast(HI[n]||('🪐 '+n+' — 태양 주위를 공전하는 행성이에요.')); }));
+  /* 생각 열기 */
+  const C0=[['☀️ 태양',1],['🌙 달',1],['🌟 북극성',0],['☄️ 혜성',1],['🟠 목성',1],['🌌 안드로메다은하',0],['🪨 소행성',1],['✨ 오리온자리',0]];
+  $('think0chips').innerHTML=C0.map((c,i)=>`<button class="chip" data-c0="${i}">${c[0]}</button>`).join('');
+  $('think0chips').querySelectorAll('[data-c0]').forEach(b=>b.addEventListener('click',()=>{ b.classList.toggle('on'); b.classList.remove('ok','no'); sfx('tap'); }));
+  $('think0btn').addEventListener('click',()=>{ let ok=0; $('think0chips').querySelectorAll('[data-c0]').forEach(b=>{ const t=C0[+b.dataset.c0][1], on=b.classList.contains('on'); b.classList.remove('on'); b.classList.add(t?'ok':'no'); if(on===!!t) ok++; });
+    $('think0r').innerHTML=`초록색은 태양계 천체, 빨간색은 태양계 밖의 별·별자리·은하예요. (내 선택 ${ok} / ${C0.length} 일치)`; sfx(ok===C0.length?'combo':'ding'); if(ok===C0.length) burstAt($('think0r'),{count:20}); afterView(); });
+  const drawMars=k=>{ $('marsFig').innerHTML=`<svg viewBox="0 0 420 110" style="width:100%;max-height:110px"><rect width="420" height="110" rx="12" fill="#0d1240"/>${planetG('지구',60,52,22,{label:1,fs:12})}${planetG('화성',k===0?140:k===1?290:210,52,14,{label:1,fs:12})}${planetG('목성',360,52,40,{})}<text x="360" y="104" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">목성</text></svg>`; };
+  drawMars(-1);
+  document.querySelectorAll('[data-mars]').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('[data-mars]').forEach(x=>x.classList.toggle('on',x===b)); drawMars(+b.dataset.mars); sfx('whoosh'); toast(+b.dataset.mars===0?'🌍 표면이 단단한 암석이라는 점이 지구와 같아요!':'🤔 목성은 표면이 기체예요. 화성의 표면은 어떨까요?'); afterView(); })); }
+
+/* ================= 개념 ================= */
+const C1D={'태양':['☀️ 태양','태양계의 중심에 있고, 태양계에서 <b>유일하게 스스로 빛을 내는</b> 천체예요. 주로 <b>수소와 헬륨</b>으로 이루어져 있어요.'],
+ '행성':['🌍 행성 (예: 지구)','태양 주위를 공전하는 크기와 질량이 큰 <b>8개</b>의 천체예요. 왜소 행성·소행성에 비해 질량이 크고 <b>모양이 둥글어요</b>. 스스로 빛을 내지 못해요.'],
+ '위성':['🌙 위성 (예: 달)','<b>행성 주위를 공전</b>하는 천체예요. 달은 지구의 위성이에요. 스스로 빛을 내지 못해요.'],
+ '소행성':['🪨 소행성','주로 <b>화성과 목성의 공전 궤도 사이</b>에서 태양 주위를 공전해요. <b>모양이 불규칙</b>하고 크기가 다양해요.'],
+ '혜성':['☄️ 혜성','<b>얼음과 먼지</b>로 이루어져 있고, 대부분 태양 주위를 <b>타원 궤도</b>로 공전해요. 태양에 가까워지면 <b>태양 반대쪽으로 꼬리</b>가 생겨요.'],
+ '왜소 행성':['⚪ 왜소 행성 (예: 명왕성, 세레스)','태양 주위를 공전하고 <b>모양이 둥글지만</b> 행성에 비해 <b>질량과 크기가 작은</b> 천체예요.']};
+function drawCF1(){ const cx=300,cy=190; let s=`<svg viewBox="0 0 600 380" role="img" aria-label="태양계 구성 천체 지도"><rect width="600" height="380" rx="16" fill="#0b1033"/>`;
+  [40,58,76,96,145,180,210,238].forEach(r=>s+=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.42}" fill="none" stroke="#4a54a8" stroke-width="1"/>`);
+  s+=`<ellipse cx="${cx}" cy="${cy}" rx="262" ry="122" fill="none" stroke="#8b7f6a" stroke-dasharray="3 4"/>`;
+  s+=`<g class="hot" data-c1="소행성">`; for(let i=0;i<80;i++){ const a=i*.785+Math.sin(i*3)*.2, rr=113+(i*5%12); s+=`<circle cx="${(cx+rr*Math.cos(a)).toFixed(1)}" cy="${(cy+rr*.42*Math.sin(a)).toFixed(1)}" r="${1+(i%3)*.5}" fill="#b9a68a"/>`; } s+=`<ellipse cx="${cx}" cy="${cy}" rx="118" ry="50" fill="none" stroke="transparent" stroke-width="16"/></g>`;
+  s+=`<g class="hot" data-c1="태양">${sunG(cx,cy,20)}</g>`;
+  const P=(r,a)=>[cx+r*Math.cos(a),cy+r*.42*Math.sin(a)];
+  [['수성',40,2.2,4],['금성',58,4,6],['화성',96,.6,5],['목성',145,2.6,13],['토성',180,5.6,10],['천왕성',210,1.2,8],['해왕성',238,3.6,8]].forEach(p=>{ const q=P(p[1],p[2]); s+=`<g class="hot" data-c1="행성">${planetG(p[0],q[0],q[1],p[3],{})}</g>`; });
+  const e=P(76,.9); s+=`<g class="hot" data-c1="행성">${planetG('지구',e[0],e[1],7,{})}</g><g class="hot" data-c1="위성"><circle cx="${e[0]+14}" cy="${e[1]-6}" r="3" fill="#ddd"/><circle cx="${e[0]+14}" cy="${e[1]-6}" r="12" fill="transparent"/></g>`;
+  const pl=P(262,4.4); s+=`<g class="hot" data-c1="왜소 행성"><circle cx="${pl[0]}" cy="${pl[1]}" r="4" fill="#cdb79e"/><circle cx="${pl[0]}" cy="${pl[1]}" r="14" fill="transparent"/><text x="${pl[0]+8}" y="${pl[1]+16}" fill="#cdb79e" font-size="12" font-weight="700">명왕성</text></g>`;
+  const ce=P(118,5.2); s+=`<g class="hot" data-c1="왜소 행성"><circle cx="${ce[0]}" cy="${ce[1]}" r="3.4" fill="#e6d3b0"/><circle cx="${ce[0]}" cy="${ce[1]}" r="12" fill="transparent"/><text x="${ce[0]-14}" y="${ce[1]-8}" fill="#e6d3b0" font-size="11" font-weight="700">세레스</text></g>`;
+  s+=`<g class="hot" data-c1="혜성"><path d="M520,74 L578,50 L582,62Z" fill="#bfe6ff" opacity=".7"/><circle cx="520" cy="74" r="5" fill="#e8f6ff"/><circle cx="530" cy="70" r="22" fill="transparent"/><text x="500" y="100" fill="#bfe6ff" font-size="12" font-weight="700">혜성</text></g>`;
+  s+=`<g font-size="12" font-weight="800" fill="#cfd3ff"><text x="${cx-10}" y="${cy+40}">태양</text><text x="${e[0]-6}" y="${e[1]+20}">지구</text><text x="${cx+70}" y="${cy-62}">소행성대</text></g></svg>`;
+  $('cf1').innerHTML=s; const seen=new Set(lsGet('c1seen',[])); $('c1cnt').textContent=seen.size;
+  $('cf1').querySelectorAll('[data-c1]').forEach(g=>g.addEventListener('click',()=>{ const k=g.dataset.c1, d=C1D[k]; $('c1info').innerHTML=`<b>${d[0]}</b><br>${d[1]}`; g.classList.remove('flash'); void g.getBBox; g.classList.add('flash'); sfx('sparkle'); seen.add(k); lsSet('c1seen',[...seen]); $('c1cnt').textContent=seen.size; if(seen.size===6&&!lsGet('c1all',false)){ lsSet('c1all',true); sfx('combo'); fireworks(); toast('🎉 태양계 구성 천체 6종류를 모두 찾았어요!'); } afterView(); })); }
+const CF2={play:false};
+function drawCF2(){ const E=+$('cf2s').value*Math.PI/180, sun=[170,150], a=200, b=120, cxo=330; const x=cxo+a*Math.cos(E), y=150+b*Math.sin(E); const dx=x-sun[0], dy=y-sun[1], r=Math.hypot(dx,dy); const L=r<230?clamp((230-r)/190,0,1)*170:0; const ux=dx/r, uy=dy/r;
+  let s=`<svg viewBox="0 0 520 300" role="img" aria-label="혜성의 궤도와 꼬리"><rect width="520" height="300" rx="16" fill="#0b1033"/><ellipse cx="${cxo}" cy="150" rx="${a}" ry="${b}" fill="none" stroke="#6a74c8" stroke-dasharray="5 5"/>${sunG(sun[0],sun[1],18)}`;
+  const vx=-a*Math.sin(E), vy=b*Math.cos(E), vl=Math.hypot(vx,vy);
+  if(L>2){ const px=-uy, py=ux, w=6+L*.12; s+=`<defs><linearGradient id="tailg" gradientUnits="userSpaceOnUse" x1="${x}" y1="${y}" x2="${x+ux*L}" y2="${y+uy*L}"><stop offset="0" stop-color="#cdeeff" stop-opacity=".95"/><stop offset="1" stop-color="#cdeeff" stop-opacity="0"/></linearGradient></defs><path d="M${x+px*4},${y+py*4} L${x+ux*L+px*w},${y+uy*L+py*w} L${x+ux*L-px*w},${y+uy*L-py*w} L${x-px*4},${y-py*4}Z" fill="url(#tailg)"/>`; }
+  s+=`<circle cx="${x}" cy="${y}" r="${5+L*.03}" fill="#e8f6ff"/>${L>2?`<circle cx="${x}" cy="${y}" r="${10+L*.05}" fill="#bfe6ff" opacity=".3"/>`:''}`;
+  s+=`<line x1="${x}" y1="${y}" x2="${x+vx/vl*40}" y2="${y+vy/vl*40}" stroke="#ffcc3d" stroke-width="3" marker-end="url(#ar2)"/><defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ffcc3d"/></marker></defs>`;
+  s+=`<text x="16" y="286" fill="#ffcc3d" font-size="13" font-weight="800">노란 화살표 = 혜성이 움직이는 방향</text><text x="${sun[0]-16}" y="${sun[1]+40}" fill="#ffe08a" font-size="13" font-weight="800">태양</text></svg>`;
+  $('cf2').innerHTML=s; $('cf2d').textContent=r<120?'가깝다':r<230?'중간':'멀다'; $('cf2t').textContent=L>100?'길다':L>2?'짧다':'거의 없음'; $('cf2v').textContent=Math.round(+$('cf2s').value)+'°'; }
+function cf2Task(dt){ if(!CF2.play) return false; const s=$('cf2s'); let v=+s.value; const E=v*Math.PI/180; const r=Math.hypot(330+200*Math.cos(E)-170,150+120*Math.sin(E)-150); v=(v+dt*(1800/Math.max(r,40)))%360; s.value=v; if(visible($('cf2'))) drawCF2(); return true; }
+const PINFO={'수성':'대기가 거의 없어 <b>낮과 밤의 온도 차가 매우 크고</b>, 표면에 <b>운석 구덩이</b>가 많아요.',
+ '금성':'<b>이산화 탄소</b>로 이루어진 두꺼운 대기가 있어 <b>온실 효과</b>로 표면 온도가 매우 높아요.',
+ '지구':'태양계 행성 중 유일하게 표면에 <b>액체 상태의 물</b>과 <b>생명체</b>가 존재해요. 위성(달)이 1개 있어요.',
+ '화성':'표면이 <b>붉게</b> 보이고 과거에 <b>물이 흘렀던 흔적</b>이 있어요. 극지방에는 얼음과 드라이아이스로 된 흰색 <b>극관</b>이 있는데, 여름에는 작아지고 겨울에는 커져요.',
+ '목성':'주로 <b>수소와 헬륨</b>. 적도와 나란한 <b>줄무늬</b>와 대기의 소용돌이인 <b>대적점</b>(지름이 지구의 약 2배)이 있어요. <b>희미한 고리</b>가 있고 위성이 많아요.',
+ '토성':'주로 수소와 헬륨. 적도와 나란한 줄무늬가 있고, <b>뚜렷한 고리</b>가 있으며 위성이 많아요.',
+ '천왕성':'<b>청록색</b>으로 보이고, <b>자전축이 공전 궤도면과 거의 나란해요</b>(누워서 굴러가는 모습). 희미한 고리와 위성들이 있어요.',
+ '해왕성':'<b>청록색</b>으로 보이고, 대기의 소용돌이인 <b>대흑점</b>이 있어요. 희미한 고리와 위성들이 있어요.'};
+let C3='화성', C3S='s', C4='목성';
+function drawCF3(){ $('c3btns').innerHTML=PL.slice(0,4).map(n=>`<button class="chip${n===C3?' on':''}" data-c3="${n}">${n}</button>`).join('');
+  $('c3btns').querySelectorAll('[data-c3]').forEach(b=>b.addEventListener('click',()=>{ C3=b.dataset.c3; sfx('twinkle'); drawCF3(); }));
+  let s=`<svg viewBox="0 0 520 300" role="img" aria-label="${C3}의 모습"><rect width="520" height="300" rx="16" fill="#0b1033"/>`;
+  PL.slice(0,4).forEach((n,i)=>s+=`<g class="hot" data-c3s="${n}" opacity="${n===C3?1:.45}">${planetG(n,70+i*36,262,n==='수성'?7:n==='화성'?9:13,{})}</g>`);
+  s+=`<g transform="translate(0,-10)">${planetG(C3,330,140,105,{cap:C3S==='s'?.15:1})}</g>`;
+  if(C3==='금성') s+=`<g opacity=".8"><text x="430" y="40" fill="#ffcc3d" font-size="14" font-weight="800">🌡 매우 뜨거움</text><path d="M240,30 q-20,30 0,60 q20,30 0,60" stroke="#ff8a3d" stroke-width="3" fill="none"><animate attributeName="opacity" values=".2;1;.2" dur="1.6s" repeatCount="indefinite"/></path></g>`;
+  if(C3==='수성') s+=`<text x="380" y="40" fill="#9fd0ff" font-size="14" font-weight="800">낮 ↔ 밤 온도 차 매우 큼</text>`;
+  if(C3==='지구') s+=`<circle cx="470" cy="60" r="12" fill="#ddd"/><text x="440" y="92" fill="#ddd" font-size="13" font-weight="800">달(위성)</text>`;
+  s+=`<text x="330" y="282" text-anchor="middle" fill="#fff" font-size="20" font-weight="900">${C3}</text></svg>`;
+  $('cf3').innerHTML=s; $('c3info').innerHTML=`<b>${C3}</b> — ${PINFO[C3]}`; $('marsSeason').classList.toggle('hidden',C3!=='화성');
+  $('cf3').querySelectorAll('[data-c3s]').forEach(g=>g.addEventListener('click',()=>{ C3=g.dataset.c3s; sfx('twinkle'); drawCF3(); })); afterView(); }
+function drawCF4(){ $('c4btns').innerHTML=PL.slice(4).map(n=>`<button class="chip${n===C4?' on':''}" data-c4="${n}">${n}</button>`).join('');
+  $('c4btns').querySelectorAll('[data-c4]').forEach(b=>b.addEventListener('click',()=>{ C4=b.dataset.c4; sfx('twinkle'); drawCF4(); }));
+  let s=`<svg viewBox="0 0 520 300" role="img" aria-label="${C4}의 모습"><rect width="520" height="300" rx="16" fill="#0b1033"/>`;
+  if(C4==='천왕성'){ s+=`${planetG('천왕성',300,140,80,{ring:1})}<line x1="190" y1="${140-12}" x2="410" y2="${140+12}" stroke="#ffcc3d" stroke-width="3" stroke-dasharray="6 5"/><text x="400" y="186" fill="#ffcc3d" font-size="13" font-weight="800">자전축 (거의 누워 있음)</text><line x1="40" y1="240" x2="500" y2="240" stroke="#6a74c8" stroke-dasharray="4 5"/><text x="44" y="232" fill="#aab2ff" font-size="12" font-weight="700">공전 궤도면</text>`; }
+  else { s+=planetG(C4,300,140,C4==='토성'?62:90,{ring:C4!=='토성'}); for(let i=0;i<(C4==='해왕성'?2:4);i++) s+=`<circle cx="${70+i*30}" cy="${70+(i%2)*40}" r="${3+i%2}" fill="#ddd"><animate attributeName="cy" values="${70+(i%2)*40};${80+(i%2)*40};${70+(i%2)*40}" dur="${3+i}s" repeatCount="indefinite"/></circle>`; s+=`<text x="40" y="44" fill="#ddd" font-size="12" font-weight="700">위성들</text>`; }
+  if(C4==='목성') s+=`<line x1="360" y1="173" x2="440" y2="230" stroke="#ff8aa2" stroke-width="2"/><text x="400" y="250" fill="#ff8aa2" font-size="13" font-weight="800">대적점 (지구 지름의 약 2배)</text>${planetG('지구',470,200,7,{})}`;
+  if(C4==='해왕성') s+=`<line x1="270" y1="125" x2="160" y2="230" stroke="#9fd0ff" stroke-width="2"/><text x="60" y="250" fill="#9fd0ff" font-size="13" font-weight="800">대흑점 (주위보다 어둡게 보임)</text>`;
+  s+=`<text x="300" y="290" text-anchor="middle" fill="#fff" font-size="20" font-weight="900">${C4}</text></svg>`;
+  $('cf4').innerHTML=s; $('c4info').innerHTML=`<b>${C4}</b> — ${PINFO[C4]}`; afterView(); }
+const PDATA={r:[.38,.95,1,.53,11.2,9.45,4.0,3.88],m:[.055,.815,1,.107,318,95.2,14.5,17.1],moon:[0,0,1,2,95,146,27,14],d:[5.43,5.24,5.51,3.93,1.33,.69,1.27,1.64]};
+let C5='r';
+const C5T=[['질량','작다','크다'],['반지름','작다','크다'],['고리','없다','있다'],['위성 수','없거나 적다','많다'],['표면 상태','암석','기체'],['평균 밀도 (보충)','크다','작다']];
+function drawCF5(){ let s=`<svg viewBox="0 0 520 280" role="img" aria-label="행성 ${C5==='r'?'반지름':'질량'} 비교"><rect width="520" height="280" rx="16" fill="#0b1033"/>`;
+  if(C5==='r'){ let x=12; PL.forEach((n,i)=>{ const r=Math.max(3,PDATA.r[i]*10.5); s+=planetG(n,x+r,150,r,{}); s+=`<text x="${x+r}" y="${150+Math.max(r,10)+(n==='토성'?30:20)}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${n}</text>`; x+=2*r+(n==='토성'?30:8); }); $('cf5cap').textContent='반지름을 지구=1로 했을 때의 비율로 그렸어요. (거리는 실제와 달라요)'; }
+  else { const mx=Math.log10(400), Y=v=>230-Math.log10(v*100)/ (mx+2)*190; s+=`<line x1="40" y1="230" x2="500" y2="230" stroke="#6a74c8"/>`; PL.forEach((n,i)=>{ const x=60+i*57, y=Y(PDATA.m[i]); s+=`<rect x="${x-16}" y="${y}" width="32" height="${230-y}" rx="5" fill="${PLC[n]}"/><text x="${x}" y="250" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${n}</text>`; }); s+=`<text x="44" y="24" fill="#cfd3ff" font-size="12">질량(지구=1, 눈금 간격이 10배씩 커지는 그래프)</text>`; $('cf5cap').textContent='목성의 질량은 지구의 약 300배! 목성형 행성이 훨씬 무거워요.'; }
+  $('cf5').innerHTML=s+'</svg>'; }
+function buildC5(){ const open=lsGet('c5open',[]); $('c5tbl').innerHTML=`<tr><th>구분</th><th>지구형 행성</th><th>목성형 행성</th></tr><tr><td>행성</td><td>수성, 금성, 지구, 화성</td><td>목성, 토성, 천왕성, 해왕성</td></tr>`+C5T.map((r,i)=>`<tr><td>${r[0]}</td>${[1,2].map(j=>{ const k=i*2+j; const o=open.includes(k); return `<td class="q${o?' show':''}" data-k="${k}">${o?r[j]:'?'}</td>`; }).join('')}</tr>`).join('');
+  $('c5tbl').querySelectorAll('td.q').forEach(td=>td.addEventListener('click',()=>{ const k=+td.dataset.k, i=Math.floor((k-1)/2), j=k-i*2; td.textContent=C5T[i][j]; td.classList.add('show'); sfx('pop'); burstAt(td,{count:8,speed:3,size:5}); const o=lsGet('c5open',[]); if(!o.includes(k)){ o.push(k); lsSet('c5open',o); if(o.length===12){ sfx('combo'); toast('🎉 비교표 완성!'); } } })); }
+const CON_DRAW=[drawCF1,drawCF2,drawCF3,drawCF4,drawCF5,()=>{}];
+function buildConcepts(){ $('cf2s').addEventListener('input',()=>{ CF2.play=false; $('cf2play').textContent='▶ 자동으로 공전'; drawCF2(); });
+  $('cf2play').addEventListener('click',()=>{ CF2.play=!CF2.play; $('cf2play').textContent=CF2.play?'⏸ 멈추기':'▶ 자동으로 공전'; sfx('whoosh'); kick(); }); addTask(cf2Task);
+  document.querySelectorAll('[data-ms]').forEach(b=>b.addEventListener('click',()=>{ C3S=b.dataset.ms; document.querySelectorAll('[data-ms]').forEach(x=>x.classList.toggle('on',x===b)); sfx('tap'); drawCF3(); toast(C3S==='s'?'☀️ 여름 — 극관이 작아져요':'❄️ 겨울 — 극관이 커져요'); }));
+  document.querySelectorAll('[data-c5]').forEach(b=>b.addEventListener('click',()=>{ C5=b.dataset.c5; document.querySelectorAll('[data-c5]').forEach(x=>x.classList.toggle('on',x===b)); sfx('tap'); drawCF5(); }));
+  drawCF1(); drawCF2(); drawCF3(); drawCF4(); drawCF5(); buildC5(); }
+const MYTHS=[
+ ['태양계 천체는 모두 스스로 빛을 낸다.','태양계에서 스스로 빛을 내는 천체는 <b>태양뿐</b>이에요. 행성·위성은 햇빛을 반사해 보여요.','스스로 확인하기 233쪽'],
+ ['혜성의 꼬리는 혜성이 움직이는 방향의 뒤쪽으로 생긴다.','꼬리는 항상 <b>태양 반대쪽</b>으로 생겨요. 태양에서 멀어질 때는 꼬리가 앞쪽을 향하기도 해요.',''],
+ ['명왕성은 태양계의 9번째 행성이다.','명왕성은 <b>왜소 행성</b>이에요. 행성에 비해 질량과 크기가 작아요.',''],
+ ['소행성도 행성처럼 둥글다.','소행성은 <b>모양이 불규칙</b>하고 크기가 다양해요.',''],
+ ['달은 태양 주위를 도는 행성이다.','달은 <b>지구 주위를 공전하는 위성</b>이에요.',''],
+ ['고리가 있는 행성은 토성뿐이다.','목성, 천왕성, 해왕성도 <b>희미한 고리</b>가 있어요. 목성형 행성은 모두 고리가 있어요.',''],
+ ['큰 행성일수록 단단한 표면이 넓어서 착륙하기 좋다.','목성형 행성은 크지만 표면이 <b>기체</b>라서 착륙할 수 없어요.','과학 역량 키우기 260쪽'],
+ ['행성은 하나하나 외워야 분류할 수 있다.','질량·반지름·위성 수 같은 <b>공통 특징</b>을 비교하면 두 무리로 나눌 수 있어요.','지도서 유의점 234쪽']];
+
+/* ================= 탐구 ================= */
+const EXP_TABS=['탐구 계획서','자료 수집·분석','망원경 관측','행성 분류','착륙 미션'];
+const BODIES=[['태양','☀️','스스로 빛을 내요. 태양계의 중심에 위치해요. 주로 수소와 헬륨으로 이루어져 있어요.'],['행성','🌍','태양 주위를 공전해요. 왜소 행성·소행성에 비해 질량이 크고 모양이 둥글어요. 예: 수성, 금성, 지구, 화성, 목성, 토성, 천왕성, 해왕성'],
+ ['왜소 행성','⚪','태양 주위를 공전해요. 모양이 둥글어요. 행성에 비해 질량과 크기가 작아요. 예: 명왕성, 세레스'],['소행성','🪨','태양 주위를 공전해요. 주로 화성과 목성의 공전 궤도 사이에 있어요. 모양이 불규칙해요.'],
+ ['혜성','☄️','태양 주위를 (대부분 타원 궤도로) 공전해요. 얼음과 먼지로 이루어져 있고, 태양에 가까워지면 태양 반대쪽으로 꼬리가 생겨요.'],['위성','🌙','행성 주위를 공전해요. 스스로 빛을 내지 못해요. 예: 달(지구), 이오(목성)']];
+const FEAT=[['스스로 빛을 낸다.',['태양']],['태양 주위를 공전한다.',['행성','왜소 행성','소행성','혜성']],['행성 주위를 공전한다.',['위성']],['태양에 가까워지면 태양 반대쪽으로 꼬리가 생긴다.',['혜성']],['태양 주위를 공전하고 모양이 둥글다.',['행성','왜소 행성']]];
+const T1={got:lsGet('t1got',[]),mx:lsGet('t1mx',{})};
+function buildT1(){ $('t1bodies').innerHTML=BODIES.map((b,i)=>`<button class="bodybtn${T1.got.includes(i)?' got':''}" data-bd="${i}"><span style="font-size:22px">${b[1]}</span>${b[0]}</button>`).join('');
+  $('t1bodies').querySelectorAll('[data-bd]').forEach(b=>b.addEventListener('click',()=>{ const i=+b.dataset.bd; $('t1bodies').querySelectorAll('.bodybtn').forEach(x=>x.classList.toggle('on',x===b)); $('t1card').innerHTML=`<b>${BODIES[i][1]} ${BODIES[i][0]} 자료 카드</b><br>${BODIES[i][2]}`; $('t1card').classList.remove('unlock'); void $('t1card').offsetWidth; $('t1card').classList.add('unlock');
+    if(!T1.got.includes(i)){ T1.got.push(i); lsSet('t1got',T1.got); b.classList.add('got'); sfx('ding'); floatAt(b,'+1 자료','#e0a400'); if(T1.got.length===6){ sfx('combo'); toast('📚 자료 카드 6장을 모두 모았어요! 분석표를 채워요.'); } } else sfx('tap'); afterView(); }));
+  const B=BODIES.map(b=>b[0]); let h=`<tr><th>특징</th>${B.map(b=>`<th>${b}</th>`).join('')}</tr>`;
+  FEAT.forEach((f,i)=>{ h+=`<tr><td class="f">${f[0]}</td>${B.map((b,j)=>`<td class="c${T1.mx[i+'-'+j]?' on':''}" data-mx="${i}-${j}"></td>`).join('')}</tr>`; }); $('t1mx').innerHTML=h;
+  $('t1mx').querySelectorAll('[data-mx]').forEach(td=>td.addEventListener('click',()=>{ const k=td.dataset.mx; T1.mx[k]=!T1.mx[k]; td.classList.toggle('on',!!T1.mx[k]); td.classList.remove('good','bad'); lsSet('t1mx',T1.mx); sfx('tap'); }));
+  $('t1chk').addEventListener('click',()=>{ if(T1.got.length<6){ toast('🗂 자료 카드를 먼저 모두 모아요 ('+T1.got.length+'/6)'); sfx('wrong'); return; } let bad=0;
+    FEAT.forEach((f,i)=>B.forEach((b,j)=>{ const td=$('t1mx').querySelector(`[data-mx="${i}-${j}"]`); const want=f[1].includes(b), on=!!T1.mx[i+'-'+j]; td.classList.remove('good','bad'); if(want!==on){ bad++; if(on) td.classList.add('bad'); } else if(want) td.classList.add('good'); }));
+    if(!bad){ $('t1msg').textContent='✔ 완벽해요! 분석 완료'; sfx('fanfare'); fireworks(); } else { $('t1msg').textContent=`✖ ${bad}칸을 다시 생각해 봐요 (빠진 ○도 있을 수 있어요)`; sfx('wrong'); $('t1mx').classList.add('shake'); setTimeout(()=>$('t1mx').classList.remove('shake'),400); } afterView(); });
+  $('t1rs').addEventListener('click',()=>{ T1.mx={}; lsSet('t1mx',{}); $('t1mx').querySelectorAll('td.c').forEach(td=>td.classList.remove('on','good','bad')); $('t1msg').textContent=''; sfx('peel'); });
+  $('t1q2').innerHTML=['행성','혜성','소행성','위성'].map(n=>`<button class="chip" data-q2="${n}">${n}</button>`).join('');
+  $('t1q2').querySelectorAll('[data-q2]').forEach(b=>b.addEventListener('click',()=>{ const ok=b.dataset.q2==='혜성'; b.classList.add(ok?'ok':'no'); sfx(ok?'correct':'wrong'); if(ok) burstAt(b,{count:14}); else b.classList.add('shake'); })); }
+
+/* ---------- 탭2 망원경 ---------- */
+const TG={moon:{n:'달',az:200,alt:35,f:62,dir:'남서쪽',time:'21:00'},jup:{n:'목성',az:115,alt:42,f:48,dir:'동남동쪽',time:'21:00'},sat:{n:'토성',az:222,alt:28,f:70,dir:'남서쪽',time:'20:30'}};
+const T2={tg:'moon',app:false,set:false,shots:lsGet('t2shots',{})};
+function t2err(){ const t=TG[T2.tg]; return Math.hypot(+$('t2az').value-t.az,(+$('t2alt').value-t.alt)*1.0); }
+function drawTarget(c,key,cx,cy,R,blur,alpha){ const draw=(ox,oy,a)=>{ c.save(); c.globalAlpha=a*alpha; c.translate(cx+ox,cy+oy);
+    if(key==='moon'){ c.fillStyle='#e9e4d6'; c.beginPath(); c.arc(0,0,R,-Math.PI/2,Math.PI/2); c.ellipse(0,0,R*.08,R,0,Math.PI/2,-Math.PI/2,false); c.fill(); c.fillStyle='#bdb6a5';
+      [[.45,-.5,.16],[.25,.2,.2],[.6,.35,.12],[.15,-.15,.1],[.7,-.1,.09],[.35,.65,.1]].forEach(m=>{ c.beginPath(); c.arc(m[0]*R,m[1]*R,m[2]*R,0,7); c.fill(); });
+      c.strokeStyle='rgba(90,80,70,.7)'; c.lineWidth=1.4; [[.12,-.6,.07],[.1,.45,.08],[.2,-.3,.05],[.08,.1,.06],[.22,.75,.04],[.3,-.8,.04]].forEach(m=>{ c.beginPath(); c.arc(m[0]*R,m[1]*R,m[2]*R,0,7); c.stroke(); }); }
+    if(key==='jup'){ const r=R*.55; const g=c.createLinearGradient(0,-r,0,r); ['#f1d3a6','#b97a46','#f1d3a6','#c48a52','#f1d3a6','#b97a46','#f1d3a6'].forEach((col,i)=>g.addColorStop(i/6,col)); c.fillStyle=g; c.beginPath(); c.arc(0,0,r,0,7); c.fill(); c.fillStyle='#c4442c'; c.beginPath(); c.ellipse(r*.35,r*.3,r*.2,r*.11,0,0,7); c.fill(); c.fillStyle='#fff'; [-2.4,-1.7,1.6,2.6].forEach(k=>{ c.beginPath(); c.arc(k*r,(k>0?2:-1),2.6,0,7); c.fill(); }); }
+    if(key==='sat'){ const r=R*.42; c.save(); c.rotate(-.25); c.strokeStyle='#d9c08a'; c.lineWidth=r*.28; c.beginPath(); c.ellipse(0,0,r*2.1,r*.6,0,Math.PI,0); c.stroke(); c.fillStyle='#e5c983'; c.beginPath(); c.arc(0,0,r,0,7); c.fill(); c.fillStyle='#c9a560'; c.fillRect(-r,-r*.15,2*r,r*.18); c.strokeStyle='#d9c08a'; c.beginPath(); c.ellipse(0,0,r*2.1,r*.6,0,0,Math.PI); c.stroke(); c.restore(); }
+    c.restore(); };
+  if(blur<1.5) draw(0,0,1); else { const n=6; for(let i=0;i<n;i++){ const a=i/n*6.283; draw(Math.cos(a)*blur,Math.sin(a)*blur,.28); } } }
+function drawT2(){ const cv=$('t2cv'); if(!visible(cv)) return; const c=cv.getContext('2d'); const W=520,H=300; c.setTransform(1,0,0,1,0,0);
+  c.fillStyle='#050822'; c.fillRect(0,0,W,H);
+  for(let i=0;i<70;i++){ c.fillStyle='rgba(255,255,255,'+(.3+(i%4)*.15)+')'; c.fillRect((i*97)%W,(i*53+i*i)%H,1.5,1.5); }
+  const t=TG[T2.tg], az=+$('t2az').value, alt=+$('t2alt').value, err=t2err();
+  // 파인더
+  const fx=128,fy=150,fr=112; c.save(); c.beginPath(); c.arc(fx,fy,fr,0,7); c.clip(); c.fillStyle='#0b1033'; c.fillRect(0,0,W,H);
+  if(T2.app||T2.set){ Object.keys(TG).forEach(k=>{ const q=TG[k]; const dx=(q.az-az)*9, dy=-(q.alt-alt)*9; if(Math.abs(dx)<fr+20&&Math.abs(dy)<fr+20){ c.fillStyle=k==='moon'?'#f3efe2':k==='jup'?'#ffe1b0':'#f3e4b6'; c.beginPath(); c.arc(fx+dx,fy+dy,k==='moon'?9:3.2,0,7); c.fill(); } }); }
+  c.restore(); c.strokeStyle='#8fb8ff'; c.lineWidth=3; c.beginPath(); c.arc(fx,fy,fr,0,7); c.stroke(); c.strokeStyle='rgba(255,90,90,.85)'; c.lineWidth=1.5; c.beginPath(); c.moveTo(fx-fr,fy); c.lineTo(fx+fr,fy); c.moveTo(fx,fy-fr); c.lineTo(fx,fy+fr); c.stroke(); c.beginPath(); c.arc(fx,fy,14,0,7); c.stroke();
+  c.fillStyle='#cfd3ff'; c.font='bold 14px sans-serif'; c.textAlign='center'; c.fillText('파인더',fx,22);
+  // 접안렌즈
+  const ex=390,ey=150,er=118; c.save(); c.beginPath(); c.arc(ex,ey,er,0,7); c.clip(); c.fillStyle='#000'; c.fillRect(0,0,W,H);
+  if(T2.set&&err<1.5){ const blur=Math.abs(+$('t2f').value-t.f)*.35; drawTarget(c,T2.tg,ex+(az-t.az)*30,ey-(alt-t.alt)*30,95,blur,1); }
+  else { c.fillStyle='#6b7096'; c.font='bold 15px sans-serif'; c.fillText(T2.set?'파인더 가운데에 천체를 맞춰요':'망원경을 설치해요',ex,ey); }
+  c.restore(); c.strokeStyle='#ffcc3d'; c.lineWidth=4; c.beginPath(); c.arc(ex,ey,er,0,7); c.stroke(); c.fillStyle='#ffe08a'; c.fillText('접안렌즈',ex,22);
+  const stp=[T2.app,T2.set,T2.set&&err<1.5,T2.set&&err<1.5&&Math.abs(+$('t2f').value-t.f)<4,!!T2.shots[T2.tg]];
+  [...$('t2steps').children].forEach((s,i)=>{ s.classList.toggle('done',stp[i]); s.classList.toggle('now',!stp[i]&&(i===0||stp[i-1])); });
+  $('t2azv').textContent=Math.round(az)+'°'; $('t2altv').textContent=Math.round(alt)+'°'; $('t2fv').textContent=Math.abs(+$('t2f').value-t.f)<4?'선명 ✔':'흐림'; }
+function t2update(){ const t=TG[T2.tg], err=t2err(); drawT2();
+  if(!T2.app){ $('t2msg').innerHTML='📱 먼저 <b>앱으로 위치 조사</b>를 눌러요.'; return; } if(!T2.set){ $('t2msg').innerHTML=`📱 ${t.n}: 오늘 ${t.time} 무렵 <b>${t.dir}</b> 하늘(방위 ${t.az}°, 고도 ${t.alt}°). 이제 <b>망원경 설치</b>!`; return; }
+  if(err>=1.5) $('t2msg').innerHTML=`🎯 방위·고도 슬라이더로 ${t.n}을(를) <b>파인더 가운데</b>(빨간 원)에 오게 해요. (목표: 방위 ${t.az}°, 고도 ${t.alt}°)`;
+  else if(Math.abs(+$('t2f').value-t.f)>=4) $('t2msg').innerHTML='🔍 접안렌즈로 보여요! <b>초점</b>을 조절해 선명하게 맞춰요.';
+  else $('t2msg').innerHTML='✨ 선명하게 보여요! <b>📷 촬영</b> 버튼을 눌러 관측 일지에 남겨요.'; }
+function renderT2log(){ $('t2log').innerHTML=Object.keys(TG).map(k=>`<div class="lg"><canvas width="160" height="160" id="lg-${k}"></canvas>${TG[k].n} ${T2.shots[k]?'<br><span class="muted">'+T2.shots[k]+'</span>':'<br><span class="muted">아직 촬영 전</span>'}</div>`).join('');
+  Object.keys(TG).forEach(k=>{ const c=$('lg-'+k).getContext('2d'); c.fillStyle='#000'; c.fillRect(0,0,160,160); if(T2.shots[k]) drawTarget(c,k,80,80,62,0,1); else { c.fillStyle='#555'; c.font='bold 40px sans-serif'; c.textAlign='center'; c.fillText('?',80,95); } }); }
+function buildT2(){ ['t2az','t2alt','t2f'].forEach(id=>$(id).addEventListener('input',()=>{ sfx('tick'); t2update(); }));
+  document.querySelectorAll('[data-tg]').forEach(b=>b.addEventListener('click',()=>{ T2.tg=b.dataset.tg; document.querySelectorAll('[data-tg]').forEach(x=>x.classList.toggle('on',x===b)); sfx('tap'); t2update(); }));
+  $('t2app').addEventListener('click',()=>{ T2.app=true; sfx('beep'); t2update(); });
+  $('t2set').addEventListener('click',()=>{ if(!T2.app){ toast('📱 앱으로 먼저 위치를 조사해요'); return; } T2.set=true; sfx('click'); t2update(); toast('🔭 주위가 트인 곳에 망원경을 설치했어요'); });
+  $('t2shot').addEventListener('click',()=>{ const t=TG[T2.tg]; if(!(T2.set&&t2err()<1.5&&Math.abs(+$('t2f').value-t.f)<4)){ sfx('wrong'); toast('아직 선명하게 보이지 않아요 — 순서대로 해 봐요'); return; }
+    sfx('shutter'); const fl=document.createElement('div'); fl.style.cssText='position:fixed;inset:0;background:#fff;z-index:990;opacity:.8;transition:opacity .4s;pointer-events:none'; document.body.appendChild(fl); setTimeout(()=>fl.style.opacity=0,30); setTimeout(()=>fl.remove(),450);
+    const d=new Date(); T2.shots[T2.tg]=`${d.getMonth()+1}/${d.getDate()} ${TG[T2.tg].time} 촬영`; lsSet('t2shots',T2.shots); renderT2log(); burstAt($('t2cv'),{count:24}); t2update();
+    if(Object.keys(T2.shots).length===3){ sfx('fanfare'); fireworks(); toast('📒 달·목성·토성 관측 일지 완성!'); } else toast('📷 '+t.n+' 촬영 완료! 관측 일지에 저장했어요'); });
+  document.querySelectorAll('[data-save-check2]').forEach(c=>{ const k='chk2-'+c.dataset.saveCheck2; c.checked=!!lsGet(k,false); c.addEventListener('change',()=>{ lsSet(k,c.checked); if(c.checked) sfx('pop'); }); });
+  renderT2log(); }
+
+/* ---------- 탭3 행성 분류 ---------- */
+const T3={m:'moon',sel:null,bk:lsGet('t3bk',{})};
+function drawT3(){ const d=PDATA[T3.m]; const max={moon:160,r:12,m:400,d:6}[T3.m], lab={moon:'위성 수(개)',r:'반지름(지구=1)',m:'질량(지구=1)',d:'평균 밀도(g/cm³)'}[T3.m];
+  let s=`<svg viewBox="0 0 520 290" role="img" aria-label="태양계 행성의 ${lab} 그래프"><rect width="520" height="290" rx="14" fill="#fff"/><text x="14" y="22" font-size="14" font-weight="800" fill="#33397a">${lab}</text>`;
+  for(let k=0;k<=4;k++){ const y=250-k*50; s+=`<line x1="54" y1="${y}" x2="506" y2="${y}" stroke="#e3e6f3"/><text x="48" y="${y+4}" text-anchor="end" font-size="12" fill="#6b7096">${+(max*k/4).toFixed(1)}</text>`; }
+  PL.forEach((n,i)=>{ const x=82+i*56, h=Math.max(2,d[i]/max*200); s+=`<rect x="${x-17}" y="${250-h}" width="34" height="${h}" rx="5" fill="${PLC[n]}" stroke="#0002"><animate attributeName="height" from="0" to="${h}" dur=".5s"/><animate attributeName="y" from="250" to="${250-h}" dur=".5s"/></rect><text x="${x}" y="270" text-anchor="middle" font-size="13" font-weight="800" fill="#1d2147">${n}</text>`; });
+  $('t3fig').innerHTML=s+'</svg>'; }
+function renderT3(){ $('t3pool').innerHTML=PL.filter(n=>!T3.bk[n]).map(n=>`<button class="sticker${T3.sel===n?' picked':''}" data-t3p="${n}"><span class="sw" style="background:${PLC[n]}"></span>${n}</button>`).join('')||'<span class="muted">모두 분류했어요 → 확인!</span>';
+  ['A','B'].forEach(k=>{ $('t3'+k).innerHTML=PL.filter(n=>T3.bk[n]===k).map(n=>`<button class="sticker" data-t3b="${n}"><span class="sw" style="background:${PLC[n]}"></span>${n}</button>`).join(''); $('t3'+k).classList.toggle('ready',!!T3.sel); });
+  $('t3pool').querySelectorAll('[data-t3p]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); T3.sel=T3.sel===b.dataset.t3p?null:b.dataset.t3p; sfx('pick'); renderT3(); }));
+  document.querySelectorAll('[data-t3b]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); delete T3.bk[b.dataset.t3b]; lsSet('t3bk',T3.bk); sfx('peel'); renderT3(); })); afterView(); }
+function buildT3(){ document.querySelectorAll('[data-t3]').forEach(b=>b.addEventListener('click',()=>{ T3.m=b.dataset.t3; document.querySelectorAll('[data-t3]').forEach(x=>x.classList.toggle('on',x===b)); sfx('tap'); drawT3(); if(T3.m==='d') toast('➕ 확장: 지구형 행성은 무거운 원소로 이루어져 평균 밀도가 더 커요'); }));
+  ['A','B'].forEach(k=>$('t3'+k).addEventListener('click',()=>{ if(!T3.sel) return; const from=document.querySelector(`[data-t3p="${T3.sel}"]`); flyTo(from,$('t3'+k),T3.sel); T3.bk[T3.sel]=k; T3.sel=null; lsSet('t3bk',T3.bk); sfx('stick'); setTimeout(renderT3,REDUCED?0:280); }));
+  $('t3chk').addEventListener('click',()=>{ const A=PL.filter(n=>T3.bk[n]==='A'), Bb=PL.filter(n=>T3.bk[n]==='B'); if(A.length+Bb.length<8){ toast('행성 8개를 모두 바구니에 넣어요'); sfx('wrong'); return; }
+    const t=['수성','금성','지구','화성']; const g1=A.every(n=>t.includes(n))&&A.length===4, g2=Bb.every(n=>t.includes(n))&&Bb.length===4;
+    if(g1||g2){ $('t3msg').innerHTML='✔ <b>정확해요!</b> 질량·반지름이 작고 위성이 없거나 적은 무리(수성·금성·지구·화성)와, 질량·반지름이 크고 위성이 많은 무리(목성·토성·천왕성·해왕성)로 나뉘어요. → <b>지구형 행성</b> / <b>목성형 행성</b>'; $('t3msg').style.background='#e6f8ef'; sfx('fanfare'); fireworks(); }
+    else { $('t3msg').innerHTML='✖ 그래프 세 개(위성 수·반지름·질량)에서 <b>막대가 확 커지는 곳</b>을 찾아 경계를 나눠 보세요.'; $('t3msg').style.background='#fdecec'; sfx('wrong'); } afterView(); });
+  $('t3rs').addEventListener('click',()=>{ T3.bk={}; T3.sel=null; lsSet('t3bk',{}); sfx('peel'); $('t3msg').textContent='세 그래프를 모두 살펴보고 분류해 보세요.'; $('t3msg').style.background=''; renderT3(); });
+  renderT3(); }
+
+/* ---------- 탭4 착륙 미션 ---------- */
+const T4={pl:'수성',anim:null,rec:lsGet('t4rec',{})};
+let t4check=null;
+function drawT4(){ const cv=$('t4cv'); if(!visible(cv)) return; const c=cv.getContext('2d'); const W=520,H=320, n=T4.pl, gas=PL.indexOf(n)>=4, a=T4.anim; const p=a?a.t:0; c.setTransform(1,0,0,1,0,0);
+  const g=c.createLinearGradient(0,0,0,H); if(gas){ g.addColorStop(0,'#0b1033'); g.addColorStop(.25,PLC[n]); g.addColorStop(1,'#2a1a10'); } else { g.addColorStop(0,'#050822'); g.addColorStop(1,n==='금성'?'#8a6a2a':'#1b2160'); } c.fillStyle=g; c.fillRect(0,0,W,H);
+  if(gas){ for(let i=0;i<7;i++){ c.fillStyle=`rgba(255,255,255,${.06+.03*(i%3)})`; const y=70+i*38+Math.sin(performance.now()/700+i)*5; c.fillRect(0,y,W,14); } c.fillStyle='#fff'; c.font='bold 15px sans-serif'; c.textAlign='left'; c.fillText('구름·기체층 (단단한 표면이 없어요)',14,H-14); }
+  else { c.fillStyle=n==='화성'?'#b4472f':n==='지구'?'#3c8d4a':n==='금성'?'#c89b4a':'#7d7975'; c.beginPath(); c.moveTo(0,H-60); for(let x=0;x<=W;x+=20) c.lineTo(x,H-60-8*Math.sin(x*.05)-(x%60===0?6:0)); c.lineTo(W,H); c.lineTo(0,H); c.fill();
+    c.fillStyle='rgba(0,0,0,.25)'; [[80,H-44,22],[300,H-38,14],[430,H-46,18]].forEach(k=>{ c.beginPath(); c.ellipse(k[0],k[1],k[2],k[2]*.3,0,0,7); c.fill(); }); c.fillStyle='#fff'; c.font='bold 15px sans-serif'; c.textAlign='left'; c.fillText('단단한 암석 표면',14,H-14); }
+  // 탐사선
+  let ly=40+p*(gas?H+60:H-60-40-22), shake=0; if(!gas&&p>=1) ly=H-60-22-8; if(gas&&a&&p>.5) shake=Math.sin(performance.now()/40)*3;
+  if(!(gas&&p>=1)){ c.save(); c.translate(W/2+shake,ly); c.fillStyle='#dfe6ff'; c.fillRect(-16,-14,32,22); c.fillStyle='#ffcc3d'; c.fillRect(-10,-22,20,8); c.strokeStyle='#dfe6ff'; c.lineWidth=3; c.beginPath(); c.moveTo(-14,8); c.lineTo(-22,22); c.moveTo(14,8); c.lineTo(22,22); c.stroke();
+    if(a&&p<1){ c.fillStyle='rgba(255,140,60,.9)'; c.beginPath(); c.moveTo(-6,8); c.lineTo(0,24+Math.random()*10); c.lineTo(6,8); c.fill(); } c.restore(); }
+  c.fillStyle='#fff'; c.font='bold 22px sans-serif'; c.textAlign='right'; c.fillText(n,W-14,30); }
+function t4Task(dt){ const a=T4.anim; if(!a) return false; a.t=Math.min(1,a.t+dt*.5); drawT4(); if(a.t>=1){ T4.anim=null; const gas=PL.indexOf(T4.pl)>=4; T4.rec[T4.pl]=gas?'실패':'성공'; lsSet('t4rec',T4.rec); renderT4rec();
+    if(gas){ sfx('wrong'); $('t4msg').innerHTML=`💨 ${T4.pl}은(는) <b>목성형 행성</b> — 표면이 <b>기체</b>라서 착륙할 단단한 땅이 없어요. 탐사선이 구름 속으로 가라앉았어요!`; }
+    else { sfx('correct'); burstAt($('t4cv'),{count:26}); $('t4msg').innerHTML=`🛬 착륙 성공! ${T4.pl}은(는) <b>지구형 행성</b> — 표면이 <b>단단한 암석</b>으로 이루어져 있어요.`; }
+    if(t4check) t4check(); if(Object.keys(T4.rec).length===8){ sfx('fanfare'); fireworks(); toast('🚀 8개 행성 착륙 미션 완료!'); } drawT4(); } return true; }
+function renderT4rec(){ $('t4rec').innerHTML=`<tr><th>행성</th><th>착륙</th><th>표면</th><th>집단</th></tr>`+PL.map(n=>{ const r=T4.rec[n]; const gas=PL.indexOf(n)>=4; return `<tr><td>${n}</td><td class="${r?'fill':''}">${r?(r==='성공'?'🛬 성공':'💨 실패'):''}</td><td class="${r?'fill':''}">${r?(gas?'기체':'암석'):''}</td><td class="${r?'fill':''}">${r?(gas?'목성형':'지구형'):''}</td></tr>`; }).join(''); }
+function buildT4(){ $('t4btns').innerHTML=PL.map(n=>`<button class="chip${n===T4.pl?' on':''}" data-t4="${n}">${n}</button>`).join('');
+  $('t4btns').querySelectorAll('[data-t4]').forEach(b=>b.addEventListener('click',()=>{ if(T4.anim) return; T4.pl=b.dataset.t4; $('t4btns').querySelectorAll('[data-t4]').forEach(x=>x.classList.toggle('on',x===b)); sfx('tap'); drawT4(); }));
+  t4check=buildPredict('t4pred','t4','토성에 탐사선을 내려 보내면?',['단단한 땅에 착륙한다','착륙할 표면이 없다','바다에 떨어진다'],1,'토성의 표면은 기체예요.');
+  const origCheck=t4check; t4check=()=>{ if(T4.rec['토성']) origCheck(); };
+  $('t4go').addEventListener('click',()=>{ if(T4.anim) return; T4.anim={t:0}; sfx('zoom'); $('t4msg').textContent='🚀 '+T4.pl+'(으)로 내려가는 중…'; addTaskOnce(); kick(); });
+  renderT4rec(); }
+let t4added=false; function addTaskOnce(){ if(!t4added){ addTask(t4Task); t4added=true; } }
+const MATS=['📱 스마트 기기','📚 참고 도서','🔭 천체 망원경','📲 천체 관측 애플리케이션','📷 삼각대(선택)'];
+function buildExperiments(){ const on=lsGet('mats',[]); $('mats').innerHTML=MATS.map((m,i)=>`<span class="mat${on.includes(i)?' on':''}" data-mat="${i}">${m}</span>`).join('');
+  $('mats').querySelectorAll('[data-mat]').forEach(m=>m.addEventListener('click',()=>{ const i=+m.dataset.mat, a=lsGet('mats',[]); const k=a.indexOf(i); if(k<0) a.push(i); else a.splice(k,1); lsSet('mats',a); m.classList.toggle('on'); sfx('tap'); if(a.length===MATS.length){ sfx('combo'); toast('🧰 준비물 확인 완료!'); } }));
+  buildT1(); buildT2(); buildT3(); buildT4(); }
+const EXP_DRAW=[()=>{},()=>{},()=>{ t2update(); renderT2log(); },()=>{ drawT3(); renderT3(); },()=>{ drawT4(); }];
+
+/* ================= 스티커 판 ================= */
+function boardPlanets(){ let s=`<svg viewBox="0 0 560 130" role="img" aria-label="태양과 8개 행성"><rect width="560" height="130" rx="12" fill="#0b1033"/>${sunG(-30,65,70)}`;
+  const xs=[70,108,148,186,250,345,430,500], rs=[5,9,10,7,30,22,15,15]; PL.forEach((n,i)=>{ s+=planetG(n,xs[i],62,rs[i],{}); s+=`<circle cx="${xs[i]}" cy="${118}" r="10" fill="#ffcc3d"/><text x="${xs[i]}" y="${122}" text-anchor="middle" font-size="12" font-weight="900" fill="#2a2100">${i+1}</text>`; }); return s+'</svg>'; }
+const PH=[['태양에 가장 가까운 작은 행성','운석 구덩이가 많아요'],['두꺼운 이산화 탄소 대기','표면 온도가 매우 높아요'],['액체 물과 생명체','우리가 사는 행성'],['붉은 표면과 흰 극관','지구 바깥쪽 첫 행성'],['가장 큰 행성, 대적점','줄무늬와 붉은 소용돌이'],['뚜렷한 고리','목성 다음 행성'],['자전축이 누워 있는 청록색 행성','토성 바깥쪽'],['대흑점이 있는 청록색 행성','가장 바깥쪽 행성']];
+const BOARDS=[
+ {short:'행성 이름표',title:'판 1 · 태양계 행성 이름표 붙이기',desc:'그림 이름표형 — 태양에서 가까운 순서로 ①~⑧ (교과서 230~231쪽)',summary:'태양에서 가까운 순서: 수성–금성–지구–화성–목성–토성–천왕성–해왕성!',
+  html(){ return `<div class="fig">${boardPlanets()}</div><div class="g4" style="margin-top:8px">${PL.map((n,i)=>`<div class="row" style="flex-wrap:nowrap;gap:4px"><span class="num-mark">${i+1}</span>${SL('p'+i,'?','flex:1;min-width:0')}</div>`).join('')}</div>`; },
+  slots:PL.map((n,i)=>({id:'p'+i,ans:n,name:(i+1)+'번',h:PH[i]})),stickers:PL.slice(),traps:['명왕성','달']},
+ {short:'구성 천체',title:'판 2 · 특징에 맞는 태양계 구성 천체',desc:'표 채우기형 — 탐구 ① 분석 결과로 정리 (교과서 229쪽)',summary:'스스로 빛을 내는 건 태양뿐! 위성은 행성 주위를, 나머지는 태양 주위를 공전해요.',
+  rows:[['태양계에서 유일하게 스스로 빛을 낸다.','태양'],['태양 주위를 공전하며 크기와 질량이 큰 8개의 천체','행성'],['모양이 둥글지만 행성에 비해 질량과 크기가 작다.','왜소 행성'],['주로 화성과 목성의 공전 궤도 사이에 있고 모양이 불규칙하다.','소행성'],['얼음과 먼지로 이루어져 있고 태양에 가까워지면 꼬리가 생긴다.','혜성'],['행성 주위를 공전한다.','위성']],
+  html(){ return `<div class="stk-grid">${this.rows.map((r,i)=>`<div class="row"><span style="flex:1.6;font-size:14px;font-weight:700;background:#f6f7fd;border-radius:10px;padding:6px 8px">${r[0]}</span>${SL('r'+i,'?')}</div>`).join('')}</div>`; },
+  get slots(){ return this.rows.map((r,i)=>({id:'r'+i,ans:r[1],name:'특징 '+(i+1),h:[['빛을 내는 천체는 하나뿐','태양계의 중심'],['둥글고 큰 8개','지구도 여기에 속해요'],['명왕성, 세레스','행성보다 작지만 둥글어요'],['소행성대','불규칙한 모양'],['꼬리는 태양 반대쪽','얼음과 먼지'],['달은 지구의 ○○','행성 주위를 돌아요']][i]})); },
+  stickers:['태양','행성','왜소 행성','소행성','혜성','위성'],traps:['별자리','은하']},
+ {short:'행성 분류',title:'판 3 · 지구형 행성과 목성형 행성 비교표',desc:'표 채우기형 — 같은 문구 스티커가 2장씩 있어요 (교과서 235쪽)',summary:'지구형: 작고 가볍고 암석, 고리 없음 / 목성형: 크고 무겁고 기체, 고리 있음·위성 많음',
+  rows:[['질량','작다','크다'],['반지름','작다','크다'],['고리','없다','있다'],['위성 수','없거나 적다','많다'],['표면 상태','암석','기체']],
+  html(){ return `<table class="stk-table"><tr><th>구분</th><th>지구형 행성<br><small>수성·금성·지구·화성</small></th><th>목성형 행성<br><small>목성·토성·천왕성·해왕성</small></th></tr>${this.rows.map((r,i)=>`<tr><td class="lab">${r[0]}</td><td>${SL('e'+i,'')}</td><td>${SL('j'+i,'')}</td></tr>`).join('')}</table>`; },
+  get slots(){ const H=[['지구형은 가벼워요','목성의 질량은 지구의 약 300배'],['지구형은 작아요','목성 반지름은 지구의 약 11배'],['토성만 고리가 있을까?','목성형은 모두 고리가 있어요'],['지구는 위성 1개, 화성 2개','목성·토성은 위성이 매우 많아요'],['탐사선이 착륙할 수 있는 쪽','착륙 미션 결과를 떠올려요']]; const out=[]; this.rows.forEach((r,i)=>{ out.push({id:'e'+i,ans:r[1],name:r[0]+' · 지구형',h:H[i]}); out.push({id:'j'+i,ans:r[2],name:r[0]+' · 목성형',h:H[i]}); }); return out; },
+  stickers:['작다','크다','작다','크다','없다','있다','없거나 적다','많다','암석','기체'],traps:['액체 바다','중간']}];
+
+/* ================= 실생활 ================= */
+const LIFE=[
+ ['🌟','저녁 하늘의 샛별','해 질 녘 서쪽 하늘에 유난히 밝은 “샛별”이 보여요.','샛별은 별이 아니라 행성인 금성이에요. 금성은 스스로 빛을 내지 못하고 태양 빛을 반사해서 밝게 보여요. 태양계에서 스스로 빛을 내는 천체는 태양뿐이에요.','태양계 구성 천체 — 스스로 빛을 내는 천체는 태양'],
+ ['☄️','76년마다 오는 핼리 혜성','핼리 혜성은 약 76년마다 지구 근처로 돌아와요.','혜성은 태양 주위를 긴 타원 궤도로 공전하기 때문에 오랜 시간 뒤에 다시 태양 가까이로 와요. 태양에 가까워지면 얼음이 녹아 태양 반대쪽으로 긴 꼬리가 생겨요.','혜성 — 타원 궤도, 태양 반대쪽 꼬리'],
+ ['🪐','명왕성은 왜 빠졌을까?','예전 교과서에는 행성이 9개였어요.','2006년 국제천문연맹이 행성의 조건을 새로 정하면서, 둥글지만 행성에 비해 질량과 크기가 작은 명왕성은 왜소 행성으로 분류되었어요.','왜소 행성 — 둥글지만 행성보다 작은 천체'],
+ ['🛰','소행성 충돌을 막아라','2022년 NASA는 우주선을 소행성에 부딪쳐 궤도를 바꾸는 실험(DART)에 성공했어요.','소행성은 주로 화성과 목성 사이에서 공전하지만 일부는 지구 가까이 오기도 해요. 모양이 불규칙한 소행성의 궤도를 미리 관측하고 바꾸는 기술을 연구하고 있어요. (확장)','소행성 — 태양 주위를 공전하는 불규칙한 천체'],
+ ['🌡','금성이 알려 주는 교훈','금성은 수성보다 태양에서 멀지만 표면 온도가 더 높아요.','금성은 이산화 탄소로 이루어진 두꺼운 대기가 있어 온실 효과가 매우 강해요. 지구의 기후 변화를 연구할 때 금성을 비교 대상으로 삼기도 해요.','행성의 특징 — 금성의 두꺼운 이산화 탄소 대기'],
+ ['🌕','망원경 속 달의 곰보 자국','망원경으로 달을 보면 크고 작은 구덩이가 가득해요.','달과 수성은 대기가 거의 없어 풍화가 일어나지 않기 때문에 운석 구덩이가 오랫동안 남아 있어요. 반달일 때 보면 그림자가 생겨 더 입체적으로 보여요.','망원경 관측 — 운석 구덩이, 반달일 때 관측'],
+ ['📱','앱으로 찾는 오늘 밤 목성','천체 관측 앱을 하늘에 비추면 목성 위치가 표시돼요.','행성은 날마다 위치가 조금씩 달라져서, 관측 전에 앱으로 관측 시각과 방향을 미리 조사하면 쉽게 찾을 수 있어요. 망원경으로 보면 목성 옆의 위성도 보여요.','탐구 ② — 관측할 천체의 시각과 방향 조사'],
+ ['🚀','화성에는 착륙, 목성에는 접근만','화성에는 로봇 탐사차가 달리지만, 목성에는 주위를 도는 탐사선만 보내요.','화성은 표면이 단단한 암석인 지구형 행성이라 착륙할 수 있어요. 목성은 표면이 기체인 목성형 행성이라 착륙할 단단한 땅이 없어요.','지구형 행성(암석) vs 목성형 행성(기체)']];
+
+/* ================= 개념 확인 ================= */
+const QFIG={
+ bar:()=>`<svg viewBox="0 0 460 150"><rect width="460" height="150" rx="10" fill="#f3f5fc"/><line x1="40" y1="120" x2="440" y2="120" stroke="#9aa0c8"/><line x1="40" y1="120" x2="40" y2="14" stroke="#9aa0c8"/><text x="250" y="144" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2147">반지름 →</text><text x="14" y="70" font-size="13" font-weight="700" fill="#1d2147" transform="rotate(-90 14 70)">질량 →</text>${[[60,116],[70,112],[72,111],[64,115]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#3fae5a"/>`).join('')}${[[400,24],[360,72],[180,108],[176,106]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#d9a066"/>`).join('')}<ellipse cx="66" cy="113" rx="22" ry="12" fill="none" stroke="#2b8a3e" stroke-width="2" stroke-dasharray="4 3"/><text x="96" y="100" font-size="14" font-weight="900" fill="#2b8a3e">(가)</text><ellipse cx="290" cy="70" rx="140" ry="52" fill="none" stroke="#a14b00" stroke-width="2" stroke-dasharray="4 3"/><text x="290" y="34" font-size="14" font-weight="900" fill="#a14b00">(나)</text></svg>`,
+ comet:()=>{ let s=`<svg viewBox="0 0 460 170"><rect width="460" height="170" rx="10" fill="#0b1033"/><ellipse cx="270" cy="85" rx="170" ry="66" fill="none" stroke="#6a74c8" stroke-dasharray="4 4"/><circle cx="140" cy="85" r="14" fill="#ffcc3d"/>`; [[100,85,'A'],[270,19,'B'],[440,85,'C']].forEach(p=>{ const dx=p[0]-140, dy=p[1]-85, r=Math.hypot(dx,dy)||1, L=p[2]==='C'?8:p[2]==='A'?60:30; s+=`<path d="M${p[0]},${p[1]} L${p[0]+dx/r*L-dy/r*6},${p[1]+dy/r*L+dx/r*6} L${p[0]+dx/r*L+dy/r*6},${p[1]+dy/r*L-dx/r*6}Z" fill="#bfe6ff" opacity=".8"/><circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff"/><text x="${p[0]+(p[2]==='C'?-22:8)}" y="${p[1]+(p[2]==='B'?-6:20)}" fill="#fff" font-size="13" font-weight="800">${p[2]}</text>`; }); return s+`<text x="126" y="118" fill="#ffe08a" font-size="12" font-weight="700">태양</text></svg>`; },
+ pl2:()=>`<svg viewBox="0 0 460 140"><rect width="460" height="140" rx="10" fill="#0b1033"/>${planetG('수성',120,66,40,{})}${planetG('토성',330,66,34,{})}<text x="120" y="130" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">(가)</text><text x="330" y="130" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">(나)</text></svg>`};
+const QUIZ=[
+ {t:'개념 이해',q:'태양계 구성 천체에 대한 설명으로 옳지 않은 것은?',opts:['혜성은 태양에 가까워지면 태양 쪽으로 꼬리가 생긴다.','위성은 행성 주위를 공전한다.','태양계에는 8개의 행성이 있다.','소행성은 주로 화성과 목성의 공전 궤도 사이에서 태양 주위를 공전한다.'],exp:'혜성의 꼬리는 태양 <b>반대쪽</b>으로 생겨요. 나머지는 모두 옳은 설명이에요. (대단원 마무리 1번)'},
+ {t:'개념 이해',q:'태양계 천체 중 스스로 빛을 내는 천체는?',opts:['태양','지구','달','금성'],exp:'태양계에서 스스로 빛을 내는 천체는 태양뿐이에요. 행성과 위성은 태양 빛을 반사해서 밝게 보여요.'},
+ {t:'개념 이해',q:'행성과 소행성의 공통점과 차이점을 옳게 짝 지은 것은?',opts:['공통점: 태양 주위를 공전한다. / 차이점: 행성은 둥글고 소행성은 모양이 불규칙하다.','공통점: 스스로 빛을 낸다. / 차이점: 행성이 더 작다.','공통점: 행성 주위를 공전한다. / 차이점: 소행성이 더 둥글다.','공통점: 모양이 둥글다. / 차이점: 소행성만 공전한다.'],exp:'행성과 소행성은 모두 태양 주위를 공전해요. 행성은 둥근 모양이지만 소행성은 모양이 불규칙해요. (스스로 확인하기 233쪽)'},
+ {t:'적용',q:'(가) 자전축이 공전 궤도면과 거의 나란하다. (나) 표면이 붉게 보이고 과거에 물이 흘렀던 흔적이 있다. (다) 이산화 탄소로 이루어진 두꺼운 대기가 있어 표면 온도가 매우 높다. 태양에서 가까운 행성부터 나열하면?',opts:['(다) – (나) – (가)','(가) – (나) – (다)','(나) – (다) – (가)','(다) – (가) – (나)'],exp:'(가)는 천왕성, (나)는 화성, (다)는 금성이에요. 가까운 순서는 금성–화성–천왕성이에요. (대단원 마무리 2번)'},
+ {t:'자료 해석',q:'태양계 행성을 질량과 반지름에 따라 (가)와 (나)로 분류했다. 목성형 행성 집단과 그 까닭으로 옳은 것은?',fig:QFIG.bar,opts:['(나), 지구형 행성에 비해 질량과 반지름이 크기 때문','(가), 질량과 반지름이 작기 때문','(나), 질량과 반지름이 작기 때문','(가), 표면이 기체이기 때문'],exp:'목성형 행성은 지구형 행성에 비해 질량과 반지름이 커요. 그래프의 오른쪽 위에 있는 (나)가 목성형 행성이에요. (스스로 확인하기 235쪽)'},
+ {t:'개념 이해',q:'지구형 행성과 목성형 행성을 비교한 것으로 옳은 것은?',opts:['고리 — 지구형: 없다 / 목성형: 있다','표면 — 지구형: 기체 / 목성형: 암석','질량 — 지구형: 크다 / 목성형: 작다','위성 수 — 지구형: 많다 / 목성형: 없거나 적다'],exp:'지구형 행성은 고리가 없고, 목성형 행성은 고리가 있어요. 표면·질량·위성 수는 반대로 쓰였어요. (대단원 마무리 3번)'},
+ {t:'통합',q:'그림 (가)는 수성, (나)는 토성이다. (가)에는 탐사선이 착륙할 수 있지만 (나)에는 착륙할 수 없는 까닭은?',fig:QFIG.pl2,opts:['(가)는 표면이 암석, (나)는 표면이 기체로 이루어져 있기 때문','(가)는 크기가 크고, (나)는 크기가 작기 때문','(나)는 고리가 없기 때문','(가)는 스스로 빛을 내기 때문'],exp:'지구형 행성인 수성은 표면이 암석이라 착륙할 수 있지만, 목성형 행성인 토성은 표면이 기체라 착륙할 수 없어요. (과학 역량 키우기 11번)'},
+ {t:'자료 해석',q:'그림은 태양 주위를 공전하는 혜성의 A~C 위치를 나타낸 것이다. 옳은 것은?',fig:QFIG.comet,opts:['꼬리는 항상 태양 반대쪽을 향하고, 태양에 가까운 A에서 가장 길다.','꼬리는 항상 혜성이 움직이는 방향의 뒤쪽을 향한다.','태양에서 가장 먼 C에서 꼬리가 가장 길다.','혜성은 원 궤도로 공전한다.'],exp:'혜성은 태양에 가까워지면 태양 반대쪽으로 꼬리가 생겨요. 태양에 가까울수록 꼬리가 길어요. 혜성은 대부분 타원 궤도로 공전해요.'},
+ {t:'적용',q:'천체 망원경으로 달과 행성을 관측하는 방법으로 옳은 것은?',opts:['파인더 중앙에 천체가 오도록 경통 방향을 조절한 뒤 접안렌즈로 관측한다.','접안렌즈로 먼저 하늘 전체를 훑어보며 천체를 찾는다.','달은 보름달일 때 운석 구덩이가 가장 입체적으로 보인다.','관측할 천체의 시각과 방향은 조사하지 않아도 된다.'],exp:'관측 전에 앱으로 시각·방향을 조사하고, 파인더로 천체를 가운데에 맞춘 뒤 접안렌즈로 관측해요. 달은 반달일 때 운석 구덩이가 더 입체적으로 보여요.'},
+ {t:'개념 이해',q:'다음 설명에 해당하는 천체는? “태양 주위를 공전하고 모양이 둥글지만, 행성에 비해 질량과 크기가 작다. 예: 명왕성, 세레스”',opts:['왜소 행성','소행성','위성','혜성'],exp:'둥글지만 행성보다 질량과 크기가 작은 천체는 왜소 행성이에요. 소행성은 모양이 불규칙해요.'}];
+const RESULT_MSG=['완벽해요! 태양계 탐험대장 인정! 🪐','아주 잘했어요! 태양계 구성 천체를 잘 이해했어요.'];
+
+/* ================= 공통 엔진: 오개념 · 탐구 탭 · 스티커 · 실생활 · 퀴즈 · 시작 ================= */
+function buildMyths(){ $('mythGrid').innerHTML=MYTHS.map((m,i)=>`<div class="myth" data-myth="${i}"><div class="no">❌ ${m[0]}</div><div class="yes">✅ ${m[1]}</div>${m[2]?`<div class="src">${m[2]}</div>`:''}<div class="tapme">👆 눌러서 확인</div></div>`).join('');
+  const op=lsGet('myth',[]); document.querySelectorAll('.myth').forEach(m=>{ const i=+m.dataset.myth; if(op.includes(i)) m.classList.add('open');
+    m.addEventListener('click',()=>{ const o=m.classList.toggle('open'); sfx(o?'sparkle':'tap'); if(o){ burstAt(m,{count:12,speed:4,size:6}); const a=lsGet('myth',[]); if(!a.includes(i)){ a.push(i); lsSet('myth',a); if(a.length===MYTHS.length){ sfx('combo'); toast('🎉 오개념을 모두 바로잡았어요!'); fireworks(); } } } afterView(); }); }); }
+
+/* ---------- 탐구 탭 ---------- */
+function buildExpTabs(){ $('expTabs').innerHTML=EXP_TABS.map((n,i)=>`<button class="tab" data-tabi="${i}"><span class="tn">${i+1}</span>${n}</button>`).join('');
+  $('expTabs').querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ sfx('tap'); showPage('pg-exp',+b.dataset.tabi,true); }));
+  pageHooks['pg-exp']=i=>{ $('expTabs').querySelectorAll('.tab').forEach((b,k)=>b.classList.toggle('on',k===i)); const b=$('expTabs').children[i]; if(b&&b.scrollIntoView) try{ b.scrollIntoView({inline:'nearest',block:'nearest'}); }catch(e){}
+    try{ (EXP_DRAW[i]||(()=>{}))(); }catch(e){ console.error(e); } kick(); };
+  pageHooks['pg-con']=i=>{ try{ (CON_DRAW[i]||(()=>{}))(); }catch(e){ console.error(e); } kick(); }; }
+
+/* ---------- 예측하기 공통 ---------- */
+function buildPredict(boxId,key,question,opts,correct,onReveal){ const box=$(boxId); const saved=lsGet('pred-'+key,null);
+  box.innerHTML=`<p><b>🔮 ${question}</b></p><div class="row">${opts.map((o,i)=>`<button class="chip${saved===i?' on':''}" data-pi="${i}">${o}</button>`).join('')}</div><div class="info" id="${boxId}-r" style="margin-top:6px">${saved==null?'먼저 예측을 고른 뒤 실험해 보세요.':'예측 완료! 실험으로 확인해 보세요.'}</div>`;
+  box.querySelectorAll('[data-pi]').forEach(b=>b.addEventListener('click',()=>{ lsSet('pred-'+key,+b.dataset.pi); box.querySelectorAll('[data-pi]').forEach(x=>x.classList.toggle('on',x===b)); sfx('pick'); $(boxId+'-r').textContent='예측 완료! 실험으로 확인해 보세요.'; }));
+  return ()=>{ const p=lsGet('pred-'+key,null); const r=$(boxId+'-r'); if(!r) return; if(p==null){ r.innerHTML='🔮 예측을 먼저 골라 두면 맞았는지 알려 줘요.'; return; }
+    if(p===correct){ r.innerHTML='✔ <b>예측 적중!</b> '+(onReveal||''); r.style.background='#e6f8ef'; if(!lsGet('predok-'+key,false)){ lsSet('predok-'+key,true); sfx('combo'); burstAt(r,{count:24}); } }
+    else { r.innerHTML='✖ 예측과 달랐어요. 실제 결과: <b>'+opts[correct]+'</b> '+(onReveal||''); r.style.background='#fdecec'; } }; }
+
+/* ================= 스티커 붙이기 (범용 판 엔진) ================= */
+function SL(id,ph,style=''){ return `<div class="slot" id="slot-${id}" data-slot="${id}" style="${style}"><span class="ph">${ph||''}</span></div>`; }
+const STK={cur:0,boards:BOARDS.map(()=>({placed:{},ok:{},tries:0,done:false,hint:{}}))};
+let picked=null;
+function stkLoad(){ const s=lsGet('stk',null); if(s&&s.boards&&s.boards.length===BOARDS.length){ STK.cur=s.cur||0; STK.boards=s.boards.map(b=>Object.assign({placed:{},ok:{},tries:0,done:false,hint:{}},b)); } }
+function stkSave(){ lsSet('stk',{cur:STK.cur,boards:STK.boards}); }
+function stickerList(bi){ const B=BOARDS[bi]; return B.stickers.map((l,i)=>({id:'s'+i,label:l,trap:false})).concat((B.traps||[]).map((l,i)=>({id:'t'+i,label:l,trap:true}))); }
+function stkOrder(bi){ const k='stkord'+bi; let o=lsGet(k,null); const L=stickerList(bi); if(!o||o.length!==L.length){ o=shuffle(L.map(s=>s.id)); lsSet(k,o); } return o.map(id=>L.find(s=>s.id===id)); }
+function stkChip(bi,s){ const B=BOARDS[bi]; const sw=B.sw&&B.sw[s.label]?`<span class="sw" style="background:${B.sw[s.label]}"></span>`:''; return sw+s.label; }
+function slotOk(sl,label){ return Array.isArray(sl.ans)?sl.ans.includes(label):label===sl.ans; }
+function flyTo(fromEl,toEl,html){ if(!fromEl||!toEl||REDUCED) return; const a=fromEl.getBoundingClientRect(), b=toEl.getBoundingClientRect(); const d=document.createElement('div'); d.className='sticker fly'; d.innerHTML=html; d.style.left=a.left+'px'; d.style.top=a.top+'px'; document.body.appendChild(d);
+  requestAnimationFrame(()=>{ d.style.transform=`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.85)`; d.style.opacity='.2'; }); setTimeout(()=>d.remove(),480); }
+function renderBoard(){ const bi=STK.cur, B=BOARDS[bi], st=STK.boards[bi]; const list=stickerList(bi);
+  $('boardTabs').innerHTML=BOARDS.map((b,k)=>`<button class="board-tab${k===bi?' on':''}${STK.boards[k].done?' done':''}" data-bt="${k}" ${k>0&&!STK.boards[k-1].done?'disabled':''}>${k>0&&!STK.boards[k-1].done?'🔒 ':''}판 ${k+1} · ${b.short}</button>`).join('');
+  $('boardTabs').querySelectorAll('[data-bt]').forEach(b=>b.addEventListener('click',()=>{ STK.cur=+b.dataset.bt; picked=null; stkSave(); sfx('tap'); renderBoard(); }));
+  $('stkTitle').textContent=B.title; $('stkDesc').textContent=B.desc||'';
+  $('stkBoard').innerHTML=B.html(); $('stkStamp').innerHTML=st.done?'<div class="stamp">완성!</div>':''; $('stkSum').innerHTML=st.done?'📝 '+B.summary:'';
+  const used=new Set(Object.values(st.placed)); const tray=stkOrder(bi).filter(s=>!used.has(s.id));
+  $('stkTray').innerHTML=tray.map((s,i)=>`<button class="sticker c${(i%3)+1}${picked===s.id?' picked':''}" data-sid="${s.id}" style="--tilt:${((i%5)-2)*1.2}deg">${stkChip(bi,s)}</button>`).join('')||'<span class="muted">보관함이 비었어요</span>';
+  $('stkTray').querySelectorAll('[data-sid]').forEach(b=>b.addEventListener('click',()=>{ if(st.done) return; picked=picked===b.dataset.sid?null:b.dataset.sid; sfx('pick'); renderBoard(); }));
+  B.slots.forEach(sl=>{ const el=$('slot-'+sl.id); if(!el) return; el.classList.toggle('ready',!!picked&&!st.ok[sl.id]); const sid=st.placed[sl.id];
+    if(st.ok[sl.id]) el.classList.add('ok');
+    if(sid){ const s=list.find(x=>x.id===sid); el.innerHTML=`<span class="sticker">${stkChip(bi,s)}</span>`; }
+    el.addEventListener('click',()=>{ if(st.done||st.ok[sl.id]) return; if(picked){ const from=document.querySelector(`#stkTray [data-sid="${picked}"]`); const s=list.find(x=>x.id===picked); flyTo(from,el,stkChip(bi,s)); st.placed[sl.id]=picked; picked=null; el.classList.remove('no'); sfx('stick'); stkSave(); setTimeout(renderBoard,REDUCED?0:300); }
+      else if(st.placed[sl.id]){ delete st.placed[sl.id]; sfx('peel'); stkSave(); renderBoard(); } }); });
+  $('stkCount').textContent=Object.keys(st.placed).length+' / '+B.slots.length; $('stkTry').textContent=st.tries;
+  $('stkNext').classList.toggle('hidden',!(st.done&&bi<BOARDS.length-1)); $('stkCheck').classList.toggle('hidden',st.done);
+  renderBoardHints(); afterView(); }
+function checkStickers(){ const bi=STK.cur, B=BOARDS[bi], st=STK.boards[bi], list=stickerList(bi); st.tries++; let all=true; const bad=[];
+  B.slots.forEach(sl=>{ const el=$('slot-'+sl.id); const s=list.find(x=>x.id===st.placed[sl.id]); const ok=!!s&&slotOk(sl,s.label);
+    if(ok){ if(!st.ok[sl.id]){ st.ok[sl.id]=true; el.classList.add('ok'); burstAt(el,{count:8,speed:4,size:5}); } } else { all=false; st.hint[sl.id]=Math.min((st.hint[sl.id]||0)+1,sl.h.length); if(s){ el.classList.add('no','shake'); bad.push(sl.id); } } });
+  stkSave(); $('stkTry').textContent=st.tries;
+  if(all){ st.done=true; stkSave(); sfx('stamp'); setTimeout(()=>sfx('fanfare'),250); fireworks(); renderBoard(); if(bi===BOARDS.length-1) toast('🎉 스티커 판을 모두 완성했어요! 실생활로 가 봐요.'); else toast('🔓 다음 판이 열렸어요!'); }
+  else { sfx(bad.length?'wrong':'tap'); if(!bad.length) toast('빈칸을 모두 채워 주세요 — 아래 힌트를 확인해요'); else toast('✖ 표시된 칸을 다시 생각해 봐요'); setTimeout(()=>{ bad.forEach(id=>delete st.placed[id]); stkSave(); renderBoard(); },800); renderBoardHints(); } }
+function renderBoardHints(){ const bi=STK.cur, B=BOARDS[bi], st=STK.boards[bi]; const hs=B.slots.filter(sl=>st.hint[sl.id]&&!st.ok[sl.id]);
+  $('stkHints').innerHTML=hs.length?'<b>💡 힌트</b>'+hs.slice(0,4).map(sl=>`<p>${sl.name} → ${sl.h[Math.min(st.hint[sl.id],sl.h.length)-1]}</p>`).join(''):''; }
+
+/* ================= 실생활 ================= */
+function buildLife(){ const N=LIFE.length, op=lsGet('life',[]); $('lifeGrid').innerHTML=LIFE.map((l,i)=>`<div class="life-card${op.includes(i)?' open':''}" data-life="${i}"><div class="ic">${l[0]}</div><h3>${l[1]}</h3><p>${l[2]}</p></div>`).join('');
+  const cnt=()=>$('lifeCount').textContent=lsGet('life',[]).length+' / '+N; cnt();
+  $('lifeGrid').querySelectorAll('.life-card').forEach(c=>c.addEventListener('click',()=>{ const i=+c.dataset.life, l=LIFE[i]; sfx('sparkle'); c.querySelector('.ic').classList.remove('unlock'); void c.offsetWidth; c.querySelector('.ic').classList.add('unlock');
+    $('modalBox').innerHTML=`<div class="ic">${l[0]}</div><h2>${l[1]} — 왜 그럴까?</h2><p>${l[3]}</p><div class="cap green">🔗 이 단원의 어떤 개념? <b>${l[4]}</b></div><div class="row" style="justify-content:flex-end"><button class="btn" id="modalClose">알겠어요 ✔</button></div>`;
+    $('modal').classList.remove('hidden'); $('modalClose').onclick=()=>{ $('modal').classList.add('hidden'); sfx('tap'); };
+    const o=lsGet('life',[]); if(!o.includes(i)){ o.push(i); lsSet('life',o); c.classList.add('open'); cnt(); if(o.length===N){ sfx('combo'); fireworks(); toast('🎉 실생활 카드를 모두 봤어요!'); } } }));
+  $('modal').addEventListener('click',e=>{ if(e.target===$('modal')) $('modal').classList.add('hidden'); }); }
+
+/* ================= 개념 확인 10문항 ================= */
+let qz=null;
+function startQuiz(list,retry){ const idx=list||QUIZ.map((_,i)=>i); qz={list:shuffle(idx),i:0,score:0,wrong:[],t0:Date.now(),retry:!!retry,done:false,combo:0}; if(cur!==5) goTo(5); renderQuestion(); }
+function renderQuestion(){ const qi=qz.list[qz.i], q=QUIZ[qi]; $('qType').textContent=q.t; $('qNum').textContent=(qz.i+1)+' / '+qz.list.length; $('qText').textContent=(qz.i+1)+'. '+q.q;
+  $('qFig').innerHTML=q.fig?(typeof q.fig==='function'?q.fig():q.fig):'';
+  const order=shuffle(q.opts.map((o,i)=>i)); $('qOpts').innerHTML=order.map(i=>`<button class="opt" data-o="${i}">${q.opts[i]}</button>`).join(''); $('fb').innerHTML=''; $('qNext').classList.add('hidden');
+  $('qBar').style.width=(qz.i/qz.list.length*100)+'%';
+  $('qOpts').querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.o,b))); afterView(); }
+function answer(o,btn){ const qi=qz.list[qz.i], q=QUIZ[qi], ok=o===0; $('qOpts').querySelectorAll('.opt').forEach(b=>{ b.disabled=true; if(+b.dataset.o===0) b.classList.add('ok'); }); if(!ok){ btn.classList.add('no','shake'); }
+  if(ok){ qz.score++; qz.combo++; sfx(qz.combo>=3?'combo':'correct'); burstAt(btn,{count:18,speed:6}); if(qz.combo>=2){ const c=document.createElement('div'); c.className='combo'; c.textContent='🔥 '+qz.combo+'연속!'; document.body.appendChild(c); setTimeout(()=>c.remove(),1000); } } else { qz.combo=0; qz.wrong.push(qi); sfx('wrong'); }
+  $('fb').innerHTML=`<div class="feedback ${ok?'ok':'no'}"><b>${ok?'⭕ 정답이에요!':'❌ 아쉬워요! 정답은 초록색 보기예요.'}</b><br>${q.exp}</div>`;
+  $('qBar').style.width=((qz.i+1)/qz.list.length*100)+'%'; const nb=$('qNext'); nb.textContent=qz.i===qz.list.length-1?'결과 보기 🏁':'다음 문제 →'; nb.classList.remove('hidden'); afterView(); }
+function nextQ(){ sfx('tap'); if(qz.i<qz.list.length-1){ qz.i++; renderQuestion(); penRedraw(); } else showResult(); }
+function showResult(){ qz.done=true; const total=qz.list.length, sc=qz.score, rate=sc/total, sec=Math.round((Date.now()-qz.t0)/1000); goTo(6);
+  const stars=rate>=.9?3:rate>=.7?2:rate>=.4?1:0; $('trophy').textContent=rate>=.9?'🏆':rate>=.7?'🥈':'💪';
+  [...$('stars').children].forEach((s,i)=>{ s.classList.remove('on'); if(i<stars) setTimeout(()=>{ s.classList.add('on'); sfx('pop'); },500+i*320); });
+  $('scoreBig').nextElementSibling.textContent=' / '+total; let n=0; $('scoreBig').textContent=0; const iv=setInterval(()=>{ if(n>=sc){ clearInterval(iv); return; } n++; $('scoreBig').textContent=n; sfx('tick'); },110);
+  $('resultMsg').textContent=qz.retry?`틀렸던 ${total}문제 중 ${sc}문제를 맞혔어요!`:rate===1?RESULT_MSG[0]:rate>=.8?RESULT_MSG[1]:rate>=.5?'좋아요! 틀린 문제를 다시 풀어 보면 완벽해질 거예요.':'괜찮아요! 개념과 가상실험을 다시 보고 도전해 봐요.';
+  $('resultTime').textContent=`⏱ 걸린 시간 ${Math.floor(sec/60)}분 ${sec%60}초`;
+  $('wrongBox').innerHTML=qz.wrong.length?'<h3>📌 틀린 문제</h3>'+qz.wrong.map(qi=>`<p style="font-size:14px">• ${QUIZ[qi].q}<br><span class="muted">정답: ${QUIZ[qi].opts[0]}</span></p>`).join(''):'<h3>🎯 틀린 문제가 없어요!</h3>';
+  $('retryWrong').classList.toggle('hidden',!qz.wrong.length);
+  setTimeout(()=>{ if(rate>=.8){ sfx('fanfare'); fireworks(); } else { sfx('correct'); confetti(innerWidth/2,innerHeight*.3,{count:40}); } },350); afterView(); }
+
+/* ================= 시작 ================= */
+function init(){ buildSky(); FX.cv=$('fx'); FX.ctx=FX.cv.getContext('2d'); fxResize(); addEventListener('resize',()=>{ fxResize(); kick(); });
+  const sb=$('soundBtn'); const upd=()=>{ sb.textContent=SND.on?'🔊':'🔇'; }; upd();
+  sb.addEventListener('click',()=>{ SND.on=!SND.on; lsSet('sound',SND.on); upd(); if(SND.on) sfx('correct'); toast(SND.on?'🔊 효과음 켜짐':'🔇 효과음 꺼짐'); });
+  document.addEventListener('pointerdown',e=>{ const b=e.target.closest('.btn'); if(!b||b.disabled) return; const r=b.getBoundingClientRect(), z=Math.max(r.width,r.height); const s=document.createElement('span'); s.className='ripple'; s.style.width=s.style.height=z+'px'; s.style.left=(e.clientX-r.left-z/2)+'px'; s.style.top=(e.clientY-r.top-z/2)+'px'; b.appendChild(s); setTimeout(()=>s.remove(),650); });
+  document.addEventListener('pointerdown',e=>{ if(PEN.on) return; if(e.target.closest('.chip,.tab,.step-dot,.btn,.myth,.life-card,.board-tab,.hot,.sticker,.slot,.opt')) confetti(e.clientX,e.clientY,{count:7,speed:3.5,size:5,g:.1,decay:.045,shapes:['s','c']}); });
+  document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g){ goTo(+g.dataset.go); return; }
+    const a=e.target.closest('[data-ans]'); if(a){ const box=$(a.dataset.ans); const h=box.classList.toggle('hidden'); a.textContent=h?'예시 답안 보기':'예시 답안 숨기기'; sfx(h?'tap':'sparkle'); afterView(); } });
+  document.querySelectorAll('[data-save]').forEach(t=>{ const k=t.dataset.save; t.value=lsGet('note-'+k,''); let tm=null;
+    t.addEventListener('input',()=>{ clearTimeout(tm); tm=setTimeout(()=>{ lsSet('note-'+k,t.value); },400); }); });
+  document.querySelectorAll('[data-save-check]').forEach(c=>{ const k='chk-'+c.dataset.saveCheck; c.checked=!!lsGet(k,false); c.addEventListener('change',()=>{ lsSet(k,c.checked); if(c.checked){ sfx('pop'); burstAt(c,{count:12,speed:5,size:6}); if([...document.querySelectorAll('[data-save-check]')].every(x=>x.checked)){ sfx('combo'); toast('✅ 학습목표를 모두 달성했어요!'); } } }); });
+  buildHero(); $('startBtn').addEventListener('click',()=>goTo(1));
+  const pg=lsGet('progress',0); if(pg>0){ $('resumeBtn').classList.remove('hidden'); $('resumeBtn').addEventListener('click',()=>goTo(pg)); }
+  buildMyths(); buildConcepts(); buildExpTabs(); buildExperiments(); buildLife(); stkLoad(); buildPagers(); buildSubtabs(); buildPen();
+  $('stkCheck').addEventListener('click',checkStickers);
+  $('stkReset').addEventListener('click',()=>{ STK.boards[STK.cur]={placed:{},ok:{},tries:0,done:false,hint:{}}; picked=null; stkSave(); sfx('peel'); renderBoard(); });
+  $('stkNext').addEventListener('click',()=>{ if(STK.cur<BOARDS.length-1){ STK.cur++; picked=null; stkSave(); sfx('unlock'); renderBoard(); } });
+  $('qNext').addEventListener('click',nextQ); $('retryWrong').addEventListener('click',()=>startQuiz(qz.wrong.slice(),true)); $('retryAll').addEventListener('click',()=>startQuiz());
+  enterHooks[0]=()=>kick(); enterHooks[1]=()=>{ pageHooks['pg-con'](PAGE['pg-con']||0); }; enterHooks[2]=()=>{ pageHooks['pg-exp'](PAGE['pg-exp']||0); }; enterHooks[3]=()=>renderBoard(); enterHooks[5]=()=>{ if(!qz||qz.done) startQuiz(); };
+  goTo(0); addEventListener('resize',()=>{ afterView(); if(cur===1) pageHooks['pg-con'](PAGE['pg-con']||0); if(cur===2) pageHooks['pg-exp'](PAGE['pg-exp']||0); });
+  document.addEventListener('click',()=>{ setTimeout(fitCheck,60); setTimeout(fitCheck,500); }); document.addEventListener('pointerup',()=>setTimeout(fitCheck,950)); setInterval(fitCheck,1200); }
+
+init();
+</script>
+</body>
+</html>
