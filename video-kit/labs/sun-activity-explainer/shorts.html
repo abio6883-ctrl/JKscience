@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>태양의 활동 쇼츠 스튜디오</title>
+<style>
+body{margin:0;background:#111;color:#ddd;font-family:"Malgun Gothic",sans-serif}
+#cv{width:405px;height:720px;display:block;background:#000}
+#log{font-size:13px;color:#9f9;padding:6px}
+#lab{position:absolute;left:-4000px;top:0;width:1400px;height:1000px;border:0}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="log">불러오는 중…</div>
+<iframe id="lab" src="/index.html"></iframe>
+<script src="common.js"></script>
+<script src="sun.js"></script>
+<script>
+'use strict';
+const W = 1080, H = 1920, FPS = 30;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+setCtx(ctx);
+Object.assign(OVS, { callSize: 48, callH: 84, tapScale: 1.4, topLimit: 470, rightPad: 120 });
+const URL_LAB = 'abio6883-ctrl.github.io/JKscience/sun-activity';
+const MUSIC = { bpm: 110, chords: [[48, [60, 64, 67, 72]], [45, [57, 60, 64, 69]], [41, [57, 60, 65, 69]], [43, [55, 59, 62, 67]]] };
+// 화면 배치 (쇼츠 UI가 가리는 아래 400px·오른쪽 140px을 피한다)
+const PANEL = { x: 50, y: 470, w: 890, h: 640 };
+const FIG = { LW: 890, LH: 640 };
+function figRect() { return { x: PANEL.x, y: PANEL.y, w: PANEL.w, h: PANEL.h, s: 1 }; }
+const P0 = PANEL;
+function pill(s, x, y, size, fg, bg) { C.font = `900 ${size}px ${FONT}`; const w = C.measureText(s).width + size * 1.2, h = size * 1.7; rr(x - w / 2, y - h / 2, w, h, h / 2); C.fillStyle = bg; C.fill(); txt(s, x, y + size * .36, size, fg, 900, 'center'); }
+function stamp(lt, at, x, y, e) { const a = pop(lt, at, .4); if (a <= 0) return; popAt(a, x, y, () => emo(e, 0, 40, 130)); }
+const PW0 = 890, CH0 = PW0 * 320 / 520;
+function icons(Lv, lt, y = P0.y + CH0 + 14) {
+  LG.EFF.forEach((e, i) => { const on = Lv >= e.th, x = P0.x + 20 + i * 143; rr(x, y, 130, 92, 18); C.fillStyle = on ? '#713f12' : '#1d2357'; C.fill(); if (on) { C.strokeStyle = C_Y; C.lineWidth = 4; C.stroke(); }
+    C.globalAlpha = on ? 1 : .45; emo(e.ic, x + 65, y + 66, 52); C.globalAlpha = 1; if (on) emo('⚠️', x + 112, y + 24, 30); });
+}
+function stamp(lt, at, x, y, e) { const a = pop(lt, at, .4); if (a <= 0) return; popAt(a, x, y, () => emo(e, 0, 40, 130)); }
+const DEF = {
+  hook: { label: null,
+    async draw(lt, V, it, t) { C.drawImage(activityCanvas('h', 30, t, { earth: true }), P0.x, P0.y, PW0, CH0); icons(30, lt); },
+    ev(s) { s.big(s.v(.55), '❓', 820, 600); s.ev(0, () => { }, 'whoosh'); } },
+  quiet: { label: ['A · 조용한 태양 😌', '#93c5fd'],
+    async draw(lt, V, it, t) { C.drawImage(activityCanvas('q', 15, t, { earth: true }), P0.x, P0.y, PW0, CH0); icons(15, lt); stamp(lt, V(.8), P0.x + 140, P0.y + 140, '😌'); },
+    ev(s) { s.ev(.2, () => { }, 'sparkle'); s.call(s.v(.62), 2.6, '오로라만 살짝!', 750, 120, '#86efac'); s.ev(s.v(.62), () => { }, 'ding'); } },
+  storm: { label: ['B · 폭발하는 태양 💥', '#fdba74'],
+    Lv: (lt, V) => lerp(15, 92, ease(seg(lt, .2, V(.35)))), f: (lt, V) => lt < V(.3) ? 0 : Math.max(0, 1 - (lt - V(.3)) * .25),
+    async draw(lt, V, it, t) { const sh = lt > V(.3) && lt < V(.3) + .5 ? Math.sin(lt * 70) * 12 : 0; C.drawImage(activityCanvas('s', this.Lv(lt, V), t, { earth: true, flare: this.f(lt, V) }), P0.x + sh, P0.y, PW0, CH0);
+      const fl = 1 - (lt - V(.3)) / .3; if (fl > 0 && fl < 1) { C.fillStyle = `rgba(255,255,255,${fl})`; C.fillRect(P0.x, P0.y, P0.w, P0.h); }
+      let n = 0; LG.EFF.forEach((e, i) => { if (lt > V(.4 + i * .09)) n = i + 1; }); icons(n ? LG.EFF.slice().sort((a, b) => a.th - b.th)[n - 1].th : 0, lt);
+      if (n === 6) stamp(lt, V(.4 + 5 * .09) + .1, P0.x + 140, P0.y + 140, '🚨'); },
+    ev(s) { s.ev(.2, () => { }, 'whoosh'); s.ev(s.v(.3), () => { }, 'boom'); for (let i = 0; i < 6; i++) s.ev(s.v(.4 + i * .09), () => { }, 'warn'); } },
+  why: { label: ['왜 그럴까?', C_Y],
+    async draw(lt, V, it, t) { const f = Math.max(0, 1 - ((lt - .3) % 3) * .5); C.drawImage(activityCanvas('w', 85, t, { earth: true, flare: lt > .3 ? f : 0 }), P0.x, P0.y, PW0, CH0); icons(85, lt);
+      const a1 = ease(seg(lt, V(.05), V(.2))), a2 = ease(seg(lt, V(.5), V(.65)));
+      C.globalAlpha = a1; pill('💥 플레어 = 흑점 부근 폭발', P0.x + 260, P0.y + 60, 40, '#1c1917', C_Y); C.globalAlpha = a2; arrow(P0.x + 330, P0.y + 300, P0.x + 680, P0.y + 300, '#fb923c', 12); pill('강한 태양풍 →', P0.x + 520, P0.y + 380, 40, '#fff', '#c2410c'); C.globalAlpha = 1; },
+    ev(s) { s.ev(.3, () => { }, 'boom'); s.ev(s.v(.05), () => { }, 'pop'); s.ev(s.v(.5), () => { }, 'whoosh'); } },
+  life: { label: ['진짜 있었던 일!', '#86efac'],
+    async draw(lt, V, it, t) { const hh = P0.h / 2 - 12;
+      const a = pop(lt, V(.02)); if (a > 0) { C.save(); C.globalAlpha = clamp(a, 0, 1); const y = P0.y, dark = ease(seg(lt, V(.15), V(.3))); rr(P0.x + 10, y + 10, P0.w - 20, hh, 24); C.fillStyle = '#0b1020'; C.fill();
+        for (let i = 0; i < 9; i++) { const bx = P0.x + 60 + i * 90, bh = 90 + (i * 37 % 90); C.fillStyle = '#1e293b'; C.fillRect(bx, y + hh - bh, 70, bh); for (let w = 0; w < 6; w++) { C.fillStyle = `rgba(253,224,71,${.9 * (1 - dark)})`; C.fillRect(bx + 10 + (w % 2) * 30, y + hh - bh + 15 + Math.floor(w / 2) * 25, 18, 12); } }
+        stroked('⚡ 1989년 캐나다 대정전', P0.x + P0.w / 2, y + 90, 50, '#fff', 'center', 10); txt('태양 폭풍으로 약 9시간 정전', P0.x + P0.w / 2, y + 150, 36, '#fde68a', 900, 'center'); C.restore(); }
+      const b = pop(lt, V(.42)); if (b > 0) { C.save(); C.globalAlpha = clamp(b, 0, 1); const y = P0.y + hh + 24; rr(P0.x + 10, y, P0.w - 20, hh, 24); C.fillStyle = '#060a1e'; C.fill(); C.save(); rr(P0.x + 10, y, P0.w - 20, hh, 24); C.clip();
+        for (let i = 0; i < 40; i++) { const x = P0.x + 10 + i * 23, h = 120 + 60 * Math.sin(t * 1.5 + i * .4); const g = C.createLinearGradient(0, y + 40, 0, y + 40 + h); g.addColorStop(0, 'rgba(255,60,100,0)'); g.addColorStop(.6, 'rgba(255,60,100,.55)'); g.addColorStop(1, 'rgba(92,255,157,.5)'); C.fillStyle = g; C.fillRect(x, y + 40 + 30 * Math.sin(i * .3 + t), 24, h); }
+        C.fillStyle = '#05060f'; C.beginPath(); C.moveTo(P0.x, y + hh); C.lineTo(P0.x, y + hh - 50); C.quadraticCurveTo(P0.x + 300, y + hh - 110, P0.x + 520, y + hh - 60); C.quadraticCurveTo(P0.x + 700, y + hh - 30, P0.x + P0.w, y + hh - 80); C.lineTo(P0.x + P0.w, y + hh); C.fill(); C.restore();
+        stroked('🌌 2024년 5월, 우리나라', P0.x + P0.w / 2, y + 220, 48, '#fff', 'center', 10); txt('붉은 오로라 관측!', P0.x + P0.w / 2, y + 278, 38, '#fda4af', 900, 'center'); C.restore(); }
+      if (lt > V(.8)) { const p = pop(lt, V(.8), .4); popAt(p, P0.x + P0.w / 2, P0.y + P0.h / 2, () => pill('지구도 영향을 받아요!', 0, 0, 54, '#fff', '#dc2626')); } },
+    ev(s) { s.ev(s.v(.02), () => { }, 'pop'); s.ev(s.v(.2), () => { }, 'thunk'); s.ev(s.v(.42), () => { }, 'sparkle'); s.ev(s.v(.8), () => { }, 'stamp'); } },
+  cta: { label: null,
+    async draw(lt, V, it, t) {
+      popAt(back(lt / .6), P0.x + P0.w / 2, P0.y + P0.h / 2, () => {
+        rr(-430, -300, 860, 600, 40); C.fillStyle = '#121638'; C.fill(); C.strokeStyle = '#facc15'; C.lineWidth = 5; C.stroke();
+        emo('☀️', 0, -120, 150); stroked('직접 폭발시켜 봐!', 0, 20, 72, C_Y, 'center', 0);
+        txt('태양의 활동 가상실험실', 0, 100, 42, '#e0e7ff', 800, 'center');
+        txt('abio6883-ctrl.github.io/JKscience', 0, 180, 32, '#fef9c3', 700, 'center', MONO);
+        txt('/sun-activity', 0, 228, 32, '#fef9c3', 700, 'center', MONO); });
+      const b = ease((lt - .9) / .5); C.globalAlpha = b; rr(150, 1150, 680, 110, 55); C.fillStyle = '#16a34a'; C.fill(); txt('👇 고정 댓글에 주소!', 490, 1225, 56, '#fff', 900, 'center'); C.globalAlpha = 1;
+    },
+    ev(s) { s.ev(0, () => { }, 'whoosh'); s.ev(.9, () => { }, 'pop'); } }
+};
+let SCN, ITEMS = [], TOTAL = 0, EV = [], OV = [], AUD = {};
+function buildTimeline() {
+  let t = 0; ITEMS = []; EV = []; OV = [];
+  for (const sc of SCN.scenes) {
+    const lead = sc.key === 'hook' ? 0.4 : 0.25, vd = AUD[sc.key].duration, dur = lead + vd + ({ cta: 2.4, storm: 1.2, quiet: .7 }[sc.key] || 0.55);
+    const def = DEF[sc.key], it = { type: 'scene', t, dur, sc, def, vt: t + lead, vd }; ITEMS.push(it);
+    const P = (x, y) => [PANEL.x + x, PANEL.y + y];
+    const t0 = t;
+    const S = {
+      v: f => lead + f * vd,
+      ev: (r, fn, sfx) => EV.push({ t: t0 + r, fn, sfx }),
+      tap: (r, x, y) => { const [px, py] = P(x, y); OV.push({ type: 'tap', t0: t0 + r, d: .7, x: px, y: py }); },
+      call: (r, d, text, x, y, color) => { const [px, py] = P(x, y); OV.push({ type: 'call', t0: t0 + r, d, text, x: px, y: py, color }); },
+      spot: (r, d, rect) => OV.push({ type: 'spot', t0: t0 + r, d, rect }),
+      big: (r, s, x, y) => OV.push({ type: 'big', t0: t0 + r, d: dur - r, s, x, y })
+    };
+    def.ev(S); t += dur;
+  }
+  TOTAL = t; EV.sort((a, b) => a.t - b.t);
+}
+let lastT = -1; function resetLab() { }
+function hookTop(t) {
+  C.fillStyle = 'rgba(6,8,28,.55)'; rr(40, 150, 900, 280, 40); C.fill();
+  stroked('태양이 폭발하면', 490, 265, 92, '#fff', 'center', 14); stroked('지구는 괜찮을까?', 490, 385, 88, C_Y, 'center', 14);
+  C.fillStyle = '#1e2448'; rr(60, 116, 860, 14, 7); C.fill(); const pg = C.createLinearGradient(60, 0, 920, 0); pg.addColorStop(0, '#f59e0b'); pg.addColorStop(1, '#4b5cf0'); C.fillStyle = pg; rr(60, 116, Math.max(14, 860 * clamp(t / TOTAL, 0, 1)), 14, 7); C.fill();
+  txt('☀️ 중1 과학 · 태양의 활동', 60, 92, 32, '#c7d2fe', 800);
+}
+function label(it, lt) {
+  const l = it.def.label; if (!l) return; const a = back(lt / .45); if (a <= 0) return;
+  popAt(a, 490, 1205, () => { C.font = `900 60px ${FONT}`; const w = C.measureText(l[0]).width + 90; rr(-w / 2, -56, w, 112, 56); C.fillStyle = 'rgba(6,8,28,.9)'; C.fill(); C.strokeStyle = l[1]; C.lineWidth = 5; C.stroke(); txt(l[0], 0, 22, 60, l[1], 900, 'center'); });
+}
+function subtitle(it, t) {
+  const lt = t - it.vt; if (lt < -0.2 || lt > it.vd + 0.3) return;
+  const chunks = it.chunks || (it.chunks = splitChunks(it.sc.text, 26)); const cur = chunkAt(chunks, lt, it.vd);
+  C.font = `800 54px ${FONT}`; const lines = wrap(cur, 840); const h = lines.length * 72 + 36, w = Math.max(...lines.map(x => C.measureText(x).width)) + 70;
+  const y0 = 1330; rr(490 - w / 2, y0, w, h, 30); C.fillStyle = 'rgba(6,8,24,.9)'; C.fill(); C.strokeStyle = 'rgba(250,204,21,.6)'; C.lineWidth = 3; C.stroke();
+  lines.forEach((l, i) => txt(l, 490, y0 + 70 + i * 72, 54, '#fff', 800, 'center'));
+}
+function itemAt(t) { let it = ITEMS[0]; for (const x of ITEMS) if (x.t <= t) it = x; return it; }
+async function render(t) {
+  const it = itemAt(t), lt = t - it.t, V = f => (it.vt - it.t) + f * it.vd;
+  starBg(t);
+  spacePanel(PANEL.x, PANEL.y, PANEL.w, PANEL.h);
+  C.save(); rr(PANEL.x, PANEL.y, PANEL.w, PANEL.h, 24); C.clip(); await it.def.draw(lt, V, it, t); C.restore();
+  hookTop(t); label(it, lt); drawOverlays(t); subtitle(it, t);
+  txt('Made by Lee Jae Kwang', 930, 1500, 24, 'rgba(200,210,240,.55)', 700, 'right');
+  if (lt < .2 && it.sc.key !== 'hook') { C.fillStyle = `rgba(255,255,255,${1 - lt / .2})`; C.fillRect(0, 0, W, H); }
+}
+window.snapTo = async t => { await window.ready; await render(t); };
+window.ready = (async () => {
+  SCN = await (await fetch('shorts_scenes.json')).json();
+  const ac = new AudioContext({ sampleRate: 48000 });
+  for (const s of SCN.scenes) AUD[s.key] = await ac.decodeAudioData(await (await fetch('audio_s/' + s.key + '.mp3')).arrayBuffer());
+  ac.close();
+  await prepSunLab();
+  buildTimeline();
+  log('준비 완료 · 총 ' + TOTAL.toFixed(1) + '초');
+  return true;
+})().catch(e => { log('오류: ' + e.message); console.error(e); throw e; });
+</script>
+</body></html>
