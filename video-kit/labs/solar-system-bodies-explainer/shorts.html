@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>태양계 구성 천체 쇼츠 스튜디오</title>
+<style>
+body{margin:0;background:#111;color:#ddd;font-family:"Malgun Gothic",sans-serif}
+#cv{width:405px;height:720px;display:block;background:#000}
+#log{font-size:13px;color:#9f9;padding:6px}
+#lab{position:absolute;left:-4000px;top:0;width:1400px;height:1000px;border:0}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="log">불러오는 중…</div>
+<iframe id="lab" src="/index.html"></iframe>
+<script src="common.js"></script>
+<script src="solar.js"></script>
+<script>
+'use strict';
+const W = 1080, H = 1920, FPS = 30;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+setCtx(ctx);
+Object.assign(OVS, { callSize: 48, callH: 84, tapScale: 1.4, topLimit: 470, rightPad: 120 });
+const URL_LAB = 'abio6883-ctrl.github.io/JKscience/solar-system-bodies';
+const MUSIC = { bpm: 110, chords: [[48, [60, 64, 67, 72]], [45, [57, 60, 64, 69]], [41, [57, 60, 65, 69]], [43, [55, 59, 62, 67]]] };
+// 화면 배치 (쇼츠 UI가 가리는 아래 400px·오른쪽 140px을 피한다)
+const PANEL = { x: 50, y: 470, w: 890, h: 640 };
+const FIG = { LW: 890, LH: 640 };
+function figRect() { return { x: PANEL.x, y: PANEL.y, w: PANEL.w, h: PANEL.h, s: 1 }; }
+const P0 = PANEL;
+function pill(s, x, y, size, fg, bg) { C.font = `900 ${size}px ${FONT}`; const w = C.measureText(s).width + size * 1.2, h = size * 1.7; rr(x - w / 2, y - h / 2, w, h, h / 2); C.fillStyle = bg; C.fill(); txt(s, x, y + size * .36, size, fg, 900, 'center'); }
+function stamp(lt, at, x, y, e) { const a = pop(lt, at, .4); if (a <= 0) return; popAt(a, x, y, () => emo(e, 0, 40, 130)); }
+const DEF = {
+  hook: { label: null,
+    async draw(lt, V, it, t) { const cx = P0.x + P0.w / 2, cy = P0.y + P0.h * .55; await planet('토성', cx, cy, 150 + 10 * Math.sin(t)); lander(cx, P0.y + 110 + Math.sin(t * 3) * 10, 2.2, false, t); },
+    ev(s) { s.big(s.v(.6), '❓', 820, 620); s.ev(0, () => { }, 'whoosh'); } },
+  mercury: { label: ['A · 수성 🌑', '#cbd5e1'],
+    async draw(lt, V, it, t) { landScene(P0.x, P0.y, P0.w, P0.h, '수성', seg(lt, .3, V(.75)), t); stamp(lt, V(.78), P0.x + P0.w / 2, P0.y + 220, '✅'); },
+    ev(s) { s.ev(.3, () => { }, 'whoosh'); s.ev(s.v(.74), () => { }, 'thunk'); s.call(s.v(.8), 2.4, '착륙 성공!', 445, 120, '#86efac'); } },
+  saturn: { label: ['B · 토성 🪐', '#fdba74'],
+    async draw(lt, V, it, t) { landScene(P0.x, P0.y, P0.w, P0.h, '토성', seg(lt, .3, V(1) + .2), t); stamp(lt, V(.82), P0.x + P0.w / 2, P0.y + 260, '❌'); },
+    ev(s) { s.ev(.3, () => { }, 'whoosh'); s.ev(s.v(.82), () => { }, 'switch'); s.call(s.v(.6), 2.4, '어? 땅이 없어!', 445, 160, '#fca5a5'); } },
+  why: { label: ['표면이 달라요', C_Y],
+    async draw(lt, V, it, t) { const k = ease(seg(lt, .2, .8)), hw = P0.w / 2;
+      C.save(); C.beginPath(); C.rect(P0.x, P0.y, hw - 6, P0.h); C.clip(); await planet('수성', P0.x + hw / 2 - (1 - k) * 60, P0.y + 270, 150); C.restore();
+      C.save(); C.beginPath(); C.rect(P0.x + hw + 6, P0.y, hw, P0.h); C.clip(); await planet('토성', P0.x + hw * 1.5 + (1 - k) * 60, P0.y + 270, 95); C.restore();
+      C.fillStyle = '#fde047'; C.fillRect(P0.x + hw - 3, P0.y + 20, 6, P0.h - 40);
+      const a1 = ease(seg(lt, V(.1), V(.2))), a2 = ease(seg(lt, V(.55), V(.65)));
+      C.globalAlpha = a1; pill('🪨 암석', P0.x + hw / 2, P0.y + 500, 50, '#0b1020', '#93c5fd'); txt('지구형 행성', P0.x + hw / 2, P0.y + 600, 44, '#93c5fd', 900, 'center');
+      C.globalAlpha = a2; pill('💨 기체', P0.x + hw * 1.5, P0.y + 500, 50, '#0b1020', '#fdba74'); txt('목성형 행성', P0.x + hw * 1.5, P0.y + 600, 44, '#fdba74', 900, 'center'); C.globalAlpha = 1; },
+    ev(s) { s.ev(.2, () => { }, 'whoosh'); s.ev(s.v(.1), () => { }, 'pop'); s.ev(s.v(.55), () => { }, 'pop'); } },
+  others: { label: ['나머지 행성은?', '#c7d2fe'],
+    async draw(lt, V, it, t) { const R = [28, 40, 42, 32, 64, 52, 46, 44];
+      for (let i = 0; i < 8; i++) { const row = i < 4 ? 0 : 1, col = i % 4, x = P0.x + 120 + col * 215, y = P0.y + 170 + row * 290, at = row ? V(.42) + col * .2 : V(.02) + col * .2, a = pop(lt, at); if (a <= 0) continue;
+        popAt(a, x, y, () => { }); C.save(); C.globalAlpha = clamp(a, 0, 1); await planet(PLN[i], x, y, R[i] * clamp(a, 0, 1.1)); txt(PLN[i], x, y + 105, 34, '#fff', 900, 'center'); C.restore();
+        if (lt > (row ? V(.85) : V(.3))) { const b = pop(lt, row ? V(.85) : V(.3), .4); popAt(b, x + 50, y - 50, () => emo(row ? '❌' : '✅', 0, 20, 64)); } }
+      C.globalAlpha = ease(seg(lt, V(.3), V(.4))); txt('🪨 땅이 단단해요', P0.x + P0.w / 2, P0.y + 330, 38, '#93c5fd', 900, 'center'); C.globalAlpha = ease(seg(lt, V(.85), V(.92))); txt('💨 모두 기체예요', P0.x + P0.w / 2, P0.y + 620, 38, '#fdba74', 900, 'center'); C.globalAlpha = 1; },
+    ev(s) { for (let i = 0; i < 4; i++) { s.ev(s.v(.02) + i * .2, () => { }, 'pop'); s.ev(s.v(.42) + i * .2, () => { }, 'pop'); } s.ev(s.v(.3), () => { }, 'ding'); s.ev(s.v(.85), () => { }, 'thunk'); } },
+  life: { label: ['그래서 실제로는?', '#86efac'],
+    async draw(lt, V, it, t) { const hw = P0.w / 2;
+      await planet('화성', P0.x + hw / 2, P0.y + 300, 150); const rx = P0.x + hw / 2 + Math.sin(t * .8) * 60, ry = P0.y + 150 - Math.cos(t * .8) * 6; emo('🚙', rx, ry, 70); txt('로봇 탐사차', P0.x + hw / 2, P0.y + 560, 40, '#fca5a5', 900, 'center');
+      await planet('목성', P0.x + hw * 1.5, P0.y + 300, 110); const a = t * 1.6; C.strokeStyle = 'rgba(255,255,255,.35)'; C.lineWidth = 3; C.setLineDash([10, 8]); C.beginPath(); C.ellipse(P0.x + hw * 1.5, P0.y + 300, 190, 70, -.2, 0, 7); C.stroke(); C.setLineDash([]);
+      emo('🛰', P0.x + hw * 1.5 + 190 * Math.cos(a), P0.y + 320 + 70 * Math.sin(a), 56); txt('주위만 도는 탐사선', P0.x + hw * 1.5, P0.y + 560, 36, '#fdba74', 900, 'center');
+      if (lt > V(.72)) { const b = pop(lt, V(.72), .4); popAt(b, P0.x + P0.w / 2, P0.y + 70, () => pill('🪐 토성 착륙 ❌', 0, 0, 52, '#fff', '#dc2626')); } },
+    ev(s) { s.ev(.2, () => { }, 'whoosh'); s.ev(s.v(.72), () => { }, 'thunk'); } },
+  cta: { label: null,
+    async draw(lt, V, it, t) {
+      popAt(back(lt / .6), P0.x + P0.w / 2, P0.y + P0.h / 2, () => {
+        rr(-430, -300, 860, 600, 40); C.fillStyle = '#121638'; C.fill(); C.strokeStyle = '#facc15'; C.lineWidth = 5; C.stroke();
+        emo('🚀', 0, -120, 150); stroked('직접 착륙시켜 봐!', 0, 20, 72, C_Y, 'center', 0);
+        txt('태양계 구성 천체 가상실험실', 0, 100, 42, '#e0e7ff', 800, 'center');
+        txt('abio6883-ctrl.github.io/JKscience', 0, 180, 32, '#fef9c3', 700, 'center', MONO);
+        txt('/solar-system-bodies', 0, 228, 32, '#fef9c3', 700, 'center', MONO); });
+      const b = ease((lt - .9) / .5); C.globalAlpha = b; rr(150, 1150, 680, 110, 55); C.fillStyle = '#16a34a'; C.fill(); txt('👇 고정 댓글에 주소!', 490, 1225, 56, '#fff', 900, 'center'); C.globalAlpha = 1;
+    },
+    ev(s) { s.ev(0, () => { }, 'whoosh'); s.ev(.9, () => { }, 'pop'); } }
+};
+let SCN, ITEMS = [], TOTAL = 0, EV = [], OV = [], AUD = {};
+function buildTimeline() {
+  let t = 0; ITEMS = []; EV = []; OV = [];
+  for (const sc of SCN.scenes) {
+    const lead = sc.key === 'hook' ? 0.4 : 0.25, vd = AUD[sc.key].duration, dur = lead + vd + ({ cta: 2.4, saturn: 1.4, mercury: .9 }[sc.key] || 0.55);
+    const def = DEF[sc.key], it = { type: 'scene', t, dur, sc, def, vt: t + lead, vd }; ITEMS.push(it);
+    const P = (x, y) => [PANEL.x + x, PANEL.y + y];
+    const t0 = t;
+    const S = {
+      v: f => lead + f * vd,
+      ev: (r, fn, sfx) => EV.push({ t: t0 + r, fn, sfx }),
+      tap: (r, x, y) => { const [px, py] = P(x, y); OV.push({ type: 'tap', t0: t0 + r, d: .7, x: px, y: py }); },
+      call: (r, d, text, x, y, color) => { const [px, py] = P(x, y); OV.push({ type: 'call', t0: t0 + r, d, text, x: px, y: py, color }); },
+      spot: (r, d, rect) => OV.push({ type: 'spot', t0: t0 + r, d, rect }),
+      big: (r, s, x, y) => OV.push({ type: 'big', t0: t0 + r, d: dur - r, s, x, y })
+    };
+    def.ev(S); t += dur;
+  }
+  TOTAL = t; EV.sort((a, b) => a.t - b.t);
+}
+let lastT = -1; function resetLab() { }
+function hookTop(t) {
+  C.fillStyle = 'rgba(6,8,28,.55)'; rr(40, 150, 900, 280, 40); C.fill();
+  stroked('토성에 착륙할 수', 490, 265, 88, '#fff', 'center', 14); stroked('있을까? 🪐', 490, 385, 104, C_Y, 'center', 14);
+  C.fillStyle = '#1e2448'; rr(60, 116, 860, 14, 7); C.fill(); const pg = C.createLinearGradient(60, 0, 920, 0); pg.addColorStop(0, '#f59e0b'); pg.addColorStop(1, '#4b5cf0'); C.fillStyle = pg; rr(60, 116, Math.max(14, 860 * clamp(t / TOTAL, 0, 1)), 14, 7); C.fill();
+  txt('🪐 중1 과학 · 태양계 구성 천체', 60, 92, 32, '#c7d2fe', 800);
+}
+function label(it, lt) {
+  const l = it.def.label; if (!l) return; const a = back(lt / .45); if (a <= 0) return;
+  popAt(a, 490, 1205, () => { C.font = `900 60px ${FONT}`; const w = C.measureText(l[0]).width + 90; rr(-w / 2, -56, w, 112, 56); C.fillStyle = 'rgba(6,8,28,.9)'; C.fill(); C.strokeStyle = l[1]; C.lineWidth = 5; C.stroke(); txt(l[0], 0, 22, 60, l[1], 900, 'center'); });
+}
+function subtitle(it, t) {
+  const lt = t - it.vt; if (lt < -0.2 || lt > it.vd + 0.3) return;
+  const chunks = it.chunks || (it.chunks = splitChunks(it.sc.text, 26)); const cur = chunkAt(chunks, lt, it.vd);
+  C.font = `800 54px ${FONT}`; const lines = wrap(cur, 840); const h = lines.length * 72 + 36, w = Math.max(...lines.map(x => C.measureText(x).width)) + 70;
+  const y0 = 1330; rr(490 - w / 2, y0, w, h, 30); C.fillStyle = 'rgba(6,8,24,.9)'; C.fill(); C.strokeStyle = 'rgba(250,204,21,.6)'; C.lineWidth = 3; C.stroke();
+  lines.forEach((l, i) => txt(l, 490, y0 + 70 + i * 72, 54, '#fff', 800, 'center'));
+}
+function itemAt(t) { let it = ITEMS[0]; for (const x of ITEMS) if (x.t <= t) it = x; return it; }
+async function render(t) {
+  const it = itemAt(t), lt = t - it.t, V = f => (it.vt - it.t) + f * it.vd;
+  starBg(t);
+  spacePanel(PANEL.x, PANEL.y, PANEL.w, PANEL.h);
+  C.save(); rr(PANEL.x, PANEL.y, PANEL.w, PANEL.h, 24); C.clip(); await it.def.draw(lt, V, it, t); C.restore();
+  hookTop(t); label(it, lt); drawOverlays(t); subtitle(it, t);
+  txt('Made by Lee Jae Kwang', 930, 1500, 24, 'rgba(200,210,240,.55)', 700, 'right');
+  if (lt < .2 && it.sc.key !== 'hook') { C.fillStyle = `rgba(255,255,255,${1 - lt / .2})`; C.fillRect(0, 0, W, H); }
+}
+window.snapTo = async t => { await window.ready; await render(t); };
+window.ready = (async () => {
+  SCN = await (await fetch('shorts_scenes.json')).json();
+  const ac = new AudioContext({ sampleRate: 48000 });
+  for (const s of SCN.scenes) AUD[s.key] = await ac.decodeAudioData(await (await fetch('audio_s/' + s.key + '.mp3')).arrayBuffer());
+  ac.close();
+  await prepSolarLab();
+  buildTimeline();
+  log('준비 완료 · 총 ' + TOTAL.toFixed(1) + '초');
+  return true;
+})().catch(e => { log('오류: ' + e.message); console.error(e); throw e; });
+</script>
+</body></html>

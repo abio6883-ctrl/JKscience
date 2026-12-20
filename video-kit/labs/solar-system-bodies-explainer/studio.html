@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>태양계 구성 천체 영상 스튜디오</title>
+<style>
+body{margin:0;background:#111;color:#ddd;font-family:"Malgun Gothic",sans-serif}
+#cv{width:960px;height:540px;display:block;background:#000}
+#bar{padding:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#log{font-size:13px;color:#9f9}
+#lab{position:absolute;left:-4000px;top:0;width:1400px;height:1000px;border:0}
+</style></head><body>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<div id="bar"><input id="tt" type="number" step="0.5" value="0" style="width:80px"><button onclick="snapTo(+tt.value)">그리기</button><span id="log">불러오는 중…</span></div>
+<iframe id="lab" src="/index.html"></iframe>
+<script src="common.js"></script>
+<script src="solar.js"></script>
+<script>
+'use strict';
+const W = 1920, H = 1080, FPS = 30;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+setCtx(ctx);
+const URL_LAB = 'abio6883-ctrl.github.io/JKscience/solar-system-bodies';
+const AUDIO_DIR = 'audio', SCENES = 'scenes.json';
+Object.assign(OVS, { callSize: 34, callH: 62 });
+
+// ───────── 화면 배치 ─────────
+const PX = 40, PY = 118, PW = 1200, PH = 752;
+const SX = 1262, SW = 620;
+function figRect(f) {
+  const [ax, ay, aw, ah] = f.area || [PX + 30, PY + 30, PW - 60, PH - 60];
+  const s = Math.min(aw / f.LW, ah / f.LH), w = f.LW * s, h = f.LH * s;
+  return { x: ax + (aw - w) / 2, y: ay + (ah - h) / 2, w, h, s };
+}
+const FX = (r, x, y) => [r.x + x * r.s, r.y + y * r.s];
+const G600 = { LW: 600, LH: 380 }, G520 = { LW: 520, LH: 300 }, BIG = { LW: 1120, LH: 690 };
+const CF3 = (n, cap) => labSvg('cf3|' + n + cap, `C3='${n}';C3S='${cap}';drawCF3();$('cf3').innerHTML`, 520, 300);
+const CF4 = n => labSvg('cf4|' + n, `C4='${n}';drawCF4();$('cf4').innerHTML`, 520, 300);
+const CF1 = () => labSvg('cf1', `drawCF1();$('cf1').innerHTML`, 600, 380);
+// 실험실 drawCF1 좌표
+const CF1P = (r, a) => [300 + r * Math.cos(a), 190 + r * .42 * Math.sin(a)];
+function dimAround(r, cx, cy, rad, k) { if (k <= 0) return; C.save(); C.beginPath(); C.rect(r.x, r.y, r.w, r.h); C.arc(cx, cy, rad, 0, 7, true); C.fillStyle = `rgba(3,5,20,${.72 * k})`; C.fill('evenodd'); C.restore(); }
+async function crossImg(A, B, k, r) { crossDraw(await A, await B, k, r.x, r.y, r.w, r.h); }
+function crossDraw(a, b, k, x, y, w, h) { if (k < 1 && a) { C.globalAlpha = 1 - k; C.drawImage(a, x, y, w, h); } if (k > 0 && b) { C.globalAlpha = k; C.drawImage(b, x, y, w, h); } C.globalAlpha = 1; }
+function flash(lt, at, x = PX, y = PY, w = PW, h = PH) { const f = 1 - (lt - at) / .25; if (f > 0 && f < 1) { C.fillStyle = `rgba(255,255,255,${f})`; C.fillRect(x, y, w, h); } }
+function pill(s, x, y, size, fg, bg, stroke) { C.font = `900 ${size}px ${FONT}`; const w = C.measureText(s).width + size * 1.2, h = size * 1.7; rr(x - w / 2, y - h / 2, w, h, h / 2); C.fillStyle = bg; C.fill(); if (stroke) { C.strokeStyle = stroke; C.lineWidth = 3; C.stroke(); } txt(s, x, y + size * .36, size, fg, 900, 'center'); }
+
+// ───────── 장면 정의 ─────────
+const DEF = {
+  title: { full: 'title', ev(s) { s.ev(1.2, () => { }, 'pop'); s.ev(s.v(.45), () => { }, 'whoosh'); } },
+  question: { full: 'question', ev(s) { [.06, .3].forEach(f => s.ev(s.v(f), () => { }, 'pop')); } },
+
+  // 01 태양계와 구성 천체
+  system: { fig: G600,
+    side: { t: '🌞 태양계란?', l: ['☀️ 태양', '🪐 태양 주위를 공전하는 천체', '🌌 이들이 차지하는 공간', '= 태양계!'] },
+    async draw(r, lt, V, it, t) { const img = await CF1(), k = ease(seg(lt, .1, V(.5)));
+      const [cx, cy] = FX(r, 300, 190); C.save(); C.beginPath(); C.ellipse(cx, cy, 300 * r.s * k * 1.05 + 10, 190 * r.s * k * 1.05 + 10, 0, 0, 7); C.clip(); C.drawImage(img, r.x, r.y, r.w, r.h); C.restore();
+      if (lt > V(.6)) { const a = ease(seg(lt, V(.6), V(.75))); C.save(); C.globalAlpha = a * .5; C.strokeStyle = C_Y; C.lineWidth = 5; C.setLineDash([16, 10]); C.lineDashOffset = -lt * 40; C.beginPath(); C.ellipse(cx, cy, 285 * r.s, 135 * r.s, 0, 0, 7); C.stroke(); C.restore(); }
+    },
+    ev(s) { s.callF(s.v(.62), 3, '여기 전체가 태양계!', 300, 60, C_Y); s.ev(s.v(.62), () => { }, 'ding'); } },
+  sun: { fig: BIG,
+    side: { t: '✨ 스스로 빛을 내는 천체', l: ['☀️ 태양 — 하나뿐!', '🪐 행성: 빛을 못 내요', '🌟 샛별 = 금성', '↩ 햇빛을 반사해 밝게'] },
+    async draw(r, lt, V, it, t) {
+      const [sx, sy] = FX(r, 250, 330), [vx, vy] = FX(r, 760, 250), [ex, ey] = FX(r, 960, 560);
+      await sunAt(sx, sy, 120 * r.s, t);
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + t * .2; C.strokeStyle = 'rgba(255,204,61,.35)'; C.lineWidth = 6; C.beginPath(); C.moveTo(sx + Math.cos(a) * 170 * r.s, sy + Math.sin(a) * 170 * r.s); C.lineTo(sx + Math.cos(a) * (230 + 20 * Math.sin(t * 3 + i)) * r.s, sy + Math.sin(a) * (230 + 20 * Math.sin(t * 3 + i)) * r.s); C.stroke(); }
+      const vk = ease(seg(lt, V(.45), V(.55))); if (vk > 0) { C.globalAlpha = vk; await planet('금성', vx, vy, 60 * r.s); await planet('지구', ex, ey, 40 * r.s); C.globalAlpha = 1;
+        stroked('금성', vx, vy + 105 * r.s, 34, '#fde68a', 'center', 8); stroked('지구(우리)', ex, ey + 80 * r.s, 30, '#bfdbfe', 'center', 8);
+        photons(sx + 130 * r.s, sy - 20 * r.s, vx - 60 * r.s, vy, t, 'rgba(255,214,90,.9)', 4);
+        if (lt > V(.62)) photons(vx + 20 * r.s, vy + 50 * r.s, ex - 20 * r.s, ey - 40 * r.s, t + .3, 'rgba(255,240,180,.9)', 3); }
+      const ak = ease(seg(lt, V(.05), V(.15))); if (ak > 0 && lt < V(.45)) { C.globalAlpha = ak; stroked('스스로 빛을 내요!', sx, sy - 200 * r.s, 44, C_Y, 'center', 10); C.globalAlpha = 1; }
+    },
+    ev(s) { s.tapF(s.v(.05), 250, 330); s.ev(s.v(.05), () => { }, 'click'); s.callF(s.v(.66), 3.4, '🌟 샛별 = 금성! (반사)', 760, 150, C_Y); s.ev(s.v(.66), () => { }, 'ding'); } },
+  planet_dwarf: { fig: BIG,
+    side: 'dwarf',
+    async draw(r, lt, V, it, t) {
+      const R = [8, 13, 14, 10, 40, 32, 22, 21], xs = [70, 135, 205, 270, 400, 600, 790, 905];
+      for (let i = 0; i < 8; i++) { const a = pop(lt, .3 + i * .18); if (a <= 0) continue; const [x, y] = FX(r, xs[i], 300);
+        C.save(); C.translate(x, y); C.scale(clamp(a, 0, 1.15), clamp(a, 0, 1.15)); C.translate(-x, -y); await planet(PLN[i], x, y, R[i] * 1.4 * r.s); C.restore(); txt(PLN[i], x, FX(r, 0, 400)[1], 26, '#e0e7ff', 800, 'center'); }
+      const bk = ease(seg(lt, V(.1), V(.2))); C.globalAlpha = bk; rr(...FX(r, 20, 170), 980 * r.s, 270 * r.s, 30); C.strokeStyle = C_TER; C.lineWidth = 4; C.setLineDash([14, 8]); C.stroke(); C.setLineDash([]); txt('🪐 행성 8개 — 둥글고 큰 천체', ...FX(r, 40, 212), 34, '#93c5fd', 900);
+      C.globalAlpha = ease(seg(lt, V(.5), V(.6))); rr(...FX(r, 20, 480), 520 * r.s, 190 * r.s, 30); C.strokeStyle = '#cdb79e'; C.lineWidth = 4; C.setLineDash([14, 8]); C.stroke(); C.setLineDash([]); txt('⚪ 왜소 행성', ...FX(r, 40, 522), 34, '#e7d5bd', 900); C.globalAlpha = 1;
+      // 명왕성: 행성 줄로 가려다 왜소 행성 칸으로
+      const p1 = ease(seg(lt, V(.42), V(.5))), p2 = ease(seg(lt, V(.55), V(.66))), [px0, py0] = FX(r, 1080, 300), [px1, py1] = FX(r, 1040, 300), [px2, py2] = FX(r, 150, 590);
+      if (lt > V(.4)) { let x = lerp(px0, px1, p1), y = lerp(py0, py1, p1); x = lerp(x, px2, p2); y = lerp(y, py2, p2) - Math.sin(p2 * Math.PI) * 120; C.fillStyle = '#cdb79e'; C.beginPath(); C.arc(x, y, 12 * r.s, 0, 7); C.fill(); txt('명왕성', x, y + 50 * r.s, 26, '#e7d5bd', 900, 'center');
+        if (p1 >= 1 && p2 <= 0) { C.strokeStyle = C_NO; C.lineWidth = 6; C.beginPath(); C.moveTo(x - 30, y - 50); C.lineTo(x + 30, y - 20); C.moveTo(x + 30, y - 50); C.lineTo(x - 30, y - 20); C.stroke(); } }
+      if (lt > V(.68)) { const a = ease(seg(lt, V(.68), V(.75))); C.globalAlpha = a; const [x, y] = FX(r, 330, 590); C.fillStyle = '#e6d3b0'; C.beginPath(); C.arc(x, y, 9 * r.s, 0, 7); C.fill(); txt('세레스', x, y + 46 * r.s, 26, '#e7d5bd', 900, 'center'); C.globalAlpha = 1; }
+      if (lt > V(.6)) { const a = ease(seg(lt, V(.6), V(.7))); C.globalAlpha = a; pill('📅 2006년부터', ...FX(r, 820, 590), 34, '#1c1917', '#fde047'); C.globalAlpha = 1; }
+    },
+    ev(s) { for (let i = 0; i < 8; i++) s.ev(.3 + i * .18, () => { }, 'pop'); s.ev(s.v(.5), () => { }, 'thunk'); s.ev(s.v(.66), () => { }, 'ding'); } },
+  asteroid_moon: { fig: BIG,
+    side: { t: '🪨 소행성 · 🌙 위성', l: ['🪨 소행성: 화성~목성 사이', '🪨 모양이 불규칙해요', '🌙 위성: 행성 주위 공전', '🌙 예) 달은 지구의 위성'] },
+    async draw(r, lt, V, it, t) {
+      const [cx, cy] = FX(r, 330, 360);
+      C.strokeStyle = 'rgba(210,80,60,.6)'; C.lineWidth = 3; C.beginPath(); C.ellipse(cx, cy, 150 * r.s, 150 * r.s * .5, 0, 0, 7); C.stroke(); txt('화성 궤도', cx, cy + 100 * r.s, 22, '#fca5a5', 800, 'center');
+      C.strokeStyle = 'rgba(217,160,102,.6)'; C.beginPath(); C.ellipse(cx, cy, 300 * r.s, 300 * r.s * .5, 0, 0, 7); C.stroke(); txt('목성 궤도', cx, cy + 175 * r.s, 22, '#fdba74', 800, 'center');
+      await sunAt(cx, cy, 30 * r.s, t);
+      for (let i = 0; i < 70; i++) { const a = i * .9 + t * .05, rr2 = (205 + (i * 13 % 50)) * r.s; asteroid(cx + rr2 * Math.cos(a), cy + rr2 * .5 * Math.sin(a), (4 + i % 4) * r.s, i, i); }
+      const zk = ease(seg(lt, V(.12), V(.25))); if (zk > 0 && lt < V(.6)) { const [zx, zy] = FX(r, 330, 110); C.globalAlpha = zk; C.save(); C.beginPath(); C.arc(zx, zy, 90 * r.s, 0, 7); C.fillStyle = '#0b1033'; C.fill(); C.strokeStyle = C_Y; C.lineWidth = 4; C.stroke(); C.restore(); asteroid(zx, zy, 70 * r.s * zk, t * .4, 3); stroked('불규칙한 모양!', zx + 210 * r.s, zy, 32, C_Y, 'center', 8); C.globalAlpha = 1; }
+      const mk = ease(seg(lt, V(.55), V(.65))); if (mk > 0) { const [ex, ey] = FX(r, 860, 360); C.globalAlpha = mk; C.strokeStyle = 'rgba(220,220,220,.5)'; C.lineWidth = 3; C.setLineDash([8, 8]); C.beginPath(); C.ellipse(ex, ey, 170 * r.s, 110 * r.s, 0, 0, 7); C.stroke(); C.setLineDash([]);
+        await planet('지구', ex, ey, 60 * r.s); const a = (lt - V(.55)) * 1.3; const mx = ex + 170 * r.s * Math.cos(a), my = ey + 110 * r.s * Math.sin(a); C.fillStyle = '#e5e5e5'; C.beginPath(); C.arc(mx, my, 18 * r.s, 0, 7); C.fill(); C.fillStyle = '#bdb6a5'; C.beginPath(); C.arc(mx + 4, my - 3, 5 * r.s, 0, 7); C.fill();
+        stroked('달(위성)', mx, my - 30 * r.s, 28, '#f5f5f5', 'center', 8); stroked('지구 주위를 공전', ex, ey + 160 * r.s, 30, '#bfdbfe', 'center', 8); C.globalAlpha = 1; }
+    },
+    ev(s) { s.ev(s.v(.12), () => { }, 'pop'); s.ev(s.v(.55), () => { }, 'whoosh'); s.ev(s.v(.75), () => { }, 'ding'); } },
+
+  // 02 혜성
+  comet1: { fig: G520, side: 'comet',
+    cdeg: (lt, V) => lerp(-20, 95, seg(lt, 0, V(1) + .3)),
+    async draw(r, lt, V, it, t) { await drawComet(r, this.cdeg(lt, V), t); },
+    ev(s) { s.callF(s.v(.15), 3, '☄️ 얼음 + 먼지', 470, 140, '#bfe6ff'); s.callF(s.v(.62), 3, '길쭉한 타원 궤도', 330, 30, C_Y); s.ev(s.v(.62), () => { }, 'pop'); } },
+  comet2: { fig: G520, side: 'myth',
+    cdeg: (lt, V) => { const k = seg(lt, 0, V(1) + .3); return lerp(105, 255, k); },
+    async draw(r, lt, V, it, t) { await drawComet(r, this.cdeg(lt, V), t, { tailArrow: true }); },
+    ev(s) { s.callF(s.v(.3), 3, '꼬리는 태양 반대쪽!', 140, 60, C_Y); s.ev(s.v(.3), () => { }, 'ding'); s.callF(s.v(.78), 2.8, '앞쪽으로 꼬리가!', 300, 60, '#86efac'); s.ev(s.v(.78), () => { }, 'pop'); } },
+  halley: { fig: G520, side: 'halley',
+    cdeg: (lt, V) => lerp(20, 380, ease(seg(lt, 0, V(1)))),
+    async draw(r, lt, V, it, t) { await drawComet(r, this.cdeg(lt, V) % 360, t, { earth: true, vel: false }); },
+    ev(s) { s.ev(s.v(.5), () => { }, 'pop'); s.ev(s.v(.82), () => { }, 'ding'); } },
+
+  // 03 탐구 ①
+  t1_cards: { fig: BIG, side: 't1count',
+    async draw(r, lt, V, it, t) {
+      const B = [['☀️', '태양'], ['🌍', '행성'], ['⚪', '왜소 행성'], ['🪨', '소행성'], ['☄️', '혜성'], ['🌙', '위성']];
+      B.forEach(([e, n], i) => { const at = V(.12 + i * .1), got = lt > at, [x, y] = FX(r, 110 + (i % 3) * 330, 150 + Math.floor(i / 3) * 300);
+        card(x - 140 * r.s, y - 110 * r.s, 280 * r.s, 230 * r.s, got ? '#1f6f4a' : '#1b2058', got ? '#4ade80' : 'rgba(255,255,255,.2)'); emo(e, x, y + 10 * r.s, 90 * r.s); txt(n, x, y + 90 * r.s, 30, '#fff', 900, 'center');
+        if (got) { const k = ease(seg(lt, at, at + .5)); txt('📇 자료 카드 받음', x, y - 70 * r.s, 22, '#bbf7d0', 800, 'center'); sparkle(x, y, seg(lt, at, at + .7), '#86efac', 10, 120 * r.s); } });
+    },
+    ev(s) { for (let i = 0; i < 6; i++) { s.tapF(s.v(.12 + i * .1) - .2, 110 + (i % 3) * 330, 160 + Math.floor(i / 3) * 300); s.ev(s.v(.12 + i * .1), () => { }, 'click'); } s.ev(s.v(.75), () => { }, 'ding'); } },
+  t1_table: { fig: BIG, light: true, side: { t: '✅ 분석 결과', l: ['☀️ 빛을 내는 건 태양뿐', '🌙 위성 → 행성 주위', '🪐 나머지 4종 → 태양 주위', '☄️ 꼬리 → 혜성'] },
+    async draw(r, lt, V, it, t) {
+      const COLS = ['태양', '행성', '왜소 행성', '소행성', '혜성', '위성'], ROWS = [['스스로 빛을 낸다', ['태양'], .05], ['행성 주위를 공전한다', ['위성'], .3], ['태양 주위를 공전한다', ['행성', '왜소 행성', '소행성', '혜성'], .45], ['꼬리가 생긴다', ['혜성'], .7], ['공전하고 모양이 둥글다', ['행성', '왜소 행성'], .82]];
+      const x0 = r.x, y0 = r.y, cw = 118 * r.s, lw = 400 * r.s, rh = 100 * r.s;
+      rr(x0, y0, lw + cw * 6, rh * 6, 16); C.fillStyle = '#fff'; C.fill(); C.strokeStyle = '#cdd3ee'; C.lineWidth = 2; C.stroke();
+      COLS.forEach((c, j) => txt(c, x0 + lw + cw * (j + .5), y0 + rh * .62, c.length > 3 ? 22 : 26, '#33397a', 900, 'center'));
+      ROWS.forEach(([f, ans, at], i) => { const y = y0 + rh * (i + 1); C.fillStyle = i % 2 ? '#f3f5fc' : '#fff'; C.fillRect(x0 + 2, y, lw + cw * 6 - 4, rh); txt(f, x0 + 24, y + rh * .6, 27, '#1d2147', 800);
+        ans.forEach((a, k) => { const j = COLS.indexOf(a), tt = V(at) + k * .18, p = pop(lt, tt, .35); if (p <= 0) return; popAt(p, x0 + lw + cw * (j + .5), y + rh / 2, () => { C.strokeStyle = '#e03131'; C.lineWidth = 7; C.beginPath(); C.arc(0, 0, 30, 0, 7); C.stroke(); }); });
+        if (i === 2 && lt > V(.45) && lt < V(.7)) { C.save(); C.strokeStyle = C_Y; C.lineWidth = 6; C.setLineDash([14, 8]); C.lineDashOffset = -lt * 50; rr(x0 + lw + cw, y + 4, cw * 4, rh - 8, 14); C.stroke(); C.restore(); } });
+      C.strokeStyle = '#e3e6f3'; C.lineWidth = 2; for (let j = 0; j <= 6; j++) { C.beginPath(); C.moveTo(x0 + lw + cw * j, y0); C.lineTo(x0 + lw + cw * j, y0 + rh * 6); C.stroke(); }
+    },
+    ev(s) { [.05, .3, .45, .5, .55, .6, .7, .82, .87].forEach(f => s.ev(s.v(f), () => { }, 'pop')); } },
+  t1_answer: { fig: BIG, side: 'q1',
+    async draw(r, lt, V, it, t) {
+      const [ax, ay] = FX(r, 280, 300), [bx, by] = FX(r, 840, 300);
+      await planet('지구', ax, ay, 130 * r.s); asteroid(bx, by, 150 * r.s, Math.sin(t * .5) * .2, 5);
+      txt('행성 — 둥글다', ax, ay + 220 * r.s, 38, '#93c5fd', 900, 'center'); txt('소행성 — 불규칙', bx, by + 220 * r.s, 38, '#e7d5bd', 900, 'center');
+      const [mx, my] = FX(r, 560, 300), eq = lt < V(.38);
+      stroked(eq ? '=' : '≠', mx, my + 40, 160, eq ? '#86efac' : '#fca5a5', 'center', 0);
+      txt(eq ? '태양 주위를 공전' : '모양이 달라요', mx, my - 120 * r.s, 30, eq ? '#bbf7d0' : '#fecaca', 900, 'center');
+    },
+    ev(s) { s.ev(s.v(.38), () => { }, 'switch'); s.callF(s.v(.6), 3.4, '✔ 첫 번째 질문의 답!', 560, 60, '#86efac'); s.ev(s.v(.6), () => { }, 'ding'); } },
+
+  // 04 가까운 네 행성
+  inner1: { fig: G520, side: 'temp',
+    async draw(r, lt, V) { await crossImg(CF3('수성', 's'), CF3('금성', 's'), ease(seg(lt, V(.48), V(.55))), r); },
+    ev(s) { s.callF(s.v(.18), 3, '운석 구덩이', 330, 60, C_Y); s.ev(s.v(.48), () => { }, 'switch'); s.callF(s.v(.75), 3.2, '수성보다 멀지만 더 뜨거워!', 330, 40, '#fca5a5'); s.ev(s.v(.75), () => { }, 'ding'); } },
+  inner2: { fig: G520,
+    side: { t: '🌍 지구 · 🔴 화성', l: ['🌍 액체 물 + 생명체', '🌙 위성(달) 1개', '🔴 붉은 표면', '⚪ 극관: 여름↓ 겨울↑'] },
+    async draw(r, lt, V) { const k = ease(seg(lt, V(.4), V(.47))), w1 = lt > V(.8); const A = CF3('지구', 's'), B = CF3('화성', w1 ? 'w' : 's');
+      if (lt < V(.8)) await crossImg(A, B, k, r); else { const k2 = ease(seg(lt, V(.8), V(.86))); await crossImg(CF3('화성', 's'), CF3('화성', 'w'), k2, r); }
+      if (lt > V(.5)) { const wint = lt > V(.8); pill(wint ? '❄️ 겨울' : '☀️ 여름', ...FX(r, 90, 40), 30, '#0b1020', wint ? '#bfdbfe' : '#fde047'); } },
+    ev(s) { s.callF(s.v(.15), 3, '액체 물 + 생명체', 330, 60, '#93c5fd'); s.ev(s.v(.4), () => { }, 'switch'); s.ring(s.v(.62), 2.6, 330, 32, 60); s.tapF(s.v(.78), 90, 40); s.ev(s.v(.8), () => { }, 'switch'); s.callF(s.v(.86), 2.4, '극관이 커졌어요!', 330, 30, C_Y); } },
+
+  // 05 먼 네 행성
+  outer1: { fig: G520,
+    side: { t: '🟠 목성 · 🪐 토성', l: ['💨 표면이 기체', '🌀 목성 대적점', '   (지구 지름의 약 2배)', '💍 토성: 뚜렷한 고리'] },
+    async draw(r, lt, V) { await crossImg(CF4('목성'), CF4('토성'), ease(seg(lt, V(.6), V(.67))), r); },
+    ev(s) { s.callF(s.v(.1), 3, '💨 표면이 기체!', 300, 40, '#bfe6ff'); s.ring(s.v(.38), 3, 335, 164, 40); s.ev(s.v(.6), () => { }, 'switch'); s.callF(s.v(.82), 2.6, '💍 뚜렷한 고리', 300, 70, C_Y); } },
+  outer2: { fig: G520, side: 'myth2',
+    async draw(r, lt, V) { await crossImg(CF4('천왕성'), CF4('해왕성'), ease(seg(lt, V(.36), V(.43))), r); },
+    ev(s) { s.callF(s.v(.1), 3, '자전축이 누워 있어요', 300, 40, C_Y); s.ev(s.v(.36), () => { }, 'switch'); s.ring(s.v(.42), 2.4, 262, 122, 36); s.ev(s.v(.72), () => { }, 'ding'); } },
+  size: { fig: BIG, side: { t: '📏 반지름 비교 (지구=1)', l: ['수성 0.38 · 금성 0.95', '지구 1 · 화성 0.53', '목성 11.2 · 토성 9.45', '천왕성 4.0 · 해왕성 3.9'] },
+    async draw(r, lt, V, it, t) {
+      const RR = LG.PDATA.r, k = 11.4, gap = 16; let x = 20;
+      for (let i = 0; i < 8; i++) { const R = Math.max(3, RR[i] * k), half = i === 5 ? R * 2 : R, a = ease(seg(lt, .2 + i * .12, .6 + i * .12)); x += half; const [px, py] = FX(r, x, 330);
+        if (a > 0) { await planet(PLN[i], px, py, R * r.s * a); if (i > 3) txt(PLN[i], px, FX(r, 0, 520)[1], 26, '#e0e7ff', 800, 'center'); else if (i === 3) txt('수성·금성·지구·화성', FX(r, 75, 0)[0], FX(r, 0, 400)[1], 22, '#e0e7ff', 800, 'center'); } x += half + gap; if (i === 3) x += 30; }
+      if (lt > V(.3)) { const a = ease(seg(lt, V(.3), V(.4))); C.globalAlpha = a; C.strokeStyle = C_Y; C.lineWidth = 4; C.setLineDash([12, 8]); const [lx, ly] = FX(r, 140, 120); C.beginPath(); C.moveTo(lx, ly); C.lineTo(lx, ly + 460 * r.s); C.stroke(); C.setLineDash([]);
+        pill('작은 네 행성', ...FX(r, 75, 600), 26, '#0b1020', '#93c5fd'); pill('큰 네 행성', ...FX(r, 640, 640), 26, '#0b1020', '#fdba74'); C.globalAlpha = 1; }
+      txt('반지름 비율대로 그렸어요 (거리는 실제와 달라요)', r.x + r.w / 2, r.y + 40, 24, '#a5b4d8', 700, 'center');
+    },
+    ev(s) { s.ev(s.v(.3), () => { }, 'pop'); s.callF(s.v(.66), 3.2, '목성 = 지구의 약 11배', 330, 170, C_Y); s.ev(s.v(.66), () => { }, 'ding'); } },
+
+  // 06 탐구 ② 망원경
+  tel1: { fig: BIG, side: 'steps', step: [0, .55],
+    async draw(r, lt, V, it, t) {
+      const [px, py] = FX(r, 330, 345), pw = 360 * r.s, ph = 620 * r.s;
+      rr(px - pw / 2, py - ph / 2, pw, ph, 40); C.fillStyle = '#111827'; C.fill(); rr(px - pw / 2 + 16, py - ph / 2 + 50, pw - 32, ph - 90, 18); C.fillStyle = '#050822'; C.fill();
+      C.save(); rr(px - pw / 2 + 16, py - ph / 2 + 50, pw - 32, ph - 90, 18); C.clip(); const pan = lerp(-80, 60, ease(seg(lt, .2, V(.4)))) * r.s;
+      for (let i = 0; i < 50; i++) { C.fillStyle = 'rgba(255,255,255,.6)'; C.fillRect(px - pw / 2 + ((i * 67) % 330) * r.s + pan * .3, py - ph / 2 + 60 + ((i * 113) % 520) * r.s, 2, 2); }
+      const mx = px - 70 * r.s + pan, my = py - 120 * r.s, jx = px + 80 * r.s + pan, jy = py + 40 * r.s;
+      C.fillStyle = '#f3efe2'; C.beginPath(); C.arc(mx, my, 26 * r.s, 0, 7); C.fill(); txt('달 · 남서쪽', mx, my + 56 * r.s, 22, '#e5e7eb', 800, 'center');
+      C.fillStyle = '#ffe1b0'; C.beginPath(); C.arc(jx, jy, 12 * r.s, 0, 7); C.fill(); txt('목성 · 동남동쪽', jx, jy + 44 * r.s, 22, '#fed7aa', 800, 'center'); C.restore();
+      txt('📱 천체 관측 앱', px, py - ph / 2 + 36, 24, '#c7d2fe', 800, 'center');
+      const sk = ease(seg(lt, V(.55), V(.65))); if (sk > 0) { const [tx, ty] = FX(r, 820, 470); C.globalAlpha = sk; C.fillStyle = '#05060f'; C.beginPath(); C.moveTo(tx - 280 * r.s, ty + 160 * r.s); C.quadraticCurveTo(tx, ty + 120 * r.s, tx + 280 * r.s, ty + 160 * r.s); C.lineTo(tx + 280 * r.s, ty + 190 * r.s); C.lineTo(tx - 280 * r.s, ty + 190 * r.s); C.fill();
+        C.strokeStyle = '#cbd5e1'; C.lineWidth = 7; C.beginPath(); C.moveTo(tx, ty); C.lineTo(tx - 70 * r.s, ty + 150 * r.s); C.moveTo(tx, ty); C.lineTo(tx + 70 * r.s, ty + 150 * r.s); C.moveTo(tx, ty); C.lineTo(tx, ty + 150 * r.s); C.stroke();
+        C.save(); C.translate(tx, ty - 10 * r.s); C.rotate(-.55); rr(-150 * r.s, -26 * r.s, 300 * r.s, 52 * r.s, 14); C.fillStyle = '#e2e8f0'; C.fill(); C.fillStyle = '#475569'; C.fillRect(-60 * r.s, -44 * r.s, 70 * r.s, 18 * r.s); C.restore();
+        txt('🔭 주위가 트인 곳에 설치', tx, ty - 200 * r.s, 30, '#bbf7d0', 900, 'center'); C.globalAlpha = 1; }
+    },
+    ev(s) { s.tapF(s.v(.05), 330, 650); s.ev(s.v(.05), () => { }, 'click'); s.callF(s.v(.3), 3, '🟠 21:00 · 동남동쪽', 410, 300, C_Y); s.ev(s.v(.3), () => { }, 'ding'); s.ev(s.v(.55), () => { }, 'thunk'); } },
+  tel2: { fig: BIG, side: 'steps', step: [2, 3],
+    async draw(r, lt, V, it, t) {
+      const aim = ease(seg(lt, .2, V(.4))), foc = ease(seg(lt, V(.5), V(.82))), [fx, fy] = FX(r, 270, 330), [ex, ey] = FX(r, 820, 330), fr = 230 * r.s, er = 260 * r.s;
+      C.save(); C.beginPath(); C.arc(fx, fy, fr, 0, 7); C.fillStyle = '#0b1033'; C.fill(); C.clip(); const ox = (1 - aim) * 150 * r.s, oy = -(1 - aim) * 100 * r.s;
+      for (let i = 0; i < 30; i++) { C.fillStyle = 'rgba(255,255,255,.5)'; C.fillRect(fx - fr + ((i * 97) % 460) * r.s + ox, fy - fr + ((i * 53) % 460) * r.s + oy, 2, 2); }
+      C.fillStyle = '#ffe1b0'; C.beginPath(); C.arc(fx + ox, fy + oy, 8 * r.s, 0, 7); C.fill(); C.restore();
+      C.strokeStyle = '#8fb8ff'; C.lineWidth = 6; C.beginPath(); C.arc(fx, fy, fr, 0, 7); C.stroke(); C.strokeStyle = 'rgba(255,90,90,.9)'; C.lineWidth = 3; C.beginPath(); C.moveTo(fx - fr, fy); C.lineTo(fx + fr, fy); C.moveTo(fx, fy - fr); C.lineTo(fx, fy + fr); C.stroke(); C.beginPath(); C.arc(fx, fy, 30 * r.s, 0, 7); C.stroke();
+      txt('파인더', fx, fy - fr - 20, 32, '#cfd3ff', 900, 'center');
+      C.save(); C.beginPath(); C.arc(ex, ey, er, 0, 7); C.fillStyle = '#000'; C.fill(); C.clip();
+      if (aim > .95) { const blur = (1 - foc) * 22; LW.drawTarget(C, 'jup', ex, ey, 200 * r.s, blur, 1); } else txt('천체를 파인더 가운데로…', ex, ey, 30, '#6b7096', 800, 'center'); C.restore();
+      C.strokeStyle = '#ffcc3d'; C.lineWidth = 8; C.beginPath(); C.arc(ex, ey, er, 0, 7); C.stroke(); txt('접안렌즈', ex, ey - er - 20, 32, '#ffe08a', 900, 'center');
+      const bk = [['방위', aim], ['고도', aim], ['초점', foc]]; bk.forEach(([n, k], i) => { const [bx, by] = FX(r, 60 + i * 340, 640); txt(n, bx, by, 26, '#c7d2fe', 800); rr(bx + 70, by - 20, 220 * r.s, 14, 7); C.fillStyle = '#1e2448'; C.fill(); C.fillStyle = C_Y; C.beginPath(); C.arc(bx + 70 + 220 * r.s * (i < 2 ? .2 + .5 * k : .1 + .7 * k), by - 13, 14, 0, 7); C.fill(); });
+      if (foc >= 1) pill('선명 ✔', ex, ey + er - 40 * r.s, 30, '#052e16', '#86efac');
+    },
+    ev(s) { s.ring(s.v(.42), 2.4, 270, 330, 50); s.callF(s.v(.86), 2.6, '또렷해졌어요!', 820, 60, C_Y); s.ev(s.v(.84), () => { }, 'ding'); } },
+  tel3: { fig: BIG, side: 'safety',
+    async draw(r, lt, V, it, t) {
+      const P = [['moon', '🌓 반달 — 운석 구덩이', .02], ['jup', '🟠 목성 — 줄무늬·위성', .45], ['sat', '🪐 토성 — 고리', .7]];
+      for (let i = 0; i < 3; i++) { const [k, cap, at] = P[i], a = ease(seg(lt, V(at), V(at) + .5)); if (a <= 0) continue; const [cx, cy] = FX(r, 190 + i * 370, 320 + (1 - a) * 40);
+        C.save(); C.globalAlpha = a; C.translate(cx, cy); C.rotate((i - 1) * .05); rr(-170 * r.s, -190 * r.s, 340 * r.s, 420 * r.s, 14); C.fillStyle = '#f8fafc'; C.fill(); rr(-150 * r.s, -170 * r.s, 300 * r.s, 300 * r.s, 8); C.fillStyle = '#000'; C.fill();
+        C.save(); rr(-150 * r.s, -170 * r.s, 300 * r.s, 300 * r.s, 8); C.clip(); LW.drawTarget(C, k, 0, -20 * r.s, 130 * r.s, 0, 1); C.restore(); txt(cap, 0, 180 * r.s, 24, '#1d2147', 900, 'center'); C.restore(); flash(lt, V(at)); }
+      if (lt > V(.12) && lt < V(.45)) { const [mx, my] = FX(r, 190, 300); C.save(); C.strokeStyle = C_Y; C.lineWidth = 5; C.setLineDash([12, 8]); C.lineDashOffset = -lt * 40; C.beginPath(); C.moveTo(mx, my - 150 * r.s); C.lineTo(mx, my + 110 * r.s); C.stroke(); C.restore(); }
+    },
+    ev(s) { [.02, .45, .7].forEach(f => s.ev(s.v(f), () => { }, 'click')); s.callF(s.v(.15), 3, '명암 경계 → 입체적!', 190, 120, C_Y); } },
+
+  // 07 탐구 ③ 분류
+  cls_graph: { fig: { LW: 520, LH: 290 }, light: true, side: 'graphs',
+    async draw(r, lt, V) { const m = lt < V(.3) ? 'moon' : lt < V(.55) ? 'r' : 'm', img = await labSvg('t3' + m, `T3.m='${m}';drawT3();$('t3fig').innerHTML`, 520, 290);
+      const at = m === 'moon' ? .1 : V(m === 'r' ? .3 : .55), k = ease(seg(lt, at, at + .8)); const by = r.y + 250 * r.s;
+      C.drawImage(img, r.x, r.y, r.w, r.h); C.fillStyle = '#fff'; C.fillRect(r.x + 56 * r.s, r.y + 30 * r.s, 455 * r.s, (220 * (1 - k)) * r.s);
+      if (lt > V(.75)) { const a = ease(seg(lt, V(.75), V(.82))); C.save(); C.globalAlpha = a; C.strokeStyle = '#e03131'; C.lineWidth = 6; C.setLineDash([14, 8]); const [lx, ly] = FX(r, 278, 26); C.beginPath(); C.moveTo(lx, ly); C.lineTo(lx, ly + 230 * r.s); C.stroke(); C.restore(); }
+      txt('(출처: NASA, 2023) 대략적인 모양을 비교해요', r.x + r.w / 2, r.y + r.h + 26, 24, '#6b7096', 700, 'center'); },
+    ev(s) { s.ev(.1, () => { }, 'pop'); s.ev(s.v(.3), () => { }, 'switch'); s.ev(s.v(.55), () => { }, 'switch'); s.spot(s.v(.75), 3, [PX + 640, PY + 70, 540, 560]); s.ev(s.v(.76), () => { }, 'ding'); } },
+  cls_basket: { fig: BIG, light: true, side: 'mass',
+    async draw(r, lt, V, it, t) {
+      const [ax, ay] = FX(r, 280, 470), [bx, by] = FX(r, 840, 470), bw = 460 * r.s, bh = 230 * r.s;
+      const bas = (x, y, n, col) => { rr(x - bw / 2, y - bh / 2, bw, bh, 30); C.fillStyle = col + '22'; C.fill(); C.strokeStyle = col; C.lineWidth = 5; C.stroke(); txt(n, x, y + bh / 2 + 44, 34, col, 900, 'center'); };
+      bas(ax, ay, '집단 가', '#2563eb'); bas(bx, by, '집단 나', '#ea580c');
+      for (let i = 0; i < 8; i++) { const at = V(.04 + i * .065), p = ease(seg(lt, at, at + .5)), [sx, sy] = FX(r, 90 + i * 135, 110), tx = (i < 4 ? ax : bx) - bw / 2 + 70 * r.s + (i % 4) * 105 * r.s, ty = ay;
+        const x = lerp(sx, tx, p), y = lerp(sy, ty, p) - Math.sin(p * Math.PI) * 120; await planet(PLN[i], x, y, (i < 4 ? 22 : 40) * r.s); if (p <= 0) txt(PLN[i], sx, sy + 70 * r.s, 24, '#1d2147', 800, 'center'); }
+      if (lt > V(.6)) { const a = ease(seg(lt, V(.6), V(.66))); C.globalAlpha = a; pill('✔ 분류 확인!', ...FX(r, 560, 120), 40, '#fff', '#16a34a'); C.globalAlpha = 1; }
+      if (lt > V(.35)) { C.globalAlpha = ease(seg(lt, V(.35), V(.42))); pill('작고 가벼워요', ax, ay - bh / 2 - 40, 28, '#1e3a8a', '#dbeafe'); C.globalAlpha = ease(seg(lt, V(.5), V(.56))); pill('크고 무거워요', bx, by - bh / 2 - 40, 28, '#7c2d12', '#ffedd5'); C.globalAlpha = 1; }
+    },
+    ev(s) { for (let i = 0; i < 8; i++) s.ev(s.v(.04 + i * .065) + .45, () => { }, 'pop'); s.tapF(s.v(.58), 560, 120); s.ev(s.v(.6), () => { }, 'ding'); } },
+  cls_table: { full: 'cmp', ev(s) { [0, .1, .2, .3, .4].forEach(f => s.ev(s.v(f) + .3, () => { }, 'pop')); s.ev(s.v(.72), () => { }, 'ding'); } },
+  landing: { fig: BIG, side: 'land',
+    async draw(r, lt, V, it, t) {
+      const [x1, y1] = FX(r, 0, 0), w = 540 * r.s, h = 640 * r.s, [x2] = FX(r, 580, 0);
+      landScene(x1, y1 + 20, w, h, '수성', seg(lt, V(.08), V(.3)), t); landScene(x2, y1 + 20, w, h, '토성', seg(lt, V(.32), V(.62)), t);
+      pill('수성', x1 + w / 2, y1 + 60, 30, '#fff', 'rgba(6,8,28,.8)'); pill('토성', x2 + w / 2, y1 + 60, 30, '#fff', 'rgba(6,8,28,.8)');
+      if (lt > V(.3)) { const a = pop(lt, V(.3)); popAt(a, x1 + w / 2, y1 + h * .45, () => { emo('✅', 0, 30, 110); }); }
+      if (lt > V(.62)) { const a = pop(lt, V(.62)); popAt(a, x2 + w / 2, y1 + h * .45, () => { emo('❌', 0, 30, 110); }); }
+      txt('교과서 260쪽 과학 역량 키우기', r.x + r.w / 2, r.y + r.h + 10, 24, '#a5b4d8', 700, 'center');
+    },
+    ev(s) { s.ev(s.v(.08), () => { }, 'whoosh'); s.ev(s.v(.3), () => { }, 'thunk'); s.ev(s.v(.32), () => { }, 'whoosh'); s.ev(s.v(.62), () => { }, 'switch'); s.callF(s.v(.7), 3, '💨 디딜 땅이 없어요!', 860, 520, '#fca5a5'); } },
+
+  summary: { full: 'summary', ev(s) { [.02, .1, .18, .26, .34, .42, .62].forEach(f => s.ev(s.v(f), () => { }, 'pop')); } },
+  quiz1: { full: 'quiz', q: 0, ev(s) { s.ev(s.v(.42), () => { }, 'switch'); s.ev(s.v(.44), () => { }, 'ding'); } },
+  quiz2: { full: 'quiz', q: 1, ev(s) { s.ev(s.v(.4), () => { }, 'switch'); s.ev(s.v(.42), () => { }, 'ding'); } },
+  quiz3: { full: 'quiz', q: 2, ev(s) { s.ev(s.v(.55), () => { }, 'switch'); s.ev(s.v(.57), () => { }, 'ding'); } },
+  lab: { full: 'more', ev(s) { [.05, .25, .45, .65].forEach(f => s.ev(s.v(f), () => { }, 'whoosh')); } },
+  outro: { full: 'outro', ev(s) { s.ev(.6, () => { }, 'pop'); } }
+};
+
+// ───────── 오른쪽 패널 ─────────
+function sideTitle(s, x, a) { C.globalAlpha = a; txt(s, x + 32, PY + 96, s.length > 12 ? 36 : s.length > 9 ? 40 : 46, C_Y, 900); C.fillStyle = '#facc15'; C.fillRect(x + 32, PY + 124, 90 * a, 6); C.globalAlpha = 1; }
+function card(x, y, w, h, fill = '#22285a', stroke) { rr(x, y, w, h, 20); C.fillStyle = fill; C.fill(); if (stroke) { C.strokeStyle = stroke; C.lineWidth = 3; C.stroke(); } }
+function drawSide(it, t) {
+  const side = it.def.side, x = SX, w = SW, lt = t - it.t, V = f => (it.vt - it.t) + f * it.vd;
+  panel(x, PY, w, PH);
+  if (side && side.t) {
+    sideTitle(side.t, x, ease(lt / .6));
+    const step = (it.vd * .7) / side.l.length;
+    side.l.forEach((l, i) => { const b = ease((lt - .5 - i * Math.min(1.4, step)) / .5); C.globalAlpha = b; card(x + 28 + (1 - b) * 30, PY + 170 + i * 130, w - 56, 104); txt(l, x + 56 + (1 - b) * 30, PY + 236 + i * 130, l.length > 14 ? 28 : l.length > 12 ? 31 : 34, '#eef2ff', 800); });
+    C.globalAlpha = 1; return;
+  }
+  const S = { dwarf: sideDwarf, comet: sideComet, myth: sideMyth, myth2: sideMyth, halley: sideHalley, t1count: sideT1, q1: sideQ1, temp: sideTemp, steps: sideSteps, safety: sideSafety, graphs: sideGraphs, mass: sideMass, land: sideLand }[side];
+  if (S) S(x, w, lt, V, it, t);
+}
+function sideDwarf(x, w, lt, V) {
+  sideTitle('🪐 행성 vs ⚪ 왜소 행성', x, ease(lt / .6));
+  const R = [['🪐 행성', ['태양 주위를 공전', '모양이 둥글다', '질량·크기가 크다'], C_TER, V(.05)], ['⚪ 왜소 행성', ['태양 주위를 공전', '모양이 둥글다', '행성보다 작다'], '#cdb79e', V(.5)]];
+  R.forEach(([n, ls, col, at], i) => { const a = ease(seg(lt, at, at + .5)); if (a <= 0) return; C.globalAlpha = a; const y = PY + 160 + i * 250; card(x + 28, y, w - 56, 230, '#1d2357', col); txt(n, x + 56, y + 60, 40, col, 900);
+    ls.forEach((l, j) => txt((i && j === 2 ? '❗ ' : '• ') + l, x + 60, y + 112 + j * 44, 32, i && j === 2 ? C_Y : '#e0e7ff', 800)); C.globalAlpha = 1; });
+  C.globalAlpha = ease(seg(lt, V(.75), V(.85))); txt('예) 명왕성 · 세레스', x + w / 2, PY + PH - 40, 30, '#e7d5bd', 900, 'center'); C.globalAlpha = 1;
+}
+function sideComet(x, w, lt, V, it) {
+  sideTitle('☄️ 혜성 계기판', x, ease(lt / .6));
+  const g = cometGeo(it.def.cdeg(lt, V)), dist = g.r < 120 ? '가깝다' : g.r < 230 ? '중간' : '멀다', tail = g.L > 100 ? '길다' : g.L > 2 ? '짧다' : '거의 없음';
+  [['태양까지 거리', dist, 1 - clamp(g.r / 380, 0, 1), '#93c5fd'], ['꼬리 길이', tail, g.L / 170, C_TAIL]].forEach(([n, v, k, col], i) => { const y = PY + 170 + i * 200; card(x + 28, y, w - 56, 170); txt(n, x + 56, y + 56, 32, '#c7d2fe', 800); txt(v, x + w - 56, y + 56, 40, '#fff', 900, 'right');
+    rr(x + 56, y + 100, w - 112, 34, 17); C.fillStyle = '#0f1338'; C.fill(); rr(x + 56, y + 100, Math.max(34, (w - 112) * k), 34, 17); C.fillStyle = col; C.fill(); });
+  card(x + 28, PY + 580, w - 56, 130, '#1b1d4a', C_SUN); txt('혜성 = 얼음 + 먼지', x + w / 2, PY + 632, 32, '#fde68a', 900, 'center'); txt('대부분 타원 궤도로 공전', x + w / 2, PY + 684, 30, '#fff', 800, 'center');
+}
+function sideMyth(x, w, lt, V, it) {
+  sideTitle('🚫 오개념 바로잡기', x, ease(lt / .6));
+  const two = it.def.side === 'myth2', flip = clamp((lt - V(two ? .7 : .5)) / .45, 0, 1), sx = Math.abs(Math.cos(flip * Math.PI));
+  const A = two ? ['고리가 있는 행성은', '토성뿐이다?'] : ['혜성의 꼬리는', '움직이는 방향의', '뒤쪽에 생긴다?'], B = two ? ['목성·천왕성·해왕성도', '희미한 고리가 있어요', '목성형 행성은', '모두 고리가 있어요!'] : ['꼬리는 항상', '태양 반대쪽!', '멀어질 때는', '앞쪽을 향하기도 해요'];
+  C.save(); C.translate(x + w / 2, PY + 430); C.scale(Math.max(.02, sx), 1);
+  if (flip < .5) { card(-260, -240, 520, 480, '#3b1a2a', '#f87171'); emo('❌', 0, -110, 80); A.forEach((l, i) => txt(l, 0, -10 + i * 56, 38, '#fecaca', 900, 'center')); }
+  else { card(-260, -240, 520, 480, '#12351f', '#4ade80'); emo('✅', 0, -120, 80); B.forEach((l, i) => txt(l, 0, -30 + i * 56, 34, i === 1 || i === 3 ? C_Y : '#dcfce7', 900, 'center')); }
+  C.restore();
+}
+function sideHalley(x, w, lt, V) {
+  sideTitle('☄️ 핼리 혜성', x, ease(lt / .6));
+  card(x + 28, PY + 170, w - 56, 150); txt('약 76년마다', x + w / 2, PY + 235, 40, '#fff', 900, 'center'); txt('지구 근처로 돌아와요', x + w / 2, PY + 290, 32, '#c7d2fe', 800, 'center');
+  const k = ease(seg(lt, V(.5), V(.8))), yr = Math.round(lerp(1986, 2061, k)); card(x + 28, PY + 350, w - 56, 300, '#1b1d4a', C_SUN);
+  txt('📅 지난번 1986년', x + w / 2, PY + 420, 32, '#c7d2fe', 800, 'center'); stroked(yr + '년', x + w / 2, PY + 550, 100, k >= 1 ? C_Y : '#fff', 'center', 0);
+  C.globalAlpha = ease(seg(lt, V(.85), V(.95))); txt('다음에 올 해!', x + w / 2, PY + 620, 32, '#86efac', 900, 'center'); C.globalAlpha = 1;
+}
+function sideT1(x, w, lt, V) {
+  sideTitle('🗂 자료 모으기', x, ease(lt / .6));
+  let n = 0; for (let i = 0; i < 6; i++) if (lt > V(.12 + i * .1)) n++;
+  card(x + 28, PY + 170, w - 56, 260, '#1b1d4a', n === 6 ? '#4ade80' : null); txt('찾은 천체 종류', x + w / 2, PY + 240, 34, '#c7d2fe', 800, 'center'); stroked(n + ' / 6', x + w / 2, PY + 370, 110, n === 6 ? '#86efac' : C_Y, 'center', 0);
+  card(x + 28, PY + 470, w - 56, 120); txt('📚 자료 출처 예', x + w / 2, PY + 518, 28, '#fde68a', 800, 'center'); txt('한국천문연구원 천문학습관', x + w / 2, PY + 566, 28, '#fff', 800, 'center');
+  txt('교과서 228~229쪽 디지털 탐구', x + w / 2, PY + PH - 34, 24, '#94a3b8', 700, 'center');
+}
+function sideQ1(x, w, lt, V) {
+  sideTitle('🤔 생각 열기 ①의 답', x, ease(lt / .6));
+  const E = [['☀️', '태양'], ['🌍', '행성'], ['⚪', '왜소 행성'], ['🪨', '소행성'], ['☄️', '혜성'], ['🌙', '위성']];
+  E.forEach(([e, n], i) => { const a = pop(lt, V(.62) + i * .15); if (a <= 0) return; const cx = x + 130 + (i % 2) * 280, cy = PY + 230 + Math.floor(i / 2) * 150; popAt(a, cx, cy, () => { card(-120, -55, 240, 110, '#1f6f4a', '#4ade80'); emo(e, -70, 22, 54); txt(n, 30, 14, n.length > 3 ? 28 : 34, '#fff', 900, 'center'); }); });
+  C.globalAlpha = ease(seg(lt, V(.9), V(.98))); txt('태양계 구성 천체 6종류!', x + w / 2, PY + PH - 40, 34, C_Y, 900, 'center'); C.globalAlpha = 1;
+}
+function sideTemp(x, w, lt, V) {
+  sideTitle('🌡 표면 온도 비교', x, ease(lt / .6));
+  const M = [['수성', '대기 거의 없음', '#a7a3a0', .62, V(.05)], ['금성', '두꺼운 이산화 탄소 대기', '#e9c77c', .92, V(.5)]];
+  const gy = PY + 620; M.forEach(([n, d, col, hgt, at], i) => { const k = ease(seg(lt, at, at + 1.2)), bx = x + 110 + i * 240;
+    rr(bx, gy - 380, 90, 380, 45); C.fillStyle = '#0f1338'; C.fill(); rr(bx, gy - 380 * hgt * k, 90, 380 * hgt * k, 45); const g = C.createLinearGradient(0, gy, 0, gy - 380); g.addColorStop(0, '#f59e0b'); g.addColorStop(1, '#ef4444'); C.fillStyle = g; C.fill();
+    txt(n, bx + 45, gy + 50, 36, col, 900, 'center'); C.globalAlpha = k; txt(d, bx + 45, gy + 92, 21, '#cbd5e1', 700, 'center'); C.globalAlpha = 1; });
+  if (lt > V(.6)) { C.globalAlpha = ease(seg(lt, V(.6), V(.7))); txt('🔥 온실 효과', x + w - 60, PY + 220, 32, '#fca5a5', 900, 'right'); C.globalAlpha = 1; }
+  txt('그래프 높이는 비교용', x + w / 2, PY + PH - 20, 20, '#94a3b8', 700, 'center');
+}
+function sideSteps(x, w, lt, V, it) {
+  sideTitle('🔭 관측 순서', x, ease(lt / .6));
+  const S = ['📱 앱으로 위치 조사', '🔭 망원경 설치', '🎯 파인더 맞추기', '🔍 초점 맞추기', '📷 접안렌즈로 촬영'], [a, b] = it.def.step;
+  const cur = a + (lt > V(b === 3 ? .5 : .55) ? 1 : 0);
+  S.forEach((s, i) => { const done = i < cur || (i === cur && lt > V(.9)), on = i === cur; const y = PY + 160 + i * 112; C.globalAlpha = on || done ? 1 : .45;
+    card(x + 28, y, w - 56, 96, on ? '#262c66' : done ? '#14532d' : '#171c45', on ? C_Y : done ? '#4ade80' : null); txt(s, x + 60, y + 62, 32, '#fff', 900); if (done) emo('✅', x + w - 80, y + 66, 38); C.globalAlpha = 1; });
+}
+function sideSafety(x, w, lt, V) {
+  sideTitle('📒 관측 일지 · 안전', x, ease(lt / .6));
+  const L1 = [['🌓', '달은 반달일 때 관측!', V(.05)], ['🟠', '목성: 줄무늬 + 위성', V(.45)], ['🪐', '토성: 뚜렷한 고리', V(.7)]];
+  L1.forEach(([e, s, at], i) => { const a = ease(seg(lt, at, at + .5)); C.globalAlpha = a; const y = PY + 160 + i * 110; card(x + 28, y, w - 56, 94); emo(e, x + 80, y + 64, 44); txt(s, x + 130, y + 60, 31, '#fff', 900); C.globalAlpha = 1; });
+  card(x + 28, PY + 510, w - 56, 210, '#1b1d4a', '#f59e0b'); txt('⚠️ 안전하게 관측해요', x + 56, PY + 560, 30, '#fde68a', 900);
+  ['보호자와 함께, 늦지 않게', '밤에는 조심히 움직이기', '주위가 트인 곳에 설치'].forEach((s, i) => txt('• ' + s, x + 60, PY + 610 + i * 40, 26, '#e0e7ff', 800));
+}
+function sideGraphs(x, w, lt, V) {
+  sideTitle('📊 세 그래프 비교', x, ease(lt / .6));
+  const G = [['🌙 위성 수', V(0)], ['📏 반지름', V(.3)], ['⚖️ 질량', V(.55)]];
+  G.forEach(([n, at], i) => { const on = lt >= at && (i === 2 || lt < G[i + 1][1]), done = lt >= at; const y = PY + 170 + i * 130; C.globalAlpha = done ? 1 : .45; card(x + 28, y, w - 56, 104, on ? '#262c66' : '#1a1f4a', on ? C_Y : null); txt(n, x + 60, y + 66, 38, '#fff', 900); C.globalAlpha = 1; });
+  const a = ease(seg(lt, V(.75), V(.85))); C.globalAlpha = a; card(x + 28, PY + 570, w - 56, 140, '#3b1a1a', '#f87171'); txt('오른쪽 네 행성만', x + w / 2, PY + 625, 34, '#fff', 900, 'center'); txt('막대가 확 커져요!', x + w / 2, PY + 680, 34, C_Y, 900, 'center'); C.globalAlpha = 1;
+}
+function sideMass(x, w, lt, V) {
+  sideTitle('⚖️ 질량 비교 (지구=1)', x, ease(lt / .6));
+  card(x + 28, PY + 170, w - 56, 150); txt('🌍 지구', x + 60, PY + 260, 40, '#93c5fd', 900); stroked('1', x + w - 70, PY + 270, 70, '#fff', 'right', 0);
+  const k = ease(seg(lt, V(.7), V(.92))); card(x + 28, PY + 350, w - 56, 300, '#1b1d4a', C_JOV); txt('🟠 목성', x + 60, PY + 420, 40, '#fdba74', 900);
+  stroked('약 ' + Math.round(lerp(1, 318, k)) , x + w / 2, PY + 560, 110, k >= 1 ? C_Y : '#fff', 'center', 0); txt('배', x + w - 70, PY + 560, 44, '#fff', 900, 'right');
+  C.globalAlpha = ease(seg(lt, V(.92), V(.98))); txt('≈ 지구의 300배!', x + w / 2, PY + 625, 32, C_Y, 900, 'center'); C.globalAlpha = 1;
+}
+function sideLand(x, w, lt, V) {
+  sideTitle('🚀 착륙 기록표', x, ease(lt / .6));
+  const R = [['수성', '🛬 성공', '암석', '지구형', V(.3), '#86efac'], ['토성', '💨 실패', '기체', '목성형', V(.62), '#fca5a5']];
+  txt('행성     착륙      표면     집단', x + 56, PY + 200, 26, '#a5b4d8', 800);
+  R.forEach(([n, a, s, g, at, col], i) => { const y = PY + 230 + i * 130, k = ease(seg(lt, at, at + .5)); card(x + 28, y, w - 56, 110, '#1d2357', k > 0 ? col : null); txt(n, x + 56, y + 68, 36, '#fff', 900); C.globalAlpha = k; txt(a, x + 190, y + 68, 32, col, 900); txt(s, x + 380, y + 68, 32, '#fff', 900); txt(g, x + 480, y + 68, 28, '#e0e7ff', 800); C.globalAlpha = 1; });
+  const a = ease(seg(lt, V(.75), V(.85))); C.globalAlpha = a; card(x + 28, PY + 540, w - 56, 170, '#12351f', '#4ade80'); txt('표면이 암석이면 착륙 ⭕', x + w / 2, PY + 605, 32, '#fff', 900, 'center'); txt('표면이 기체면 착륙 ❌', x + w / 2, PY + 665, 32, C_Y, 900, 'center'); C.globalAlpha = 1;
+}
+
+// ───────── 전체 화면 장면 ─────────
+async function cardScene(it, t) {
+  starBg(t); const lt = t - it.t, c = it.chap;
+  const a = ease(lt / .5), out = lt > it.dur - .35 ? (it.dur - lt) / .35 : 1;
+  C.save(); C.globalAlpha = clamp(out, 0, 1);
+  const g = C.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(30,41,120,.95)'); g.addColorStop(1, 'rgba(180,90,20,.92)');
+  C.fillStyle = g; C.fillRect(0, 330, W * a, 420);
+  await orbitSystem(1580, 540, 1.05 * a + .01, t * 3 + 10, { belt: false });
+  txt(c.num, 200, 650, 270, 'rgba(255,255,255,.13)', 900);
+  txt('CHAPTER ' + c.num, 300 + (1 - a) * -80, 470, 40, '#fde68a', 900);
+  stroked(c.title, 300 + (1 - back(lt / .6)) * 120, 590, c.title.length > 14 ? 70 : c.title.length > 11 ? 80 : 96, '#fff', 'left', 0);
+  if (c.sub) txt(c.sub, 304, 672, 38, '#bbf7d0', 800);
+  C.restore(); topBar(it, t); credit();
+}
+async function fullScene(it, t) {
+  const k = it.def.full, lt = t - it.t, vt = it.vt - it.t, vd = it.vd, V = f => vt + f * vd; starBg(t); topBar(it, t);
+  const F = { title: drawTitle, question: drawQuestion, cmp: drawCmp, summary: drawSummary, quiz: drawQuiz, more: drawMore, outro: drawOutro }[k];
+  await F(lt, V, it, t);
+  credit();
+}
+async function drawTitle(lt, V, it, t) {
+  // 해 질 녘 서쪽 하늘의 샛별 → 줌아웃 → 태양계 궤도
+  const k = ease(seg(lt, 2.4, 4.6));
+  if (k < 1) { C.globalAlpha = 1 - k; const g = C.createLinearGradient(0, 300, 0, H); g.addColorStop(0, 'rgba(255,140,60,0)'); g.addColorStop(1, 'rgba(255,120,60,.55)'); C.fillStyle = g; C.fillRect(0, 300, W, H);
+    C.fillStyle = '#05060f'; C.beginPath(); C.moveTo(0, H); C.lineTo(0, 900); C.quadraticCurveTo(600, 840, 1100, 910); C.quadraticCurveTo(1500, 960, W, 880); C.lineTo(W, H); C.fill();
+    const sx = 1450, sy = 420, p = .7 + .3 * Math.sin(t * 4); const sg = C.createRadialGradient(sx, sy, 0, sx, sy, 60 * p); sg.addColorStop(0, '#fffbe6'); sg.addColorStop(.3, 'rgba(255,240,180,.8)'); sg.addColorStop(1, 'rgba(255,240,180,0)'); C.fillStyle = sg; C.beginPath(); C.arc(sx, sy, 60 * p, 0, 7); C.fill();
+    if (lt > .8) { C.globalAlpha = (1 - k) * ease(seg(lt, .8, 1.2)); pill('🌟 샛별?', sx, sy - 100, 40, '#0b1020', C_Y); } C.globalAlpha = 1; }
+  if (k > 0) { C.globalAlpha = k; await orbitSystem(1300, 560, lerp(3, 1.9, k), t * 2, {}); C.globalAlpha = 1; }
+  const b = ease((lt - 1.4) / .7); C.globalAlpha = b;
+  txt('중1 과학 · Ⅶ. 태양계', 110, 280, 38, '#fde68a', 800);
+  stroked('태양계', 104 - (1 - b) * 60, 410, 120, '#fff', 'left', 0);
+  stroked('구성 천체', 104 - (1 - b) * 60, 545, 120, C_Y, 'left', 0);
+  C.globalAlpha = ease((lt - 2.2) / .6);
+  rr(110, 610, 560, 78, 39); C.fillStyle = '#16a34a'; C.fill(); txt('🧪 가상실험실로 직접 실험!', 390, 662, 34, '#fff', 900, 'center');
+  txt('교과서 228~235쪽', 116, 750, 30, '#a5b4d8', 700);
+  C.globalAlpha = 1;
+}
+async function drawQuestion(lt, V, it, t) {
+  txt('🤔 생각 열기', 960, 200, 56, '#fde68a', 900, 'center');
+  const Q = [['태양계에는', '어떤 천체가 있을까?', V(.06)], ['화성은 지구와 목성 중', '누구와 비슷할까?', V(.3)]];
+  for (let i = 0; i < 2; i++) { const [l1, l2, at] = Q[i], cx = 520 + i * 880, cy = 540, a = pop(lt, at); if (a <= 0) continue;
+    C.save(); C.globalAlpha = clamp(a, 0, 1); C.translate(cx, cy); const s = clamp(a, 0, 1.1); C.scale(s, s);
+    rr(-400, -280, 800, 560, 36); C.fillStyle = '#1b2058'; C.fill(); C.strokeStyle = 'rgba(255,255,255,.25)'; C.lineWidth = 3; C.stroke();
+    txt('Q' + (i + 1), -350, -200, 44, '#a5b4fc', 900); txt(l1, 0, -190, 42, '#fff', 900, 'center'); stroked(l2, 0, -120, 52, C_Y, 'center', 0);
+    if (i === 0) { await sunAt(-250, 60, 50, t); await planet('지구', -80, 60, 34); C.fillStyle = '#e5e5e5'; C.beginPath(); C.arc(-30, 20, 10, 0, 7); C.fill(); asteroid(60, 70, 28, t, 2); emo('☄️', 170, 90, 70); emo('❓', 300, 90, 80); }
+    else { const sw = Math.sin(t * 3) * 120; await planet('지구', -270, 70, 60); await planet('목성', 270, 70, 100); await planet('화성', sw, 70, 34); txt('🌍 지구 쪽?', -270, 210, 32, '#93c5fd', 900, 'center'); txt('🟠 목성 쪽?', 270, 210, 32, '#fdba74', 900, 'center'); }
+    C.restore();
+    const nxt = Q[i + 1] ? Q[i + 1][2] : V(.86); if (lt > at && lt < nxt) { C.save(); C.strokeStyle = C_Y; C.lineWidth = 6; C.setLineDash([18, 10]); C.lineDashOffset = -lt * 60; rr(cx - 412, cy - 292, 824, 584, 42); C.stroke(); C.restore(); } }
+  C.globalAlpha = ease((lt - V(.86)) / .4); txt('영상 속에서 답을 찾아봐요!', 960, 900, 40, '#a7f3d0', 800, 'center'); C.globalAlpha = 1;
+}
+async function drawCmp(lt, V, it, t) {
+  panel(60, 120, 1800, 770);
+  txt('📋 지구형 행성 vs 목성형 행성', 960, 196, 50, C_Y, 900, 'center');
+  const rows = [['', '🔵 지구형 행성', '🟠 목성형 행성'], ['질량', '작다', '크다'], ['반지름', '작다', '크다'], ['고리', '없다', '있다'], ['위성 수', '없거나 적다', '많다'], ['표면', '암석', '기체']];
+  rows.forEach((r, i) => { const at = i ? V(.0 + (i - 1) * .1) + .3 : 0, a = ease((lt - at) / .45); if (a <= 0) return; C.globalAlpha = a; const y = 220 + i * 92, dx = (1 - a) * 40;
+    if (i) { rr(120, y, 1680, 80, 20); C.fillStyle = i % 2 ? '#1b2050' : '#20265c'; C.fill(); if (i === 5 && lt > V(.5)) { C.strokeStyle = C_Y; C.lineWidth = 5; C.stroke(); } }
+    if (i === 0) { txt(r[1], 820 + dx, y + 64, 44, '#93c5fd', 900, 'center'); txt(r[2], 1440 + dx, y + 64, 44, '#fdba74', 900, 'center'); txt('수성·금성·지구·화성', 820, y + 104, 24, '#a5b4d8', 700, 'center'); txt('목성·토성·천왕성·해왕성', 1440, y + 104, 24, '#a5b4d8', 700, 'center'); }
+    else { txt(r[0], 200 + dx, y + 54, 38, '#c7d2fe', 900); txt(r[1], 820 + dx, y + 54, 40, '#dbeafe', 900, 'center'); txt(r[2], 1440 + dx, y + 54, 40, '#ffedd5', 900, 'center'); }
+    C.globalAlpha = 1; });
+  if (lt > V(.68)) { const p = ease(seg(lt, V(.68), V(.8))); const x = lerp(1440, 820, p), y = 820 - Math.sin(p * Math.PI) * 80; await planet('화성', x, y, 30); if (p >= 1) pill('✔ 두 번째 질문의 답! 화성은 지구 쪽', 1300, 822, 32, '#052e16', '#86efac'); }
+}
+async function drawSummary(lt, V, it, t) {
+  panel(60, 120, 1800, 770);
+  txt('📝 한눈에 정리', 960, 196, 54, C_Y, 900, 'center');
+  const E = [['☀️', '태양', '스스로 빛을 냄'], ['🪐', '행성', '둥글고 큰 8개'], ['⚪', '왜소 행성', '둥글지만 작음'], ['🪨', '소행성', '불규칙한 모양'], ['☄️', '혜성', '태양 반대쪽 꼬리'], ['🌙', '위성', '행성 주위 공전']];
+  E.forEach(([e, n, d], i) => { const a = ease((lt - V(.02 + i * .08)) / .45); if (a <= 0) return; C.globalAlpha = a; const x = 120 + (i % 2) * 520, y = 250 + Math.floor(i / 2) * 150;
+    rr(x + (1 - a) * 40, y, 490, 130, 24); C.fillStyle = '#1e2350'; C.fill(); emo(e, x + 70, y + 88, 60); txt(n, x + 140, y + 58, 38, '#fff', 900); txt(d, x + 140, y + 104, 28, i === 4 ? C_Y : '#c7d2fe', 800); C.globalAlpha = 1; });
+  const b = ease((lt - V(.6)) / .5); if (b > 0) { C.globalAlpha = b; rr(1200, 250, 600, 580, 30); C.fillStyle = '#1e2350'; C.fill(); txt('행성 분류', 1500, 320, 44, C_Y, 900, 'center');
+    rr(1240, 360, 520, 200, 24); C.fillStyle = '#1e3a8a'; C.fill(); txt('🔵 지구형 행성', 1500, 420, 38, '#fff', 900, 'center'); txt('작다 · 가볍다 · 암석', 1500, 480, 30, '#dbeafe', 800, 'center'); txt('수성 금성 지구 화성', 1500, 530, 26, '#93c5fd', 700, 'center');
+    rr(1240, 590, 520, 200, 24); C.fillStyle = '#7c2d12'; C.fill(); txt('🟠 목성형 행성', 1500, 650, 38, '#fff', 900, 'center'); txt('크다 · 무겁다 · 기체 · 고리', 1500, 710, 30, '#ffedd5', 800, 'center'); txt('목성 토성 천왕성 해왕성', 1500, 760, 26, '#fdba74', 700, 'center'); C.globalAlpha = 1; }
+}
+async function drawQuiz(lt, V, it, t) {
+  panel(60, 130, 1800, 750);
+  const qi = it.def.q, Q = [
+    ['혜성의 꼬리는 어느 쪽을 향할까?', ['① 움직이는 방향의 뒤쪽', '② 태양 반대쪽'], 1, '항상 태양 반대쪽!', .42],
+    ['태양계에서 스스로 빛을 내는 천체는?', ['① 태양', '② 지구', '③ 달', '④ 금성'], 0, '태양뿐! 금성은 햇빛 반사', .4],
+    ['공전하고 둥글지만 행성보다 작은 천체는?', ['① 왜소 행성', '② 소행성', '③ 위성', '④ 혜성'], 0, '왜소 행성 (예: 명왕성)', .55]][qi];
+  const [q, opts, ans, ex, af] = Q, at = V(af);
+  txt('🎯 퀴즈 ' + (qi + 1), 960, 210, 50, C_Y, 900, 'center'); txt(q, 960, 290, 50, '#fff', 900, 'center');
+  if (qi === 0) { const r = { x: 160, y: 340, s: 1.55 }; await drawComet(r, lt > at ? 200 : 140, t, { tailArrow: lt > at, vel: true }); }
+  const ox = qi === 0 ? 1180 : 960;
+  opts.forEach((o, i) => { const a = pop(lt, .3 + i * .15); if (a <= 0) return; const y = 380 + i * (qi === 0 ? 160 : 110), cx = ox + (qi === 0 ? 320 : 0), w = qi === 0 ? 600 : 760, ok = lt > at && i === ans, no = lt > at && i !== ans;
+    popAt(a, cx, y + 40, () => { rr(-w / 2, -44, w, 88, 44); C.fillStyle = ok ? '#15803d' : no ? '#1a1f4a' : '#262c66'; C.fill(); C.strokeStyle = ok ? '#86efac' : 'rgba(255,255,255,.3)'; C.lineWidth = 3; C.stroke(); txt(o, 0, 14, 38, no ? '#64748b' : '#fff', 900, 'center'); }); });
+  const tk = clamp((lt - (at - 3)) / 3, 0, 1); if (tk > 0 && tk < 1) { C.strokeStyle = C_Y; C.lineWidth = 12; C.beginPath(); C.arc(1740, 210, 44, -Math.PI / 2, -Math.PI / 2 + tk * 6.283); C.stroke(); txt(String(3 - Math.floor(tk * 3)), 1740, 228, 48, C_Y, 900, 'center'); }
+  if (lt > at) { const b = back((lt - at) / .45); popAt(b, 960, 820, () => pill('✔ ' + ex, 0, 0, 40, '#052e16', '#86efac')); }
+}
+async function drawMore(lt, V, it, t) {
+  txt('가상실험실에서 직접 해 봐요', 960, 200, 56, '#fff', 900, 'center');
+  const N = ['☄️ 혜성 움직이기', '🔭 망원경 관측', '🧺 행성 분류', '🚀 착륙 미션'], at = [.05, .25, .45, .65].map(V);
+  let cur = 0; at.forEach((a, i) => { if (lt >= a) cur = i; });
+  C.save(); C.translate(700, 560); C.rotate(-.03); C.shadowColor = 'rgba(0,0,0,.6)'; C.shadowBlur = 40; rr(-520, -320, 1040, 640, 44); C.fillStyle = '#0a0f1e'; C.fill(); C.shadowBlur = 0;
+  rr(-490, -290, 980, 580, 20); C.fillStyle = '#070a24'; C.fill(); C.save(); rr(-490, -290, 980, 580, 20); C.clip();
+  const k = ease(seg(lt, at[cur], at[cur] + .4)); C.globalAlpha = k; C.translate((1 - k) * 80, 0);
+  if (cur === 0) await drawComet({ x: -470, y: -260, s: 1.8 }, (lt * 40) % 360, t, { tailArrow: true });
+  else if (cur === 1) { C.fillStyle = '#000'; C.beginPath(); C.arc(0, 0, 260, 0, 7); C.fill(); LW.drawTarget(C, 'sat', 0, 0, 230, 0, 1); C.strokeStyle = '#ffcc3d'; C.lineWidth = 8; C.beginPath(); C.arc(0, 0, 260, 0, 7); C.stroke(); }
+  else if (cur === 2) { const img = await labSvg('t3m', `T3.m='m';drawT3();$('t3fig').innerHTML`, 520, 290); C.drawImage(img, -460, -255, 920, 513); }
+  else landScene(-470, -270, 940, 540, '토성', seg(lt, at[3], at[3] + 2.5), t);
+  C.restore(); C.restore();
+  N.forEach((n, i) => { const on = i === cur, y = 330 + i * 130; rr(1330, y, 520, 100, 50); C.fillStyle = on ? '#16a34a' : '#1d2357'; C.fill(); txt(n, 1590, y + 64, 36, on ? '#fff' : '#a5b4d8', 900, 'center'); });
+  C.globalAlpha = ease(seg(lt, V(.75), V(.85))); txt('🏷 스티커 3판 · 실생활 카드 8장 · 퀴즈 10문제!', 1590, 900, 28, '#fde68a', 800, 'center'); C.globalAlpha = 1;
+}
+async function drawOutro(lt, V, it, t) {
+  await orbitSystem(960, 330, .95, t * 3, {});
+  stroked('지금 바로 실험해 봐요!', 960, 600, 84, C_Y, 'center', 0);
+  const b = ease((lt - .6) / .6); C.globalAlpha = b;
+  rr(160, 650, 1600, 110, 55); C.fillStyle = '#121638'; C.fill(); C.strokeStyle = '#facc15'; C.lineWidth = 4; C.stroke();
+  txt(URL_LAB, 960, 722, 42, '#fef9c3', 800, 'center', MONO);
+  C.globalAlpha = ease((lt - 1.4) / .6);
+  txt('👇 더보기란 주소를 눌러 보세요', 960, 830, 50, '#a7f3d0', 900, 'center');
+  txt('Made by Lee Jae Kwang', 960, 900, 34, '#c7d2fe', 800, 'center');
+  C.globalAlpha = 1;
+  const fo = clamp((t - (TOTAL - 0.9)) / 0.9, 0, 1); if (fo > 0) { C.fillStyle = `rgba(0,0,0,${fo})`; C.fillRect(0, 0, W, H); }
+}
+
+// ───────── 타임라인 ─────────
+let SCN = null, ITEMS = [], TOTAL = 0, EV = [], OV = [], AUD = {};
+const CARD = 2.0, PAD0 = 0.3, PAD1 = 0.42;
+function buildTimeline() {
+  let t = 0; ITEMS = []; EV = []; OV = [];
+  let chap = null;
+  for (const sc of SCN.scenes) {
+    if (sc.chapter) { chap = sc.chapter; ITEMS.push({ type: 'card', t, dur: CARD, chap }); EV.push({ t, fn: () => { }, sfx: 'whoosh' }); t += CARD; }
+    const lead = sc.key === 'title' ? 2.4 : PAD0;
+    const vd = AUD[sc.key].duration;
+    const hold = { outro: 2.8, quiz1: 1.0, quiz2: 1.0, quiz3: 1.0, landing: .8, t1_answer: .6 }[sc.key] || PAD1;
+    const dur = lead + vd + hold;
+    const def = DEF[sc.key] || {};
+    const it = { type: 'scene', t, dur, sc, def, chap, vt: t + lead, vd };
+    ITEMS.push(it);
+    const fr = def.fig ? figRect(def.fig) : { x: 0, y: 0, s: 1 };
+    const fx = x => fr.x + x * fr.s, fy = y => fr.y + y * fr.s;
+    const t0 = t;
+    const S = {
+      dur, v: f => lead + f * vd,
+      ev: (r, fn, sfx) => EV.push({ t: t0 + r, fn, sfx }),
+      tapF: (r, x, y) => { OV.push({ type: 'tap', t0: t0 + r, d: .7, x: fx(x), y: fy(y) }); },
+      callF: (r, d, text, x, y, color) => OV.push({ type: 'call', t0: t0 + r, d, text, x: fx(x), y: fy(y), color }),
+      spot: (r, d, rect) => OV.push({ type: 'spot', t0: t0 + r, d, rect }),
+      ring: (r, d, x, y, rad = 44) => { OV.push({ type: 'ring', t0: t0 + r, d, x: fx(x), y: fy(y), rr: rad * fr.s }); EV.push({ t: t0 + r, fn: () => { }, sfx: 'ding' }); }
+    };
+    if (def.ev) def.ev(S);
+    t += dur;
+  }
+  TOTAL = t + 0.4;
+  EV.sort((a, b) => a.t - b.t);
+}
+let lastT = -1; function resetLab() { }
+
+// ───────── 공통 틀 ─────────
+function topBar(it, t) {
+  C.fillStyle = 'rgba(6,8,28,.8)'; C.fillRect(0, 0, W, 92);
+  rr(28, 18, 56, 56, 16); const g = C.createLinearGradient(28, 18, 84, 74); g.addColorStop(0, '#f59e0b'); g.addColorStop(1, '#4b5cf0'); C.fillStyle = g; C.fill();
+  emo('🪐', 56, 60, 32);
+  txt('태양계 구성 천체', 100, 56, 30, '#fff', 900);
+  txt('중1 과학 · Ⅶ. 태양계', 100, 80, 17, '#a5b4d8', 700);
+  if (it.chap) { C.font = `900 26px ${FONT}`; const s = `${it.chap.num}  ${it.chap.title}`; const w = C.measureText(s).width + 50; rr(W - 40 - w, 22, w, 50, 25); C.fillStyle = '#2e1f4c'; C.fill(); C.strokeStyle = '#facc15'; C.lineWidth = 2; C.stroke(); txt(s, W - 40 - w / 2, 57, 26, '#fde68a', 900, 'center'); }
+  C.fillStyle = '#1e2448'; C.fillRect(0, 92, W, 6); const pg = C.createLinearGradient(0, 0, W, 0); pg.addColorStop(0, '#f59e0b'); pg.addColorStop(1, '#4b5cf0'); C.fillStyle = pg; C.fillRect(0, 92, W * clamp(t / TOTAL, 0, 1), 6);
+}
+function subtitle(it, t) {
+  const sc = it.sc; if (!sc) return;
+  const lt = t - it.vt; if (lt < -0.2 || lt > it.vd + 0.3) return;
+  const chunks = it.chunks || (it.chunks = splitChunks(sc.text));
+  const cur = chunkAt(chunks, lt, it.vd);
+  C.font = `800 44px ${FONT}`;
+  const lines = wrap(cur, 1500);
+  const h = lines.length * 58 + 34, w = Math.max(...lines.map(l => C.measureText(l).width)) + 80;
+  const y0 = H - 30 - h;
+  rr(W / 2 - w / 2, y0, w, h, 26); C.fillStyle = 'rgba(6,8,24,.9)'; C.fill(); C.strokeStyle = 'rgba(250,204,21,.6)'; C.lineWidth = 2; C.stroke();
+  lines.forEach((l, i) => { txt(l, W / 2, y0 + 58 + i * 58, 44, '#fff', 800, 'center'); });
+}
+function credit() { txt('Made by Lee Jae Kwang', W - 36, H - 12, 18, 'rgba(200,210,240,.5)', 700, 'right'); }
+function photons(x1, y1, x2, y2, t, col, n = 4) {
+  for (let i = 0; i < n; i++) { const k = ((t * .9 + i / n) % 1), x = lerp(x1, x2, k), y = lerp(y1, y2, k);
+    const g = C.createRadialGradient(x, y, 0, x, y, 16); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); C.fillStyle = g; C.beginPath(); C.arc(x, y, 16, 0, 7); C.fill(); C.fillStyle = '#fff'; C.beginPath(); C.arc(x, y, 4, 0, 7); C.fill(); }
+}
+function sparkle(x, y, k, col = C_SUN, n = 10, R = 90) {
+  if (k <= 0 || k >= 1) return; C.save(); C.globalAlpha = 1 - k;
+  for (let i = 0; i < n; i++) { const a = i / n * 6.283, r = R * ease(k); C.fillStyle = i % 2 ? '#fff' : col; C.beginPath(); C.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, 7 * (1 - k) + 2, 0, 7); C.fill(); }
+  C.restore();
+}
+// ───────── 한 프레임 ─────────
+function itemAt(t) { let it = ITEMS[0]; for (const x of ITEMS) if (x.t <= t) it = x; return it; }
+async function render(t) {
+  const it = itemAt(t);
+  if (it.type === 'card') { await cardScene(it, t); return; }
+  const lt = t - it.t, V = f => (it.vt - it.t) + f * it.vd;
+  if (it.def.full) { await fullScene(it, t); drawOverlays(t); subtitle(it, t); }
+  else { starBg(t); topBar(it, t); spacePanel(PX, PY, PW, PH, it.def.light); const r = figRect(it.def.fig); C.save(); rr(PX, PY, PW, PH, 24); C.clip(); await it.def.draw(r, lt, V, it, t); C.restore(); drawSide(it, t); drawOverlays(t); subtitle(it, t); credit(); }
+  if (lt < .25 && it.sc.key !== 'title') { C.fillStyle = `rgba(8,10,30,${1 - lt / .25})`; C.fillRect(0, 0, W, H); }
+}
+window.snapTo = async t => { await window.ready; await render(t); };
+const MUSIC = { bpm: 100, chords: [[48, [60, 64, 67, 72]], [45, [57, 60, 64, 69]], [41, [57, 60, 65, 69]], [43, [55, 59, 62, 67]]] };
+// ───────── 썸네일 ─────────
+window.thumb = async () => {
+  await window.ready;
+  const tc = document.createElement('canvas'); tc.width = 1280; tc.height = 720; const g = tc.getContext('2d');
+  const bgG = g.createLinearGradient(0, 0, 1280, 720); bgG.addColorStop(0, '#6d28d9'); bgG.addColorStop(.6, '#c026d3'); bgG.addColorStop(1, '#f472b6'); g.fillStyle = bgG; g.fillRect(0, 0, 1280, 720);
+  g.save(); g.translate(950, 400); for (let i = 0; i < 24; i++) { g.rotate(Math.PI * 2 / 24); g.fillStyle = i % 2 ? 'rgba(255,255,255,.09)' : 'rgba(255,255,255,0)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(1200, -140); g.lineTo(1200, 140); g.fill(); } g.restore();
+  g.save(); g.translate(930, 420); g.rotate(.07); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 40;
+  g.beginPath(); g.roundRect(-330, -235, 660, 470, 40); g.fillStyle = '#0a0f1e'; g.fill(); g.shadowBlur = 0;
+  g.save(); g.beginPath(); g.roundRect(-305, -210, 610, 420, 18); g.clip(); g.fillStyle = '#070a24'; g.fillRect(-305, -210, 610, 420);
+  const oc = C; setCtx(g); await orbitSystem(0, 0, 1.15, 37, { pscale: 1.5 }); const sx = 175, sy = -120; const vg = g.createRadialGradient(sx, sy, 0, sx, sy, 80); vg.addColorStop(0, 'rgba(255,240,180,.7)'); vg.addColorStop(1, 'rgba(255,240,180,0)'); g.fillStyle = vg; g.beginPath(); g.arc(sx, sy, 80, 0, 7); g.fill(); await planet('금성', sx, sy, 34); pill('🌟 샛별 = 금성', sx - 10, sy + 72, 26, '#1c1917', '#fde047'); setCtx(oc);
+  g.restore(); g.restore();
+  const T = (s, x, y, size, color, sw = 14) => { g.font = `900 ${size}px ${FONT}`; g.lineJoin = 'round'; g.lineWidth = sw; g.strokeStyle = '#1a0533'; g.strokeText(s, x, y); g.fillStyle = color; g.fillText(s, x, y); };
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  T('샛별은', 46, 260, 100, '#fff'); T('별이 아니다?!', 46, 390, 96, '#fde047');
+  g.fillStyle = '#facc15'; g.beginPath(); g.moveTo(0, 0); g.lineTo(560, 0); g.lineTo(510, 78); g.lineTo(0, 78); g.fill(); g.font = `900 38px ${FONT}`; g.fillStyle = '#1c1917'; g.fillText('중1 과학 · 태양계', 30, 52);
+  g.beginPath(); g.roundRect(50, 470, 470, 92, 46); g.fillStyle = '#16a34a'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke();
+  g.font = `900 46px ${FONT}`; g.fillStyle = '#fff'; g.fillText('직접 실험해 봐!', 92, 533);
+  g.font = `120px ${EMO}`; g.fillText('🪐', 1110, 150); g.font = `86px ${EMO}`; g.fillText('👉', 540, 548);
+  g.font = `900 32px ${FONT}`; g.fillStyle = 'rgba(255,255,255,.95)'; g.fillText('태양계 구성 천체 가상실험실', 52, 640);
+  await fetch('/save?name=thumbnail.png', { method: 'POST', body: await new Promise(r => tc.toBlob(r, 'image/png')) });
+  const sc = document.createElement('canvas'); sc.width = 320; sc.height = 180; const sg = sc.getContext('2d'); sg.imageSmoothingQuality = 'high'; sg.drawImage(tc, 0, 0, 320, 180);
+  await fetch('/save?name=thumbnail_small.png', { method: 'POST', body: await new Promise(r => sc.toBlob(r, 'image/png')) });
+  return 'thumb saved';
+};
+// ───────── 준비 ─────────
+window.ready = (async () => {
+  SCN = await (await fetch(SCENES)).json();
+  const ac = new AudioContext({ sampleRate: 48000 });
+  for (const s of SCN.scenes) AUD[s.key] = await ac.decodeAudioData(await (await fetch(AUDIO_DIR + '/' + s.key + '.mp3')).arrayBuffer());
+  ac.close();
+  await prepSolarLab();
+  buildTimeline();
+  log('준비 완료 · 총 ' + TOTAL.toFixed(1) + '초 · 장면 ' + ITEMS.length);
+  return true;
+})().catch(e => { log('오류: ' + e.message); console.error(e); throw e; });
+</script>
+</body></html>
