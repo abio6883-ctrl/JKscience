@@ -50,7 +50,7 @@ ul.p{margin:6px 0;padding-left:20px}
 @media(max-width:480px){h1{font-size:26px}.f{grid-template-columns:minmax(0,1fr)}}
 .cut{display:block;max-width:100%;max-height:150px;border:1px solid var(--line);border-radius:6px;background:#fff}.cmp{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:2px 4px 10px}.cmp button{min-height:38px;padding:3px 14px;font-size:14px}.over{outline:4px dashed var(--apr);outline-offset:4px}progress{width:100%;height:10px;accent-color:var(--apr);margin-top:8px}
 #shots{margin-top:12px}.shot{margin:0 0 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft)}.shot .view{max-height:520px;overflow:auto;background:#fff}.shot .in{position:relative;width:100%}.shot.z .in{width:max(100%,var(--w))}.shot img{display:block;width:100%}
-.shot i{position:absolute;border:2px solid #d9722e;border-radius:6px;background:#f2a47722;pointer-events:none}.shot i b{position:absolute;left:-2px;top:-2px;background:#d9722e;color:#fff;font:700 13px/1 sans-serif;padding:4px 7px;border-radius:5px 0 5px 0}.shot figcaption{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;font-size:14px}.shot figcaption span{flex:1 1 120px}.shot button{min-height:38px;padding:3px 14px;font-size:14px}
+.shot i{position:absolute;border:2px solid #d9722e;border-radius:6px;background:#f2a47722;pointer-events:none}.shot i b{position:absolute;left:-2px;top:-2px;background:#d9722e;color:#fff;font:700 12px/1 sans-serif;padding:3px 6px;border-radius:5px 0 5px 0}@media(max-width:640px){.shot i b{font-size:10px;padding:1px 4px}}.shot figcaption{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;font-size:14px}.shot figcaption span{flex:1 1 100%}.shot button{min-height:38px;padding:3px 14px;font-size:14px}.shot.on{outline:3px solid var(--apr);outline-offset:1px}.shot .bad1{border-color:var(--apr)}.shot.pick .in{cursor:crosshair;touch-action:none}.shot.pick .in::after{content:'';position:absolute;inset:0;background:#0002;pointer-events:none}.shot u{position:absolute;border:3px dashed #d9722e;background:#fff6;pointer-events:none;z-index:2}.help{padding:4px 12px 12px;border-top:1px solid var(--line);font-size:15px}.help p{margin:8px 0}.help .one{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:end}.help .one label{font-size:13px}.help .one input{width:100%;min-width:0}@media(max-width:640px){.help .one{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.help .one label:first-child{grid-column:1/-1}}
 .lt{font-family:"Malgun Gothic","맑은 고딕",Dotum,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;color-scheme:light;--bg:#fff;--soft:#f1f4f6;--ink:#222;--sub:#555;--line:#c6c9c4;--link:#17598a;--aprbg:#fdeee2;--field:#fff;--bad:#b3290f;--ok:#d5efe3;background:#fff;color:#222}
 header.lt{padding:0;border-bottom:1px solid #c6c9c4}.tp{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;max-width:1400px;margin:auto;padding:12px 20px}header h1{display:flex;gap:10px;align-items:center;margin:0;font-size:29px;font-weight:900;color:#163f66;letter-spacing:-.04em}header h1 em{font-style:normal;color:#c9430f}
 .ti{display:flex;flex-wrap:wrap;gap:2px 0;font-size:15px;flex:1 1 260px}.ti span{padding:0 12px;border-left:1px solid #bbb}.ti b{color:#17598a}.safe{background:#3a7a0c;color:#fff;border-radius:3px;padding:5px 12px}
@@ -101,7 +101,7 @@ header.lt{padding:0;border-bottom:1px solid #c6c9c4}.tp{display:flex;flex-wrap:w
   <div id="shots" class="hide"></div>
   <div class="r"><button id="go">품목 만들기</button><label class="btn l file">캡처 사진 열기<input type="file" id="shot" accept="image/png,image/jpeg,image/webp,image/bmp" multiple></label><label class="btn l file">견적서 엑셀 열기<input type="file" id="quote" accept=".xls,.xlsx,.csv"></label><button class="l" id="clear">모두 지우기</button><button class="l" id="demo">예시 보기</button></div>
   <div id="say" role="status"></div><progress id="bar" max="1" value="0" class="hide" aria-label="글자 읽는 중"></progress>
-  <details><summary>사진 글자를 잘 못 읽을 때</summary><p class="n">사진은 상품 이름, 수량, 가격이 다 보이게 화면을 100% 이상으로 키워 캡처하면 잘 읽힙니다. 그래도 어려우면 캡처를 학교가 허용한 AI에 올리고 아래 부탁 글을 붙입니다. 나온 표를 위 칸에 붙여 넣습니다. 캡처에서 이름, 주소, 전화번호, 결제 정보는 먼저 잘라 냅니다.</p>
+  <details><summary>사진 글자를 잘 못 읽을 때</summary><p class="n">사진 아래의 <b>[이 사진 다시 인식]</b>을 누르면 그 사진만 다른 방법으로 다시 읽습니다. <b>[인식하지 못함]</b>을 누르면 남은 방법을 모두 써 보고, 표 부분만 골라 읽기와 직접 적기를 엽니다. 상품 이름, 수량, 가격이 다 보이게 화면을 100% 이상으로 키워 캡처하면 잘 읽힙니다. 그래도 어려우면 캡처를 학교가 허용한 AI에 올리고 아래 부탁 글을 붙입니다. 나온 표를 위 칸에 붙여 넣습니다. 캡처에서 이름, 주소, 전화번호, 결제 정보는 먼저 잘라 냅니다.</p>
    <textarea id="aiask" rows="7" readonly>첨부한 장바구니 그림을 품의용 표로 옮겨 주세요.
 - 열 순서: 품명, 규격, 단위, 수량, 단가, 금액
 - 단가는 할인된 가격으로 상품 1개의 값, 금액은 수량 × 단가
@@ -338,7 +338,7 @@ const bytes=s=>new TextEncoder().encode(s.replace(/\n/g,'\r\n')).length;
 if(typeof module!=='undefined')module.exports={parse,draft,hangul,tableRows,sumRows,htmlLines,bytes,splitName};
 
 // ───────── 캡처 사진에서 읽은 낱말(위치 포함)을 품목으로 묶는 부분 ─────────
-const fixText=s=>clean(s).replace(/([^\d\s]),(?=\S)/g,'$1, ').replace(/(\d),(?=\S)(?!\d{3}(?!\d))/g,'$1, ').replace(/(\d)[,.]\s+[,.]?(?=\d{3}(?!\d))/g,'$1,').replace(/(\d)\s+,(?=\d{3}(?!\d))/g,'$1,').replace(/(^|[^\d.,])(\d{1,3})[.](\d{3})(?=\s*(원|윈|웬|월|완|권|은|$))/g,'$1$2,$3')
+const fixText=s=>clean(clean(s).replace(/(\S) [|I] (?=[가-힣])/g,'$1 ')).replace(/([^\d\s]),(?=\S)/g,'$1, ').replace(/(\d),(?=\S)(?!\d{3}(?!\d))/g,'$1, ').replace(/(\d)[,.]\s+[,.]?(?=\d{3}(?!\d))/g,'$1,').replace(/(\d)\s+,(?=\d{3}(?!\d))/g,'$1,').replace(/(^|[^\d.,])(\d{1,3})[.](\d{3})(?=\s*(원|윈|웬|월|완|권|은|$))/g,'$1$2,$3')
   .replace(/(\d,\d{3})\s*(윈|웬|월|완|권|은)(?=\s|$)/g,'$1원').replace(/결\s*제\s*예\s*(상|정)\s*금\s*액/g,'결제예$1금액').replace(/상\s*품\s*가\s*격/g,'상품가격').replace(/배\s*송\s*비/g,'배송비').replace(/로[겟캣켄겠](?=\s?(배송|프레시|직구|와우|그로스|설치))/g,'로켓').replace(/, (\d{2,3})9(?=,|$)/g,', $1g');
 function segs(words,minConf){ // 같은 줄에서 가까이 붙은 낱말끼리 한 덩이로
   const L={};for(const w of words){(L[w.ln]=L[w.ln]||[]).push(w.c)} // 줄 전체가 또렷하면 흐린 낱말도 남김
@@ -351,19 +351,82 @@ const priceOf=s=>{const t=s.replace(/^[^\d가-힣A-Za-z]+/,'');let m=t.match(/^(
   m=t.match(/(?:^|[^\d,])(\d{1,3}(?:,\d{3})+)\s*원(?:\s*원)*$/);return m&&!/[가-힣A-Za-z]{2}/.test(t.replace(/원/g,' '))?num(m[1]):0};
 const BUTTON=/배송\s?조회|배송\s?취소|주문\s?취소|취소\s?신청|교환|반품|장바구니\s?담기|리뷰\s?(쓰기|작성)|^배송\s?(중|완료)|상품\s?준비|결제\s?완료|(오늘|내일|모레|새벽|\)|일)\s?도착$|^도착\s?(완료|예정)|구매하기|주문\s?상세/;
 const badge=t=>clean(t).replace(/^[^가-힣A-Za-z0-9\[(]*(판매자\s?로켓|로켓\s?(배송|프레시|직구|와우|그로스|설치)?|로겟|무료배송|와우)\s+(?=[가-힣A-Za-z0-9\[(])/,'');
-function sheetRows(words){ // 견적서처럼 칸이 있는 표: 머리글 아래에 놓인 글을 칸별로 모음
-  const W=words.filter(w=>clean(w.t)).map(w=>({...w,t:clean(w.t),yc:(w.y0+w.y1)/2,xc:(w.x0+w.x1)/2,h:w.y1-w.y0})).sort((a,b)=>a.yc-b.yc),L=[];
-  for(const w of W){const r=L.find(r=>Math.abs(r.yc-w.yc)<Math.min(r.h,w.h)*.5);r?r.w.push(w):L.push({yc:w.yc,h:w.h,w:[w]})}
-  let hi=-1,H=null;L.forEach((r,i)=>{r.w.sort((a,b)=>a.x0-b.x0);const keys=[];for(const w of r.w){const t=w.t.replace(/[\s*]/g,'');const k=Object.keys(HEAD).find(k=>HEAD[k].test(t));if(k&&!keys.some(q=>q.k===k))keys.push({k,w})}
-    const has=k=>keys.some(q=>q.k===k);if(hi<0&&keys.length>=3&&has('name')&&(has('qty')||has('price'))){hi=i;H=keys}});
-  if(hi<0)return null;const order=H.map(q=>q.k),aoa=[H.map(q=>q.w.t)],at=[];let pay=0;
-  for(const r of L)for(const w of [{t:r.w.map(x=>x.t).join(' ')}]){const m=w.t.match(/(견적가|견적\s?금액|합계\s?금액|총\s?금액|총\s?액|총\s?합계|합\s?계)[^\d]*?(?:[^\d,]|^)(\d{1,3}(?:,\d{3})+)/);if(m&&r!==L[hi])pay=num(m[2])}
-  for(const r of L.slice(hi+1)){const row=H.map(()=>'');for(const w of r.w){const n=/^[₩\\W]?\s*[\d,.]+\s*원?$/.test(w.t);let best=-1,sc=1e9;H.forEach((q,i)=>{const numeric=/no|qty|price|supply|tax|total/.test(q.k);if(n&&!numeric&&q.k!=='spec')return;if(!n&&numeric)return;const ov=Math.min(w.x1,q.w.x1)-Math.max(w.x0,q.w.x0),d=Math.abs(w.xc-q.w.xc)-(ov>0?Math.min(ov,40):0);if(d<sc){sc=d;best=i}});
-      if(best>=0)row[best]=clean(row[best]+' '+(n&&order[best]!=='spec'?w.t.replace(/^[₩\\W]\s*/,'').replace(/\./g,','):w.t))}
-    if(/^(합계|총계|소계|총액|이하\s?여백|비고)/.test(row.join('').replace(/\s/g,''))){const v=r.w.map(w=>w.t).filter(t=>/^[₩\\W]?\s*\d[\d,]*$/.test(t)).pop();if(v&&/^(합계|총계|총액)/.test(row.join('').replace(/\s/g,'')))pay=pay||num(v.replace(/^[₩\\W]\s*/,''));break}
-    if(row.some(Boolean)){aoa.push(row);at.push(r)}}
-  const items=[];aoa.slice(1).forEach((r,i)=>{const got=tableRows([aoa[0],r])[0];if(got){const b=at[i].w;items.push({...got,look:true,box:[Math.min(...H.map(q=>q.w.x0),...b.map(w=>w.x0)),at[i].yc-at[i].h*.9,Math.max(...H.map(q=>q.w.x1),...b.map(w=>w.x1)),at[i].yc+at[i].h*.9]})}});
-  return items.length?{items,goods:0,pay,kind:'shot',sheet:true,basis:'total',H:L[hi].h}:null}
+// ── 견적서처럼 칸이 있는 표 ──
+const KEY={no:'순번|번호|연번|no|nо',name:'품명|품목|품목명|상품명|물품명|제품명|내역|내용|상품정보|품명및규격|품목및규격|품명/규격|품명규격|상품명/옵션|건명|도서명|서명',spec:'규격|옵션|사양|모델명|모델|규격/사양|규격및사양|규격/옵션|규격사양|상세규격|적용모델',unit:'단위',qty:'수량|주문수량|구매수량|견적수량|수량(개)|qty',price:'단가|판매가|판매단가|예상단가|견적단가|공급단가|개당가격|할인가|판매가격|정가',supply:'공급가액|공급가|공급가격',tax:'세액|부가세|부가세액|vat',total:'금액|합계|합계금액|총액|소계|견적금액|상품금액|주문금액|예상금액|총금액|구매금액|합계액|가격',etc:'비고|비고란|제조사|원산지|이미지|납기|출판사|저자|배송비'};
+const near1=(a,b)=>{if(a===b)return true;if(a.length<3||Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)}; // 한 글자까지 틀려도 같은 머리글로 봄
+function keyOf(t){t=clean(t).replace(/[\s*.:]/g,'').toLowerCase();if(!t||t.length>12)return null;const u=t.replace(/[(\[].*$/,'')||t;for(const loose of[0,1])for(const k in KEY)for(const h of KEY[k].split('|'))if(loose?near1(h,u):(h===t||h===u))return k;return null}
+const digits=t=>t.replace(/^[₩￦\\Ww₩]\s*(?=[\d])/,'').replace(/(?<=\d|^)[oOㅇ](?=[\d,.]|$)/g,'0').replace(/(?<=[\d,]|^)[lI|](?=[\d,]|$)/g,'1');
+function numOf(t){ // '₩8,500' '188.760' '28개' '3 EA' → 숫자
+  const m=digits(clean(t)).replace(/\s*([,.])\s*/g,'$1').match(/^[-+]?\s*(\d{1,3}(?:[,.]\d{3})+|\d+)(?:\.0+)?\s*(원정?|won)?$/i);if(m)return{v:num(m[1].replace(/[.,]/g,'')),big:/[,.]\d{3}/.test(m[1])||!!m[2]};
+  const q=clean(t).match(/^(\d{1,4})\s*(개|EA|ea|매|권|박스|BOX|box|세트|SET|set|팩|벌|장|자루|병|봉|타|롤|대|부|식|명|통|켤레)\.?$/);return q?{v:+q[1],u:q[2]}:null}
+const UNIT=/^(개|EA|매|권|박스|BOX|세트|SET|팩|PACK|벌|장|자루|병|봉|봉지|타|롤|대|부|식|명|통|켤레|건|족|조|묶음|다스|캔|포|KG|M)$/i,ENDROW=/^(합계|총계|소계|총액|총합계|총금액|합계금액|이하여백|공급가액합계|공급가액|부가세|부가가치세|세액|총견적금액|견적금액|계|특기사항|비고|입금계좌|계좌번호)/;
+function lineUp(W){const L=[];for(const w of [...W].sort((a,b)=>a.x0-b.x0)){let r=null,d=1e9;for(const q of L){const z=q.w[q.w.length-1],e=Math.abs(z.yc-w.yc);if(z.x1<w.x0+Math.min(w.h,z.h)*.6&&e<Math.min(z.h,w.h)*.5&&e<d){d=e;r=q}}if(r)r.w.push(w);else L.push({w:[w]})}
+  for(const r of L){r.yc=r.w.reduce((s,x)=>s+x.yc,0)/r.w.length;r.h=Math.max(...r.w.map(x=>x.h));r.t=r.w.map(x=>x.t).join(' ')}return L.sort((a,b)=>a.yc-b.yc)}
+const MONEY=/(\d{1,3}(?:[,.]\d{3})+)(?!\d)/g;
+function sheetRows(words){
+  let W=words.filter(w=>clean(w.t)&&!(w.c<20)).map(w=>({...w,t:clean(w.t),yc:(w.y0+w.y1)/2,xc:(w.x0+w.x1)/2,h:w.y1-w.y0}));if(W.length<4)return null;
+  const L=lineUp(W),hs=W.map(w=>w.h).sort((a,b)=>a-b),H=hs[hs.length>>1];
+  let head=null; // 머리글 줄 찾기. '품   명'처럼 벌어진 글자는 이어서 봄
+  for(const r of L){const K=[];for(let i=0;i<r.w.length;i++){let k=null,n=3;for(;n>0;n--){const g=r.w.slice(i,i+n);if(g.length<n)continue;if(n>1&&(g.some(x=>x.t.length>4||keyOf(x.t))||g.some((x,j)=>j&&x.x0-g[j-1].x1>H*3)))continue;k=keyOf(g.map(x=>x.t).join(''));if(k){K.push({k,x0:g[0].x0,x1:g[n-1].x1,t:g.map(x=>x.t).join('')});i+=n-1;break}}}
+    const U=[];for(const q of K){if(q.k!=='etc'&&U.some(z=>z.k===q.k)){if(q.k==='total'){const z=U.find(z=>z.k==='total');if(!U.some(y=>y.k==='supply')){z.k='supply';U.push(q)}}continue}U.push(q)}
+    const has=k=>U.some(q=>q.k===k),nn=['qty','price','supply','total'].filter(has).length,sc=U.length+nn;
+    if((has('name')||has('spec'))&&nn>=1&&U.length>=3||nn>=3){if(!head||sc>head.sc)head={r,U,sc}}}
+  let body=W,cols=null;
+  if(head){const y=Math.max(...head.r.w.map(w=>w.y1));body=W.filter(w=>w.yc>head.r.yc+H*.6&&!(w.yc<y+H*1.1&&(keyOf(w.t)||/^[(（].*[)）]$/.test(w.t))));cols=head.U.map(q=>({...q,xc:(q.x0+q.x1)/2}));
+    if(!cols.some(c=>c.k==='name')){const s=cols.find(c=>c.k==='spec');if(s)s.k='name'}}
+  // 맺음 줄(합계 등)에서 표를 끊고, 그 아래 금액은 합계 대조에 씀
+  let end=1e9,pay=0,supplySum=0;const bl=lineUp(body);
+  for(const r of bl){const t=r.t.replace(/[\s:：]/g,''),i=r.w.findIndex(w=>ENDROW.test(w.t.replace(/[\s:：]/g,''))),pre=i<0?'':r.w.slice(0,i).map(w=>w.t).join('');if(i<0&&!/^합.{0,3}계/.test(t))continue;if(i>0&&/[가-힣A-Za-z]{2}/.test(pre))continue;
+    const m=[...r.t.matchAll(MONEY)].map(x=>num(x[1].replace('.',',')));end=Math.min(end,r.yc-H*.55);if(m.length){const v=Math.max(...m);if(/^(공급가액)/.test(t))supplySum=v;if(!/^(소계|공급가액합?계?|부가|세액)/.test(t))pay=Math.max(pay,v);else if(!pay&&/^소계/.test(t))pay=v}}
+  for(const r of L){if(head&&r===head.r)continue;const m=r.t.replace(/\s/g,'').match(/(견적가|견적금액|합계금액|총금액|총액|총합계|합계|총견적가?)[^\d]*?(\d{1,3}(?:[,.]\d{3})+)/);if(m&&(r.yc<(head?head.r.yc:0)||r.yc>end))pay=Math.max(pay,num(m[2].replace(/\./g,',')))}
+  body=body.filter(w=>w.yc<end);
+  const N=body.map(w=>({...w,n:numOf(w.t)})).filter(w=>w.n);
+  if(cols){ // 숫자는 가까운 숫자 칸으로
+    const nc=cols.filter(c=>/^(no|qty|price|supply|tax|total|etc|spec)$/.test(c.k));
+    // 칸 경계: 이웃 머리글 사이의 가운데
+    const all=[...cols].sort((a,b)=>a.x0-b.x0);
+    for(const w of N){let best=null,d=1e9;for(const c of nc){if((c.k==='spec'||c.k==='etc')&&w.n.big)continue;if(w.n.u&&c.k!=='qty'&&c.k!=='spec')continue;if(w.n.big&&(c.k==='no'||c.k==='qty')&&w.n.v>9999)continue;const ov=Math.min(w.x1,c.x1)-Math.max(w.x0,c.x0);let e=Math.min(Math.abs(w.xc-c.xc),Math.abs(w.x1-c.x1)*1.1)-(ov>0?Math.min(ov,40):0);if(c.k==='spec')e+=H;if(e<d){d=e;best=c}}
+      const lt=all.filter(c=>/^(name|spec)$/.test(c.k)&&!w.n.big&&w.x0<c.x1&&w.x1>c.x0)[0];w.k=lt&&d>0?lt.k:best&&d<H*7?best.k:null}
+  }else{ // 머리글이 잘린 표: 수량 × 단가 = 금액이 되는 세 칸을 찾음
+    const C=[];for(const w of N){const c=C.find(c=>Math.min(c.x1,w.x1)-Math.max(c.x0,w.x0)>-H*.2);if(c){c.w.push(w);c.x0=Math.min(c.x0,w.x0);c.x1=Math.max(c.x1,w.x1)}else C.push({w:[w],x0:w.x0,x1:w.x1})}
+    const R=lineUp(N),at=(r,c)=>r.w.find(w=>c.w.includes(w));let best=null;
+    for(const q of C)for(const p of C)for(const t of C){if(q===p||p===t||q===t||t.x0<p.x0||t.x0<q.x0)continue;let ok=0,real=0;for(const r of R){const a=at(r,q),b=at(r,p),c=at(r,t);if(a&&b&&c&&a.n.v*b.n.v===c.n.v&&c.n.v){ok++;if(a.n.v>1)real++}}const med=c=>{const v=c.w.map(w=>w.n.v).sort((a,b)=>a-b);return v[v.length>>1]};if(real&&med(p)>=med(q)&&(!best||ok>best.ok))best={ok,q,p,t}}
+    const priced=R.filter(r=>r.w.some(w=>w.n.big)).length;if(!best||best.ok<Math.max(1,priced*.5))return null;
+    for(const w of N)w.k=best.q.w.includes(w)?'qty':best.p.w.includes(w)?'price':best.t.w.includes(w)?'total':null;
+    const up=C.find(c=>c.x0>best.t.x1&&R.filter(r=>{const a=at(r,best.t),b=at(r,c);return a&&b&&Math.abs(a.n.v*1.1-b.n.v)<2}).length>=best.ok);if(up){for(const w of N)if(best.t.w.includes(w))w.k='supply';else if(up.w.includes(w))w.k='total';const tx=C.find(c=>c!==up&&c.x0>best.t.x1&&c.x1<up.x0);if(tx)for(const w of tx.w)w.k='tax'}
+    const no=C.find(c=>c.x1<best.q.x0&&c.w.every(w=>!w.n.big&&w.n.v<100)&&c.w.length>=R.length*.6&&![...best.q.w].some(w=>c.w.includes(w)));if(no)for(const w of no.w)w.k='no'}
+  // 줄 세우기: 금액이 있는 줄을 기준으로, 두 줄로 넘어간 이름은 사이가 가장 벌어진 곳에서 나눔
+  const money=N.filter(w=>/^(price|supply|total)$/.test(w.k)),src=money.length?money:N.filter(w=>w.k==='qty');if(!src.length)return null;
+  const A=[];for(const w of [...src].sort((a,b)=>a.yc-b.yc)){const a=A.find(a=>Math.abs(a.yc-w.yc)<H*.7);if(a){a.w.push(w);a.yc=a.w.reduce((s,x)=>s+x.yc,0)/a.w.length}else A.push({yc:w.yc,w:[w]})}
+  const taken=new Set(N.filter(w=>w.k)),txt=body.filter(w=>![...taken].some(z=>z.x0===w.x0&&z.y0===w.y0)).map(w=>({...w}));
+  for(let i=1;i<A.length;i++){const a=A[i-1].yc,b=A[i].yc,E=[{y0:a-H*.3,y1:a+H*.3},{y0:b-H*.3,y1:b+H*.3},...txt.filter(w=>w.yc>a-H*.3&&w.yc<b+H*.3).map(w=>({y0:w.yc-w.h*.35,y1:w.yc+w.h*.35}))].sort((p,q)=>p.y0-q.y0);let e=E[0].y1,g=-1,c=(a+b)/2;for(const z of E.slice(1)){if(z.y0-e>g+1){g=z.y0-e;c=(z.y0+e)/2}e=Math.max(e,z.y1)}A[i].top=g>H*.12?c:(a+b)/2}
+  const gap=A.length>1?(A[A.length-1].yc-A[0].yc)/(A.length-1):H*2;A[0].top=head?Math.max(head.r.yc+H*.4,A[0].yc-Math.max(gap*.75,H)):A[0].yc-Math.max(gap*.5,H*.8);A.forEach((a,i)=>a.bot=i+1<A.length?A[i+1].top:Math.min(end,a.yc+Math.max(gap*.6,H)));
+  // 글 칸: 머리글이 있으면 그 자리로, 없으면 세로로 겹치는 덩이끼리
+  const inA=w=>A.findIndex(a=>w.yc>=a.top&&w.yc<a.bot);let TC=null;const T=txt.filter(w=>inA(w)>=0&&/[가-힣A-Za-z0-9]/.test(w.t));
+  if(!cols){TC=[];for(const w of [...T].sort((a,b)=>b.x1-b.x0-a.x1+a.x0)){const c=TC.find(c=>Math.min(c.x1,w.x1)-Math.max(c.x0,w.x0)>0);if(c){c.x0=Math.min(c.x0,w.x0);c.w.push(w)}else TC.push({x0:w.x0,x1:w.x1,w:[w]})}TC.sort((a,b)=>a.x0-b.x0);
+    const u=TC.find(c=>c.w.filter(w=>UNIT.test(w.t)).length>=c.w.length*.6);if(u)u.k='unit';const rest=TC.filter(c=>!c.k&&c.w.length>=A.length*.4&&c.w.some(w=>/[가-힣A-Za-z]{2}/.test(w.t)));if(rest[0])rest[0].k='name';if(rest[1])rest[1].k='spec'}
+  else{const tc=cols.filter(c=>!/^(no|qty|price|supply|tax|total)$/.test(c.k)),ord=[...cols].sort((a,b)=>a.x0-b.x0);
+    // 왼쪽 맞춤 글은 머리글보다 앞에서 시작하므로, 글이 실제로 시작한 자리로 칸을 넓힘
+    for(const w of [...T].sort((a,b)=>b.x1-b.x0-a.x1+a.x0)){let best=null,d=1e9;for(const c of tc){const ov=Math.min(w.x1,c.x1)-Math.max(w.x0,c.x0),e=ov>0?-ov/Math.min(w.x1-w.x0,c.x1-c.x0)*H:Math.min(Math.abs(w.x0-c.x1),Math.abs(c.x0-w.x1));if(e<d){d=e;best=c}}
+      if(!best)continue;if(best.k==='unit'&&w.t.length>4&&!UNIT.test(w.t))best=tc.filter(c=>c.k!=='unit'&&c.k!=='etc').sort((a,b)=>Math.abs(a.xc-w.xc)-Math.abs(b.xc-w.xc))[0]||best;w.tk=best.k;const i=ord.indexOf(best),r=ord[i+1];w.c0=best;w.nx=r}
+    for(const c of tc){const ws=T.filter(w=>w.c0===c);if(ws.length){c.x0=Math.min(c.x0,...ws.map(w=>w.x0));c.x1=Math.max(c.x1,...ws.map(w=>w.x1))}}}
+  const LAB={no:'순번',name:'품명',spec:'규격',unit:'단위',qty:'수량',price:'단가',supply:'공급가액',tax:'세액',total:'합계'},items=[];
+  A.forEach((a,i)=>{const g={},ws=[],put=(k,w)=>{(g[k]=g[k]||[]).push(w);ws.push(w)};for(const w of N)if(w.k&&inA(w)===i)put(w.k,w);
+    for(const w of T)if(inA(w)===i){const k=cols?w.tk:(TC.find(c=>c.w.includes(w))||{}).k;if(k&&k!=='etc')put(k,w)}
+    const text=k=>fixText(lineUp(g[k]||[]).map(l=>l.w.map(w=>w.t).join(' ')).reduce((s,t)=>!s?t:/[가-힣]$/.test(s)&&/^[가-힣]$/.test(t)?s+t:s+' '+t,'')),val=k=>{const w=(g[k]||[]).filter(w=>w.n);return w.length?w.reduce((x,y)=>y.x1-y.x0>x.x1-x.x0?y:x).n.v:0};
+    let q=val('qty'),p=val('price'),s=val('supply'),x=val('tax'),t=val('total'),dq=0;const base=s||t,unit=text('unit')||(g.qty||[]).map(w=>w.n.u).find(Boolean)||'';
+    const fits=(q,p)=>q&&p&&(q*p===s||q*p===t||(t&&x&&Math.abs(q*p+x-t)<2)||(t&&Math.abs(q*p*1.1-t)<=q)||(s&&Math.abs(q*p-s)<=1));
+    if(!q&&p&&base&&Number.isInteger(base/p)&&base/p<10000){q=base/p;dq=1}if(!p&&q&&base&&Number.isInteger(base/q)){p=base/q}
+    let nm=text('name'),sp=text('spec');const bad=!!(q&&p&&base&&!fits(q,p)),om=nm.match(/^(.{2,}?)\s*(?:옵션|선택|규격)\s*[:：]\s*(.+)$/);if(om){nm=om[1];sp=[om[2],sp].filter(Boolean).join(' / ')}if(!nm&&!sp&&!p&&!base)return;if(/^(이하\s?여백|합\s?계)/.test(nm))return;
+    const keys=['name',...(om||(cols?cols.some(c=>c.k==='spec'):g.spec))?['spec']:[],'unit','qty','price','supply','tax','total'],cell={name:nm||sp,spec:nm?sp:'',unit:UNIT.test(unit)?unit:unit.slice(0,6),qty:q||'',price:p||'',supply:s||'',tax:x||'',total:t||''};
+    const got=PRIVATE.test(cell.name)?null:tableRows([keys.map(k=>LAB[k]),keys.map(k=>String(cell[k]))])[0]||(cell.name&&(q||nm.length>3)?row({...splitName(cell.name),spec:cell.spec,unit:cell.unit||'개',qty:q}):null);if(!got)return;
+    const xs=[...ws,...(cols?[{x0:Math.min(...cols.map(c=>c.x0)),x1:Math.max(...cols.map(c=>c.x1))}]:[])];
+    items.push({...got,look:true,...(bad?{clash:true}:{}),ask:bad?Object.fromEntries(['qty','price','supply','tax','total'].filter(k=>g[k]).map(k=>[k,g[k][0]])):null,vals:{q,p,s,x,t},box:[Math.min(...xs.map(w=>w.x0)),Math.min(a.top,...ws.map(w=>w.y0)),Math.max(...xs.map(w=>w.x1)),Math.max(...ws.map(w=>w.y1))+H*.2]})});
+  if(!items.length)return null;
+  const sum=sumRows(items);let vat=0;if(pay&&sum&&pay!==sum&&!items.some(r=>r.vat)&&Math.abs(sum*1.1-pay)<=items.length){vat=1;for(const r of items){const v=Math.round(sumRows([r])*1.1);r.vat=true;r.fixed=v;r.price=r.qty?v/r.qty:v}} // 합계에만 부가세가 붙은 견적서
+  return{items,goods:0,pay,kind:'shot',sheet:true,basis:'total',H,head:!!head}}
+const scoreOf=r=>{if(!r||!r.items.length)return 0;let s=0;for(const x of r.items)s+=((x.name||'').length>1?1:0)+(x.qty?1:0)+(x.price?1:0)-(x.clash?1.5:0)-(x.miss?1:0)-(/^[\d\W]/.test(x.name)?.3:0);const t=sumRows(r.items),c=r.pay||r.goods;if(c)s+=t===c||t===r.goods?3:-1;return s};
+const sureOf=r=>!!(r&&r.items.length&&r.items.every(x=>x.name&&x.qty&&x.price&&!x.clash&&!x.miss));
 function readShot(w1,steps){ // steps: [− 2 +] 모양에서 찾은 수량 [{q,x0,x1,yc}]
   const sh=sheetRows(w1);if(sh)return sh;w1=w1.filter(w=>!/^[×xX✕✖]$/.test(clean(w.t)));
   let S=segs(w1,35).flatMap(s=>{s.t=badge(s.t);let m; // '25,740 원 · 1개', '11,610원 로켓배송'처럼 붙은 줄 나누기
@@ -416,7 +479,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{readShot,segs});
 
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const F=['biz','type','year','rel','card','budget','bal','when','style','d1','d2'],now=new Date();
-const pics={},marks={};let picN=0,shotN=0;
+const pics={},marks={};let picN=0,shotN=0,batchN=0,paid={};const SH={}; // SH: 사진마다 따로 다시 읽기 위한 기록
 let rows=[],undo=[],sample=false,form0=null,edited={},pasted=null,did={};
 const DEMO=`로켓배송 상품
 코멧 홈 물티슈 캡형, 100매, 10개
@@ -441,15 +504,15 @@ const DEMO=`로켓배송 상품
 const DF={biz:'학교 축제 학급 부스 운영',type:'goods',rel:'○○학교-0000(2026. 11. 20.)',card:'학급운영관리',budget:'2학년 학급운영비',bal:'1,850,000',when:'2026. 12. 28.'};
 const say=(t,b)=>{$('say').textContent=t;$('say').className=b?'b':''};
 let tt;const toast=t=>{$('toast').textContent=t;$('toast').className='on';clearTimeout(tt);tt=setTimeout(()=>$('toast').className='',2200)};
-const keepUndo=()=>{undo.push(JSON.stringify(rows));if(undo.length>40)undo.shift();$('undo').disabled=false};
+const keepUndo=()=>{undo.push(JSON.stringify({rows,cart:$('cart').value,paid}));if(undo.length>40)undo.shift();$('undo').disabled=false};
 const fv=()=>Object.fromEntries(F.map(i=>[i,$(i).value]));
 const odd=r=>r.qty>0&&Math.abs(r.price-Math.round(r.price))>1e-9;
-const amt=r=>r.qty?Math.round(r.qty*r.price):0;
+const amt=r=>r.qty?Math.round(r.qty*r.price):0,off=r=>!!(r.clash&&r.look&&r.base&&amt(r)!==r.base);
 
 function table(){ // 품목 표 그리기
   $('tb').innerHTML=rows.map((r,i)=>{const c=(k,l,v,num,bad)=>`<td data-l="${l}"${num?' class="num"':''}><input id="r${i}${k}" data-i="${i}" data-k="${k}" aria-label="${i+1}번째 줄 ${l}" value="${esc(v)}"${num?' inputmode="decimal"':''} class="${bad?'bad':''}" autocomplete="off"></td>`;
     return `<tr>${c('name','내용',r.name,0,!r.name)}${c('spec','규격',r.spec)}${c('unit','단위',r.unit)}${c('qty','수량',r.qty||'',1,!r.qty)}${c('price','예상단가',odd(r)?r.price.toFixed(2):won(r.price),1,!r.price||odd(r))}<td class="num amt" data-l="예상금액" id="a${i}">${won(amt(r))}</td><td><button class="l del" data-d="${i}" aria-label="${i+1}번째 줄 지우기">✕</button></td></tr>`+
-    (odd(r)?`<tr><td colspan="7" class="tip">${won(r.fixed??amt(r))}원이 ${r.qty}개로 나누어떨어지지 않습니다. <button class="l" data-one="${i}">수량 1묶음으로</button><button class="l" data-up="${i}">단가를 원 단위로 올림</button></td></tr>`:'')+(r.look?`<tr><td colspan="7"><div class="cmp">${pics[r.pic]?`<img class="cut" src="${pics[r.pic]}" alt="${i+1}번째 줄 캡처 조각">`:''}<button class="l" data-ok="${i}">사진과 같음</button></div></td></tr>`:'')}).join('')||'<tr><td colspan="7" style="padding:18px 4px">아직 품목이 없습니다. 장바구니를 붙여 넣거나 [행 추가]를 누릅니다.</td></tr>';
+    (odd(r)?`<tr><td colspan="7" class="tip">${won(r.fixed??amt(r))}원이 ${r.qty}개로 나누어떨어지지 않습니다. <button class="l" data-one="${i}">수량 1묶음으로</button><button class="l" data-up="${i}">단가를 원 단위로 올림</button></td></tr>`:'')+(off(r)?`<tr><td colspan="7" class="tip">수량 × 단가가 사진에 적힌 금액 ${won(r.base)}원과 다릅니다. 세 숫자 가운데 잘못 읽힌 것을 고칩니다.</td></tr>`:'')+(r.look?`<tr><td colspan="7"><div class="cmp">${pics[r.pic]?`<img class="cut" src="${pics[r.pic]}" alt="${i+1}번째 줄 캡처 조각">`:''}<button class="l" data-ok="${i}">사진과 같음</button></div></td></tr>`:'')}).join('')||'<tr><td colspan="7" style="padding:18px 4px">아직 품목이 없습니다. 장바구니를 붙여 넣거나 [행 추가]를 누릅니다.</td></tr>';
   drawMarks();$('basis').parentNode.classList.toggle('hide',!rows.some(r=>r.raw!=null&&!r.unitSaid));out()}
 
 function out(){ // 합계, 점검, 문구
@@ -459,7 +522,7 @@ function out(){ // 합계, 점검, 문구
   if(rows.length){no?p(0,`수량이 빈 줄이 ${no}개 있습니다. 장바구니를 보고 채웁니다.`):p(1,`${rows.length}줄 모두 수량이 있습니다.`);
     if(zero)p(0,`단가가 0원인 줄이 ${zero}개 있습니다.`);if(noName)p(0,`내용이 빈 줄이 ${noName}개 있습니다. 비어 있으면 에듀파인에 저장되지 않습니다.`);
     const lk=rows.filter(r=>r.look).length;if(lk)p(0,`사진에서 읽은 ${lk}줄을 아직 사진과 견주지 않았습니다. 이름, 수량, 단가를 보고 [사진과 같음]을 누릅니다.`);
-    const o=rows.filter(odd).length;if(o)p(0,`단가에 소수점이 있는 줄이 ${o}개 있습니다. 표에서 고릅니다.`);
+    const cl=rows.filter(off).length;if(cl)p(0,`수량 × 단가가 사진의 금액과 다른 줄이 ${cl}개 있습니다.`);const o=rows.filter(odd).length;if(o)p(0,`단가에 소수점이 있는 줄이 ${o}개 있습니다. 표에서 고릅니다.`);
     const c=num($('cart').value);if(!c)p(0,'장바구니의 결제 금액을 적으면 합계를 대조합니다.');
     else if(c===d.total)p(1,`장바구니 결제 금액 ${won(c)}원과 같습니다.`);
     else p(0,d.total>c?`장바구니보다 ${won(d.total-c)}원 많습니다. 쿠폰 할인, 가격 뜻(합계·한 개)을 확인합니다.`:`장바구니보다 ${won(c-d.total)}원 적습니다. 빠진 품목, 수량, 배송비를 확인합니다.`);
@@ -491,7 +554,7 @@ function demo(){dropPics();sample=true;pasted=null;undo=[];$('undo').disabled=tr
 
 // ── 캡처 사진: 글자 읽기는 이 화면 안에서만 합니다(인터넷 연결 없음) ──
 let ocr=null,busy=false,callN=0;const wait={};
-function engine(){return ocr||(ocr=(async()=>{const N={eyJs:'worker',eyMjs:'ort',eyWasm:'wasm',eyDet:'det',eyRec:'rec',eyDict:'dict'},G={};await Promise.all(Object.keys(N).map(async i=>{const r=await fetch('eng/'+N[i]+'.txt');if(!r.ok)throw Error('받지 못함 '+N[i]);G[i]=await r.text()}));const T=i=>G[i],bin=i=>Uint8Array.from(atob(T(i).trim()),c=>c.charCodeAt(0)),w=new Worker(URL.createObjectURL(new Blob([T('eyJs')],{type:'text/javascript'})));
+function engine(){return ocr||(ocr=(async()=>{const N={eyJs:'worker',eyMjs:'ort',eyWasm:'wasm',eyDet:'det',eyRec:'rec',eyDict:'dict'},G={};await Promise.all(Object.keys(N).map(async i=>{const r=await fetch('eng/'+N[i]+(i==='eyJs'?'.txt?v=5e44ea25':'.txt'));if(!r.ok)throw Error('받지 못함 '+N[i]);G[i]=await r.text()}));const T=i=>G[i],bin=i=>Uint8Array.from(atob(T(i).trim()),c=>c.charCodeAt(0)),w=new Worker(URL.createObjectURL(new Blob([T('eyJs')],{type:'text/javascript'})));
   const call=(m,say,move)=>new Promise((y,n)=>{const id=++callN;wait[id]={y,n,say};w.postMessage({...m,id},move||[])});
   w.onmessage=({data:d})=>{const q=wait[d.id];if(!q)return;if(d.at!=null)return q.say&&q.say(d.at);delete wait[d.id];d.err?q.n(Error(d.err)):q.y(d.r)};
   w.onerror=e=>{for(const i in wait){wait[i].n(Error(e.message));delete wait[i]}};
@@ -516,25 +579,71 @@ function steppers(c,H){ // [− 숫자 +] 모양 찾기: 빼기표와 더하기�
     out.push({x0:Math.min(...d.map(o=>o.x0)),x1:Math.max(...d.map(o=>o.x1)),y0:Math.min(...d.map(o=>o.y0)),y1:Math.max(...d.map(o=>o.y1))})}
   return out}
 function addPic(file,img){const id='s'+(++shotN),f=document.createElement('figure');f.className='shot';f.id=id;f.style.setProperty('--w',Math.max(900,img.width)+'px');
-  f.innerHTML='<div class="view" tabindex="0" aria-label="넣은 사진"><div class="in"><img alt="넣은 장바구니 사진"></div></div><figcaption><span>넣은 사진</span><button class="l" data-z>크게 보기</button><button class="l" data-x>사진 치우기</button></figcaption>';
+  f.innerHTML='<div class="view" tabindex="0" aria-label="넣은 사진"><div class="in"><img alt="넣은 장바구니 사진"></div></div><figcaption><span>넣은 사진</span><button data-re>이 사진 다시 인식</button><button class="l bad1" data-no>인식하지 못함</button><button class="l" data-z>크게 보기</button><button class="l" data-x>사진 치우기</button></figcaption><div class="help hide"></div>';
   f.querySelector('img').src=URL.createObjectURL(file);$('shots').append(f);$('shots').classList.remove('hide');$('paste').rows=3;return id}
-function drawMarks(){for(const f of document.querySelectorAll('.shot')){f.querySelectorAll('i').forEach(x=>x.remove());let n=0;rows.forEach((r,i)=>{const m=marks[r.pic];if(!m||m.shot!==f.id)return;n++;const e=document.createElement('i'),b=document.createElement('b');b.textContent=i+1;e.append(b);e.style.cssText=m.box.map((v,q)=>['left','top','width','height'][q]+':'+v*100+'%').join(';');f.querySelector('.in').append(e)});f.querySelector('span').textContent=n?`찾은 상품 ${n}줄. 번호는 아래 표의 줄 번호입니다.`:'넣은 사진'}}
-function dropPics(){document.querySelectorAll('.shot img').forEach(i=>URL.revokeObjectURL(i.src));$('shots').innerHTML='';$('shots').classList.add('hide');$('paste').rows=9}
-$('shots').onclick=e=>{const f=e.target.closest('.shot');if(!f)return;if(e.target.closest('[data-x]')){URL.revokeObjectURL(f.querySelector('img').src);f.remove();if(!$('shots').children.length)dropPics()}else if(e.target.closest('[data-z],.in')){const z=f.classList.toggle('z');f.querySelector('[data-z]').textContent=z?'줄여 보기':'크게 보기'}};
+function drawMarks(){for(const f of document.querySelectorAll('.shot')){f.querySelectorAll('i').forEach(x=>x.remove());let n=0;rows.forEach((r,i)=>{const m=marks[r.pic];if(!m||m.shot!==f.id)return;n++;const e=document.createElement('i'),b=document.createElement('b');b.textContent=i+1;e.append(b);e.style.cssText=m.box.map((v,q)=>['left','top','width','height'][q]+':'+v*100+'%').join(';');f.querySelector('.in').append(e)});const o=SH[f.id]||{};f.querySelector('span').textContent=(n?`찾은 상품 ${n}줄. 번호는 아래 표의 줄 번호입니다.`:o.done?'이 사진에서는 품목을 찾지 못했습니다.':'넣은 사진')+(o.note?' '+o.note:'')}}
+function dropPics(){document.querySelectorAll('.shot img').forEach(i=>URL.revokeObjectURL(i.src));$('shots').innerHTML='';$('shots').classList.add('hide');$('paste').rows=9;for(const i in SH)delete SH[i];paid={}}
+$('shots').onclick=e=>{const f=e.target.closest('.shot');if(!f)return;if(e.target.closest('[data-x]')){if(SH[f.id]?.now)return toast('이 사진을 읽고 있습니다');URL.revokeObjectURL(f.querySelector('img').src);f.remove();delete SH[f.id];if(!$('shots').children.length)dropPics()}else if(e.target.closest('[data-re]'))again(f.id);else if(e.target.closest('[data-no]'))notRead(f.id);else if(e.target.closest('[data-pick]')){f.classList.add('pick');f.querySelector('.view').scrollIntoView({block:'nearest'});toast('사진에서 표 부분을 끌어 네모로 고릅니다')}else if(e.target.closest('[data-wipe]')){keepUndo();rows=rows.filter(r=>r.shot!==f.id);pay1(f.id,0,false);table();toast('이 사진에서 읽은 줄을 지웠습니다')}else if(e.target.closest('[data-in]'))byHand(f);else if(!f.classList.contains('pick')&&e.target.closest('[data-z],.in')){const z=f.classList.toggle('z');f.querySelector('[data-z]').textContent=z?'줄여 보기':'크게 보기'}};
+const bare=x=>[(x.name+x.spec).replace(/[\s,.·×xX*]/g,''),x.qty,Math.round(x.price)],mark=r=>JSON.stringify(r.items.filter(x=>!x.ship).map(bare)); // 띄어쓰기만 다르면 같은 결과로 봄
+
+async function lookAt(call,img,way,at){ // 사진 한 장을 한 가지 방법으로 읽기
+  const cap=way?Math.min(4,Math.sqrt(8e6/(img.width*img.height))):Math.min(3,Math.sqrt(6e6/(img.width*img.height))),got=await call({do:'read',img,way,k:Math.min(cap,img.width<1500?1.5:Math.max(.5,1700/Math.max(1700,img.width))),cap},at),src=got.pic||img,a=got.w.map((w,i)=>({...w,ln:i}));
+  if(window.__dbg)console.log(JSON.stringify({h:got.h,way,a}));let r=sheetRows(a);
+  if(!r){const k=Math.min(3,Math.sqrt(16e6/(src.width*src.height)),Math.max(1,30/got.h)),H=got.h*k,flat=noLines(canvasOf(src,k),H*3),bx=steppers(flat,H).slice(0,60).map(b=>{const m=(b.y1-b.y0)*.35;return{x0:b.x0-m,x1:b.x1+m,y0:b.y0-m,y1:b.y1+m}});let st=[];
+    if(bx.length)st=(await call({do:'boxes',img:await createImageBitmap(flat),boxes:bx})).map(b=>({q:/^\d{1,3}$/.test(b.t)?+b.t:0,x0:b.x0/k,x1:b.x1/k,y0:b.y0/k,y1:b.y1/k,yc:(b.y0+b.y1)/2/k}));r=readShot(a,st)}
+  await mend(call,src,r);return{r,src,moved:got.moved}}
+async function mend(call,src,r){ // 수량 × 단가가 금액과 다른 줄은 그 숫자 칸만 크게 다시 읽음
+  const bad=r.items.filter(x=>x.clash&&x.ask).slice(0,12);if(bad.length){const B=[];for(const x of bad)for(const k in x.ask)for(const p of[.05,.18,.35]){const w=x.ask[k],h=(w.y1-w.y0)*p;B.push({x,k,x0:Math.max(0,w.x0-h),x1:Math.min(src.width,w.x1+h),y0:Math.max(0,w.y0-h*.5),y1:Math.min(src.height,w.y1+h*.5)})}
+    const C=new Map;for(const how of[0,1,2]){const g=await call({do:'boxes',img:src,how,boxes:B.map(({x0,x1,y0,y1})=>({x0,x1,y0,y1}))});g.forEach((o,i)=>{const n=numOf(o.t);if(!n)return;const{x,k}=B[i];if(!C.has(x))C.set(x,{});(C.get(x)[k]=C.get(x)[k]||new Set).add(n.v)})}
+    for(const x of bad){const c=C.get(x)||{},v=x.vals,L=(k,now)=>[...new Set([now,...(c[k]||[])])].filter(Boolean),T=[...L('supply',v.s),...(v.s?[]:L('total',v.t))];let hit=null;for(const q of L('qty',v.q))for(const p of L('price',v.p))for(const t of T)if(q*p===t){const d=(q!==v.q)+(p!==v.p)+(t!==(v.s||v.t));if(!hit||d<hit.d)hit={q,p,t,d}}
+      if(hit){x.qty=hit.q;x.clash=false;if(v.s&&v.x){x.fixed=Math.round(hit.t*1.1);x.price=x.fixed/hit.q}else{x.price=hit.p;x.fixed=null}}}}
+  for(const x of r.items){x.base=x.vals&&(x.vals.s&&x.vals.x?x.vals.s+x.vals.x:x.vals.t||x.vals.s)||0;delete x.ask;delete x.vals}}
+async function readPic(id,{ways=[0],skip=null,crop=null,at=()=>{}}={}){ // 방법을 바꿔 가며 읽고 가장 잘 맞는 결과를 고름
+  const o=SH[id],fig=$(id),el=fig.querySelector('img');let img;if(crop){await el.decode().catch(()=>{});const W=el.naturalWidth,Q=el.naturalHeight;img=await createImageBitmap(el,Math.round(crop[0]*W),Math.round(crop[1]*Q),Math.max(8,Math.round(crop[2]*W)),Math.max(8,Math.round(crop[3]*Q)))}else img=await createImageBitmap(o.file);
+  const call=await engine();at(.08);let best=null,n=0;
+  for(const way of ways){const g=await lookAt(call,img,way,v=>at(Math.min(.98,.08+.9*(n+v)/ways.length)));n++;g.way=way;g.s=scoreOf(g.r)-(skip&&mark(g.r)===skip?1e3:0);if(!best||g.s>best.s)best=g;if(best.s>0&&sureOf(best.r)&&(!best.r.pay||best.r.sheet!==true||sumRows(best.r.items)===best.r.pay))break;if(ways.auto&&n>=2&&best.r.items.length)break}
+  const{r,src,moved}=best,same=best.s<=-500;
+  if(!crop&&!same&&(moved||o.turned)){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);const bl=await new Promise(y=>c.toBlob(y,'image/jpeg',.92));URL.revokeObjectURL(el.src);el.src=URL.createObjectURL(bl);fig.style.setProperty('--w',Math.max(900,src.width)+'px');o.turned=moved}
+  for(const it of r.items){it.shot=id;if(!it.box)continue;const[x0,y0,x1,y1]=it.box,X=Math.max(0,x0-12),Y=Math.max(0,y0),W=Math.min(src.width,x1+12)-X,Q=Math.min(src.height,y1)-Y,c=document.createElement('canvas'),s=Math.min(1,1100/W);c.width=Math.max(1,W*s);c.height=Math.max(1,Q*s);c.getContext('2d').drawImage(src,X,Y,W,Q,0,0,c.width,c.height);it.pic='p'+(++picN);pics[it.pic]=c.toDataURL('image/jpeg',.85);
+    let b=[X/src.width,Y/src.height,W/src.width,Q/src.height];if(crop)b=moved?crop:[crop[0]+b[0]*crop[2],crop[1]+b[1]*crop[3],b[2]*crop[2],b[3]*crop[3]];marks[it.pic]={shot:id,box:b};delete it.box}
+  o.done=true;o.way=best.way;o.note=moved&&!crop?'기울어진 사진을 바로 폈습니다.':'';return Object.assign(r,{same})}
+const AUTO=()=>Object.assign([0,1,2],{auto:1});
+const payOf=r=>r.pay||(r.goods?r.goods+sumRows(r.items.filter(x=>x.ship)):0);
+function cartOf(){let s=0;const last={};for(const i in paid){const p=paid[i];if(p.sheet)s+=p.v;else if(p.v)last[p.batch]=p.v}for(const b in last)s+=last[b];return s} // 견적서는 더하고, 이어 찍은 장바구니는 마지막 결제 금액만
+function pay1(id,v,sheet){const old=cartOf();paid={...paid,[id]:{v,sheet:!!sheet,batch:SH[id]?.batch}};const c=num($('cart').value)-old+cartOf();$('cart').value=c>0?won(c):''}
+const lock=(on,id)=>{busy=on;$('bar').classList.toggle('hide',!on);$('bar').value=0;$('go').disabled=on;for(const b of document.querySelectorAll('.shot [data-re],.shot [data-no],.shot [data-pick]'))b.disabled=on;for(const f of document.querySelectorAll('.shot'))f.classList.toggle('on',on&&f.id===id);for(const i in SH)SH[i].now=on&&(!id||i===id)};
+const dupe=(it,L)=>!it.ship&&L.some(o=>o.name===it.name&&o.spec===it.spec&&o.raw!=null&&o.raw===it.raw);
 async function shots(files){files=[...files].filter(f=>/^image\//.test(f.type));if(!files.length)return say('사진 파일(PNG, JPG)만 읽을 수 있습니다.',1);if(busy)return toast('앞 사진을 읽고 있습니다');
-  busy=true;$('bar').classList.remove('hide');$('bar').value=0;$('go').disabled=true;const all={items:[],goods:0,pay:0,kind:'shot',basis:'total'};let same=0;
-  try{for(let n=0;n<files.length;n++){say(`사진 ${files.length>1?n+1+'/'+files.length+' ':''}글자를 읽는 중입니다. 컴퓨터에 따라 몇 초에서 수십 초 걸립니다.`);const at=v=>$('bar').value=(n+v)/files.length;at(.03);const img=await createImageBitmap(files[n]),shotId=addPic(files[n],img);const call=await engine();at(.1);
-      const cap=Math.min(3,Math.sqrt(6e6/(img.width*img.height)));const got=await call({do:'read',img,k:Math.min(cap,img.width<1500?1.5:1),cap},v=>at(.1+.75*v)),a=got.w.map((w,i)=>({...w,ln:i}));
-      const k=Math.min(3,Math.sqrt(16e6/(img.width*img.height)),Math.max(1,30/got.h)),H=got.h*k,flat=noLines(canvasOf(img,k),H*3),bx=steppers(flat,H).slice(0,60).map(b=>{const m=(b.y1-b.y0)*.35;return{x0:b.x0-m,x1:b.x1+m,y0:b.y0-m,y1:b.y1+m}});let st=[];
-      if(bx.length)st=(await call({do:'boxes',img:await createImageBitmap(flat),boxes:bx})).map(b=>({q:/^\d{1,3}$/.test(b.t)?+b.t:0,x0:b.x0/k,x1:b.x1/k,y0:b.y0/k,y1:b.y1/k,yc:(b.y0+b.y1)/2/k}));
-      const r=readShot(a,st);if(window.__dbg)console.log(JSON.stringify({h:got.h,st,a}));if(r.order)all.order=true;if(r.items.some(x=>x.vat))all.vat=true;
-      for(const it of r.items){if(n&&!it.ship&&all.items.some(o=>o.name===it.name&&o.spec===it.spec&&o.raw===it.raw)){same++;continue}
-        if(it.box){const[x0,y0,x1,y1]=it.box,X=Math.max(0,x0-12),Y=Math.max(0,y0),W=Math.min(img.width,x1+12)-X,Q=Math.min(img.height,y1)-Y,c=document.createElement('canvas'),s=Math.min(1,1100/W);c.width=W*s;c.height=Q*s;c.getContext('2d').drawImage(img,X,Y,W,Q,0,0,c.width,c.height);it.pic='p'+(++picN);pics[it.pic]=c.toDataURL('image/jpeg',.85);marks[it.pic]={shot:shotId,box:[X/img.width,Y/img.height,W/img.width,Q/img.height]};delete it.box}
-        all.items.push(it)}
-      if(r.pay)all.pay=r.pay;if(r.goods)all.goods=r.goods;if(r.basis)all.basis=r.basis;img.close()}
-    all.items.sort((x,y)=>x.ship-y.ship);take(all);if(same)toast(`겹쳐 찍힌 ${same}줄은 한 번만 넣었습니다`)}
+  const all={items:[],goods:0,pay:0,kind:'shot',basis:'total'},batch=++batchN,ids=[],pay={};let same=0,miss=0,broke=0,keepCart=sample?'':$('cart').value;lock(true);
+  for(const file of files){try{const i=await createImageBitmap(file),id=addPic(file,i);i.close();SH[id]={file,batch,way:0};ids.push(id)}catch(e){broke++}}
+  try{for(let n=0;n<ids.length;n++){const id=ids[n];lock(true,id);say(`사진 ${ids.length>1?n+1+'/'+ids.length+' ':''}글자를 읽는 중입니다. 컴퓨터에 따라 몇 초에서 수십 초 걸립니다.`);
+      const r=await readPic(id,{ways:AUTO(),at:v=>$('bar').value=(n+v)/ids.length});if(r.order)all.order=true;if(r.items.some(x=>x.vat))all.vat=true;if(!r.items.length){miss++;help(id,1)}
+      for(const it of r.items){if(n&&dupe(it,all.items)){same++;continue}all.items.push(it)}pay[id]={v:payOf(r),sheet:!!r.sheet,batch};if(!r.sheet&&r.basis)all.basis=r.basis}
+    all.items.sort((x,y)=>x.ship-y.ship);take(all);if(all.items.length){$('cart').value=keepCart;for(const i in pay)pay1(i,pay[i].v,pay[i].sheet);out()}else drawMarks();
+    if(miss&&all.items.length)say(`품목 ${all.items.length}줄을 찾았고, 사진 ${miss}장은 읽지 못했습니다. 그 사진 아래에서 다시 읽거나 직접 적습니다.`,1);if(broke)toast(`열지 못한 사진이 ${broke}장 있습니다`);else if(same)toast(`겹쳐 찍힌 ${same}줄은 한 번만 넣었습니다`)}
   catch(e){console.warn(e);say('이 화면에서는 사진 글자를 읽지 못했습니다. 인터넷 연결을 보고 새로 고친 뒤 다시 해 봅니다.',1)}
-  busy=false;$('bar').classList.add('hide');$('go').disabled=false}
+  lock(false)}
+function swap(id,r){ // 이 사진에서 나온 줄만 새로 읽은 것으로 바꿈
+  keepUndo();if(sample){leaveDemo();rows=[];$('cart').value=''}let at=rows.findIndex(x=>x.shot===id);if(at<0){const L=[...document.querySelectorAll('.shot')].map(f=>f.id),me=L.indexOf(id);at=rows.findIndex(x=>x.shot&&L.indexOf(x.shot)>me);if(at<0)at=rows.length}
+  const rest=rows.filter(x=>x.shot!==id),mates=rest.filter(x=>SH[x.shot]?.batch===SH[id].batch);rows=rest;rows.splice(Math.min(at,rows.length),0,...r.items.filter(x=>!dupe(x,mates)));if(!r.sheet&&r.items.some(x=>x.raw!=null))$('basis').value=r.basis;pay1(id,payOf(r),r.sheet);did={};table()}
+const mine=id=>JSON.stringify(rows.filter(x=>x.shot===id&&!x.ship).map(bare));
+async function redo1(id,opt,what){if(busy)return toast('앞 사진을 읽고 있습니다');if(!SH[id])return;lock(true,id);const no=[...document.querySelectorAll('.shot')].findIndex(f=>f.id===id)+1;say(`${no}번째 사진${what}`);let r=null;
+  try{r=await readPic(id,{...opt,at:v=>$('bar').value=v})}catch(e){console.warn(e);say('사진을 다시 읽지 못했습니다. 아래에서 직접 적습니다.',1)}
+  lock(false);return r&&{r,no}}
+async function again(id){const w=SH[id].way||0,had=rows.some(x=>x.shot===id),g=await redo1(id,{ways:[1,2,3,0].map(d=>(w+d)%4).filter(x=>x!==w),skip:mine(id)},'만 다른 방법으로 다시 읽고 있습니다.');if(!g)return drawMarks();const{r,no}=g;
+  if(r.items.length&&!r.same){swap(id,r);say(`${no}번째 사진에서 ${r.items.length}줄을 다시 읽어 바꿨습니다. 앞의 내용은 [되돌리기]로 살릴 수 있습니다.`,1)}
+  else{drawMarks();help(id,1);say(had?`${no}번째 사진을 다른 방법으로 읽어도 결과가 같습니다. 사진 아래에서 표 부분만 고르거나 직접 적습니다.`:`${no}번째 사진은 다시 읽어도 품목을 찾지 못했습니다. 사진 아래에서 표 부분만 고르거나 직접 적습니다.`,1)}}
+async function notRead(id){const g=await redo1(id,{ways:[0,1,2,3],skip:mine(id)},'을 남은 방법으로 모두 읽어 보고 있습니다.');help(id,1);if(!g)return drawMarks();const{r,no}=g;
+  if(r.items.length&&!r.same){swap(id,r);say(`${no}번째 사진을 다른 방법으로 읽어 ${r.items.length}줄을 찾았습니다. 그래도 틀리면 사진 아래에서 표 부분만 고르거나 직접 적습니다.`,1)}
+  else{drawMarks();say(`${no}번째 사진은 인식하지 못했습니다. 사진 아래에서 표 부분만 고르거나 직접 적습니다.`,1)}}
+function help(id,on){const h=$(id).querySelector('.help');h.classList.toggle('hide',!on);if(on&&!h.innerHTML)h.innerHTML='<p><b>표 부분만 골라 다시 읽기</b> 도장, 광고, 다른 글이 섞였을 때 씁니다. <button class="l" data-pick>표 부분 고르기</button></p><p><b>사진을 보며 직접 적기</b> 한 줄씩 적으면 품목 표에 들어갑니다. <button class="l" data-wipe>이 사진에서 읽은 줄 지우기</button></p><div class="one"><label>내용<input data-f="name" autocomplete="off"></label><label>규격<input data-f="spec" autocomplete="off"></label><label>수량<input data-f="qty" inputmode="numeric" autocomplete="off"></label><label>단가<input data-f="price" inputmode="numeric" autocomplete="off"></label><button data-in>표에 넣기</button></div>'}
+function byHand(f){const g=Object.fromEntries([...f.querySelectorAll('[data-f]')].map(i=>[i.dataset.f,i.value.trim()]));if(!g.name)return toast('내용을 적습니다');keepUndo();if(sample){leaveDemo();rows=[];$('cart').value=''}let at=rows.length;rows.forEach((x,i)=>{if(x.shot===f.id)at=i+1});rows.splice(at,0,row({name:g.name,spec:g.spec,qty:num(g.qty),price:num(g.price),shot:f.id}));did={};table();f.querySelectorAll('[data-f]').forEach(i=>i.value='');f.querySelector('[data-f]').focus();toast(`${at+1}번째 줄에 넣었습니다`)}
+$('shots').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f&&!e.isComposing){e.preventDefault();byHand(e.target.closest('.shot'))}});
+let pick=null;$('shots').addEventListener('pointerdown',e=>{const f=e.target.closest('.shot.pick'),n=f&&e.target.closest('.in');if(!n||busy)return;e.preventDefault();n.setPointerCapture(e.pointerId);const u=document.createElement('u');n.append(u);const at=v=>{const b=n.getBoundingClientRect(),c=x=>Math.min(1,Math.max(0,x));return[c((v.clientX-b.left)/b.width),c((v.clientY-b.top)/b.height)]};pick={f,u,at,a:at(e),b:at(e)}});
+$('shots').addEventListener('pointermove',e=>{if(!pick)return;pick.b=pick.at(e);const{a,b,u}=pick;u.style.cssText=`left:${Math.min(a[0],b[0])*100}%;top:${Math.min(a[1],b[1])*100}%;width:${Math.abs(a[0]-b[0])*100}%;height:${Math.abs(a[1]-b[1])*100}%`});
+const drop1=async e=>{if(!pick)return;const{f,u,a,b}=pick;pick=null;u.remove();const c=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1])];if(e.type!=='pointerup'||c[2]<.04||c[3]<.02)return toast('표 부분을 조금 더 크게 끌어 고릅니다');setTimeout(()=>f.classList.remove('pick'));
+  const g=await redo1(f.id,{ways:AUTO(),crop:c},'에서 고른 부분만 읽고 있습니다.');if(!g)return drawMarks();if(g.r.items.length){swap(f.id,g.r);say(`고른 부분에서 ${g.r.items.length}줄을 읽어 바꿨습니다. 아래 표에서 견줍니다.`,1)}else{drawMarks();say('고른 부분에서도 품목을 찾지 못했습니다. 사진을 보며 직접 적습니다.',1)}};
+$('shots').addEventListener('pointerup',drop1);$('shots').addEventListener('pointercancel',drop1);
 $('shot').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)shots(f)};
 document.addEventListener('paste',e=>{const c=e.clipboardData,f=[...c.files].filter(x=>/^image\//.test(x.type));if(!f.length||c.getData('text/plain').trim())return;e.preventDefault();shots(f)});
 for(const v of['dragover','dragleave','drop'])document.addEventListener(v,e=>{if(![...(e.dataTransfer?.types||[])].includes('Files'))return;e.preventDefault();$('paste').classList.toggle('over',v==='dragover');if(v==='drop')shots(e.dataTransfer.files)});
@@ -547,9 +656,9 @@ $('paste').addEventListener('paste',e=>{if(e.clipboardData.files.length&&!e.clip
   read(use)});
 $('paste').addEventListener('input',()=>pasted=1);
 $('go').onclick=()=>{if(!$('paste').value.trim())return say('먼저 장바구니를 붙여 넣습니다.',1);if(!sample&&rows.length&&!pasted)return say('이미 표에 넣은 내용입니다. 고친 뒤 다시 누르면 아래에 이어서 더합니다.');pasted=null;read($('paste').value.split(/\r?\n/).map(t=>({t,u:''})))};
-$('demo').onclick=()=>{if(rows.length&&!sample){const old=JSON.stringify(rows);demo();undo=[old];$('undo').disabled=false}else demo()};
+$('demo').onclick=()=>{if(rows.length&&!sample){const old=JSON.stringify({rows,cart:$('cart').value,paid});demo();undo=[old];$('undo').disabled=false}else demo()};
 $('clear').onclick=()=>{keepUndo();if(sample)leaveDemo();rows=[];dropPics();$('paste').value=$('cart').value='';edited={};did={};table();say('모두 지웠습니다. [되돌리기]로 품목을 살릴 수 있습니다.')};
-$('undo').onclick=()=>{if(undo.length)rows=JSON.parse(undo.pop());$('undo').disabled=!undo.length;table()};
+$('undo').onclick=()=>{if(undo.length){const u=JSON.parse(undo.pop());rows=u.rows||u;if(u.rows){$('cart').value=u.cart;paid=u.paid}}$('undo').disabled=!undo.length;table()};
 $('add').onclick=()=>{keepUndo();rows.push(row({}));table();$('r'+(rows.length-1)+'name').focus()};
 $('ship').onclick=()=>{keepUndo();rows.push(row({name:'배송비',unit:'건',qty:1,price:3000,ship:true}));table();$('r'+(rows.length-1)+'price').select()};
 $('merge').onclick=()=>{const m=new Map();for(const r of rows){const k=[r.name,r.spec,r.unit,r.price].join('|');if(m.has(k)){const o=m.get(k);o.qty+=r.qty;o.look=o.look||r.look;if(o.fixed!=null&&r.fixed!=null){o.fixed+=r.fixed;o.raw=o.fixed}else o.fixed=null}else m.set(k,{...r})}

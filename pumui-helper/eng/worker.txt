@@ -12,16 +12,16 @@ const gunz=async b=>new Uint8Array(await new Response(new Blob([b]).stream().pip
 async function init(m){const wasm=await gunz(m.wasm);ort.env.wasm.numThreads=1;ort.env.wasm.wasmBinary=wasm.buffer;ort.env.wasm.wasmPaths={mjs:URL.createObjectURL(new Blob([m.mjs],{type:'text/javascript'}))};
   const o={executionProviders:['wasm'],graphOptimizationLevel:'all'};det=await ort.InferenceSession.create(await gunz(m.det),o);rec=await ort.InferenceSession.create(await gunz(m.rec),o);dict=['',...m.dict.replace(/\n$/,'').split('\n'),' ']}
 const cv=(w,h)=>{const c=new OffscreenCanvas(Math.max(1,Math.round(w)),Math.max(1,Math.round(h))),x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';return[c,x]};
-async function lines(img,k){ // 글줄 자리 찾기. 좌표는 원래 사진 기준
+async function lines(img,k,th=.3,grow=1.6){ // 글줄 자리 찾기. 좌표는 원래 사진 기준
   const TH=960,W=Math.max(32,Math.ceil(img.width*k/32)*32),all=Math.ceil(img.height*k),out=[];
   for(let top=0;top<all;top+=TH-128){const H=Math.max(32,Math.ceil(Math.min(TH,all-top)/32)*32),[c,x]=cv(W,H);x.drawImage(img,0,-top,img.width*k,img.height*k);const d=x.getImageData(0,0,W,H).data,n=W*H,f=new Float32Array(3*n),mean=[.406,.456,.485],std=[.225,.224,.229];
     for(let i=0;i<n;i++)for(let q=0;q<3;q++)f[q*n+i]=(d[i*4+2-q]/255-mean[q])/std[q];
     const r=await det.run({[det.inputNames[0]]:new ort.Tensor('float32',f,[1,3,H,W])}),p=r[det.outputNames[0]].data,seen=new Uint8Array(n),st=[];
-    for(let i=0;i<n;i++){if(seen[i]||p[i]<.3)continue;seen[i]=1;st.push(i);let x0=W,x1=0,y0=H,y1=0,s=0,m=0;while(st.length){const z=st.pop(),X=z%W,Y=(z-X)/W;s+=p[z];m++;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;
-        if(X>0&&!seen[z-1]&&p[z-1]>=.3){seen[z-1]=1;st.push(z-1)}if(X<W-1&&!seen[z+1]&&p[z+1]>=.3){seen[z+1]=1;st.push(z+1)}if(Y>0&&!seen[z-W]&&p[z-W]>=.3){seen[z-W]=1;st.push(z-W)}if(Y<H-1&&!seen[z+W]&&p[z+W]>=.3){seen[z+W]=1;st.push(z+W)}}
-      const w=x1-x0+1,h=y1-y0+1;if(h<3||w<3||s/m<.5)continue;const g=w*h*1.6/(2*(w+h)); // 찾은 띠를 글자 크기로 넓힘
+    for(let i=0;i<n;i++){if(seen[i]||p[i]<th)continue;seen[i]=1;st.push(i);let x0=W,x1=0,y0=H,y1=0,s=0,m=0,sx=0,sy=0,sxx=0,sxy=0;while(st.length){const z=st.pop(),X=z%W,Y=(z-X)/W;s+=p[z];m++;sx+=X;sy+=Y;sxx+=X*X;sxy+=X*Y;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;
+        if(X>0&&!seen[z-1]&&p[z-1]>=th){seen[z-1]=1;st.push(z-1)}if(X<W-1&&!seen[z+1]&&p[z+1]>=th){seen[z+1]=1;st.push(z+1)}if(Y>0&&!seen[z-W]&&p[z-W]>=th){seen[z-W]=1;st.push(z-W)}if(Y<H-1&&!seen[z+W]&&p[z+W]>=th){seen[z+W]=1;st.push(z+W)}}
+      const w=x1-x0+1,h=y1-y0+1;if(h<3||w<3||s/m<th+.2)continue;const g=w*h*grow/(2*(w+h)); // 찾은 띠를 글자 크기로 넓힘
       if((y0<3&&top>0)||(y1>H-4&&top+TH<all))continue; // 조각 경계에 걸린 줄은 옆 조각에서 온전히 읽음
-      out.push({x0:Math.max(0,(x0-g)/k),x1:Math.min(img.width,(x1+1+g)/k),y0:Math.max(0,(y0-g+top)/k),y1:Math.min(img.height,(y1+1+g+top)/k)})}
+      const vx=sxx-sx*sx/m;out.push({m:w>h*2.2&&vx?(sxy-sx*sy/m)/vx:null,len:w/k,x0:Math.max(0,(x0-g)/k),x1:Math.min(img.width,(x1+1+g)/k),y0:Math.max(0,(y0-g+top)/k),y1:Math.min(img.height,(y1+1+g+top)/k)})}
     if(top+TH>=all)break}
   return out.filter((a,i)=>!out.some((b,j)=>j!==i&&(j<i||(b.x1-b.x0)*(b.y1-b.y0)>(a.x1-a.x0)*(a.y1-a.y0)*1.3)&&Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>.7*(a.x1-a.x0)&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>.7*(a.y1-a.y0)))}
 async function read(img,boxes,say){const o=boxes.map((b,i)=>({b,i,r:Math.max(1,(b.x1-b.x0)/(b.y1-b.y0))})).sort((a,b)=>a.r-b.r),out=[];
@@ -31,7 +31,31 @@ async function read(img,boxes,say){const o=boxes.map((b,i)=>({b,i,r:Math.max(1,(
     g.forEach((q,j)=>{let t='',last=0,c=0,m=0;for(let a=0;a<T;a++){let z=0,v=-1;const at=(j*T+a)*C;for(let i=0;i<C;i++)if(p[at+i]>v){v=p[at+i];z=i}if(z&&z!==last){t+=dict[z];c+=v;m++}last=z}out[q.i]={...q.b,t:t.trim(),c:m?100*c/m:0}});
     s=e;say&&say(s/o.length)}
   return out}
+const full=(w,h)=>{const c=new OffscreenCanvas(Math.max(1,Math.round(w)),Math.max(1,Math.round(h))),x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';return[c,x]};
+function turn(img,q){const[c,x]=q%2?full(img.height,img.width):full(img.width,img.height);x.translate(c.width/2,c.height/2);x.rotate(q*Math.PI/2);x.drawImage(img,-img.width/2,-img.height/2);return c}
+function skew(b,img){ // 글줄이 기운 정도. 위아래가 다르게 기울면(비스듬히 찍은 사진) 그 차이도 구함
+  const a=b.filter(o=>o.m!=null&&Math.abs(o.m)<.45);if(a.length<3)return null;const s=[...a].sort((p,q)=>p.m-q.m);let T=0,t=0;for(const o of s)T+=o.len;let med=0;for(const o of s){t+=o.len;if(t>=T/2){med=o.m;break}}
+  const g=a.filter(o=>Math.abs(o.m-med)<.06),yc=img.height/2;let c=0,m0=med;if(g.length>=8){for(let it=0;it<4;it++){let w=0,y=0,m=0,yy=0,ym=0;for(const o of g){const Y=(o.y0+o.y1)/2-yc,e=Math.abs(o.m-m0-c*Y),v=o.len/(1+(e/.008)**2);w+=v;y+=v*Y;m+=v*o.m;yy+=v*Y*Y;ym+=v*Y*o.m}const D=w*yy-y*y;if(D<=0)break;c=(w*ym-y*m)/D;m0=(m-c*y)/w}}
+  if(Math.abs(c)*img.height/2<.008)c=0;return Math.abs(m0)<.004&&!c?null:{m:m0,c}}
+function level(img,z){const a=Math.atan(z.m),w=img.width,h=img.height,W=Math.ceil(w*Math.cos(a)+h*Math.abs(Math.sin(a))),H=Math.ceil(h*Math.cos(a)+w*Math.abs(Math.sin(a))),[c,x]=full(W,H);x.translate(W/2,H/2);x.rotate(-a);x.drawImage(img,-w/2,-h/2);if(!z.c)return c;
+  const[d,y]=full(W,H),q=4;for(let X=0;X<W;X+=q){const s=1+z.c*(X+q/2-W/2),n=Math.min(q,W-X);if(s>.3)y.drawImage(c,X,H/2-H/2*s,n,H*s,X,0,n,H)}return d}
+function crisp(img,how){ // 그림자와 흐린 바탕을 걷어 내고 글자만 진하게. 빨간 도장은 옅게
+  const w=img.width,h=img.height,[c,x]=full(w,h);x.drawImage(img,0,0);const d=x.getImageData(0,0,w,h),a=d.data,n=w*h,g=new Float32Array(n);let sum=0;for(let i=0;i<n;i++){const r=a[i*4],G=a[i*4+1],b=a[i*4+2];g[i]=r-G>45&&r-b>30?r:r*.3+G*.59+b*.11;sum+=g[i]}if(sum/n<105)for(let i=0;i<n;i++)g[i]=255-g[i];
+  const B=Math.max(16,Math.round(Math.min(w,h)/28)),bw=Math.ceil(w/B),bh=Math.ceil(h/B),m=new Float32Array(bw*bh);for(let y=0;y<h;y++)for(let X=0;X<w;X++){const q=(y/B|0)*bw+(X/B|0);if(g[y*w+X]>m[q])m[q]=g[y*w+X]}
+  const at=(X,Y)=>m[Math.min(bh-1,Math.max(0,Y))*bw+Math.min(bw-1,Math.max(0,X))],sm=new Float32Array(bw*bh);for(let y=0;y<bh;y++)for(let X=0;X<bw;X++){let s=0;for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)s+=at(X+q,y+p);sm[y*bw+X]=s/9}
+  const lo=how===2?90:50,hi=how===2?225:240;for(let y=0;y<h;y++){const fy=Math.max(0,Math.min(bh-1.001,(y+.5)/B-.5)),Y=fy|0,v=fy-Y;for(let X=0;X<w;X++){const fx=Math.max(0,Math.min(bw-1.001,(X+.5)/B-.5)),U=fx|0,u=fx-U,Y2=Math.min(bh-1,Y+1),U2=Math.min(bw-1,U+1),bg=(sm[Y*bw+U]*(1-u)+sm[Y*bw+U2]*u)*(1-v)+(sm[Y2*bw+U]*(1-u)+sm[Y2*bw+U2]*u)*v,i=(y*w+X)*4,z=(255*Math.min(1,g[y*w+X]/Math.max(30,bg))-lo)*255/(hi-lo);a[i]=a[i+1]=a[i+2]=z<0?0:z>255?255:z;a[i+3]=255}}
+  x.putImageData(d,0,0);return c}
+const WAY=[{th:.3,grow:1.6,to:30},{th:.2,grow:1.7,to:36,how:1},{th:.25,grow:2,to:44},{th:.2,grow:1.8,to:26,how:2}]; // 다시 읽을 때마다 바꾸는 방법
+async function see(m){const V=WAY[m.way%WAY.length],step=v=>postMessage({id:m.id,at:v});let img=m.img,moved=false,k=m.k,b=await lines(img,k,V.th,V.grow);
+  const tall=b.filter(o=>o.y1-o.y0>(o.x1-o.x0)*1.8).length;
+  if(b.length>=4&&tall>b.length*.5){let best=null;for(const q of[1,3]){const c=turn(img,q),l=(await lines(c,k,V.th,V.grow)).sort((p,o)=>o.len-p.len),r=await read(c,l.slice(0,8)),s=r.reduce((x,o)=>x+o.c*o.t.length,0);if(!best||s>best.s)best={s,c,l}}img=best.c;b=best.l;moved=true}
+  step(.12);let z=skew(b,img);for(let i=0;z&&i<2;i++){img=level(img,z);moved=true;b=await lines(img,k,V.th,V.grow);z=Math.abs(z.m)>.04||z.c?skew(b,img):null;if(z&&Math.abs(z.m)<.006&&!z.c)z=null}
+  const shown=img;if(V.how&&b.length)img=crisp(img,V.how);
+  const h=b.map(x=>x.y1-x.y0).sort((x,y)=>x-y)[b.length>>1]||20,k2=Math.min(m.cap,V.to/h);if(k2>k*1.35||V.how||(m.way&&Math.abs(k2/k-1)>.15)){k=Math.max(.4,k2);const b2=await lines(img,k,V.th,V.grow);if(b2.length>=b.length*.8)b=b2}
+  step(.3);b=b.slice(0,500);let w=await read(img,b,v=>step(.3+.65*v));
+  const good=w.reduce((s,o)=>s+o.c,0)/(w.length||1);if(w.length>3&&good<62&&!m.flip){const c=turn(img,2),l=(await lines(c,k,V.th,V.grow)).sort((p,o)=>o.len-p.len).slice(0,10),r=await read(c,l),g=r.reduce((s,o)=>s+o.c,0)/(r.length||1);if(g>good+15){const q=await see({...m,img:c,flip:1});return{...q,moved:true,pic:q.pic||await createImageBitmap(c)}}}
+  const out={h,w};if(moved){out.moved=true;out.pic=await createImageBitmap(shown)}return out}
 onmessage=async({data:m})=>{try{let r;if(m.do==='init')await init(m);
-    if(m.do==='read'){let k=m.k;let b=await lines(m.img,k);const h=b.map(x=>x.y1-x.y0).sort((x,y)=>x-y)[b.length>>1]||20,k2=Math.min(m.cap,30/h);if(k2>k*1.35){k=k2;const b2=await lines(m.img,k);if(b2.length>=b.length*.8)b=b2}postMessage({id:m.id,at:.3});r={h,w:await read(m.img,b.slice(0,400),v=>postMessage({id:m.id,at:.3+.7*v}))}}
-    if(m.do==='boxes')r=await read(m.img,m.boxes);
-    postMessage({id:m.id,r})}catch(e){postMessage({id:m.id,err:String(e&&e.message||e)})}};
+    if(m.do==='read'){r=await see(m)}
+    if(m.do==='boxes'){const im=m.how?crisp(m.img,m.how):m.img;r=await read(im,m.boxes)}
+    postMessage({id:m.id,r},r&&r.pic?[r.pic]:[])}catch(e){postMessage({id:m.id,err:String(e&&e.message||e)})}};
