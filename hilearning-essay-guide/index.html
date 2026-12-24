@@ -265,6 +265,26 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
   .stage-head h1{font-size:36px}
   .lv{display:none}
 }
+@media (max-width:1180px){.app{grid-template-columns:minmax(0,1fr)}.main,.side{min-width:0}}
+@media (max-width:600px){
+  body{font-size:16px}
+  .top{padding:0 12px;gap:10px}.brand{flex:1;min-width:0}.brand>div{min-width:0}.brand .logo{flex:none;width:36px;height:36px;font-size:18px}.brand b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis}.hud{flex:none;gap:8px;margin-left:0}
+  .iconbtn{width:36px;height:36px}.combo-chip{font-size:14px;padding:5px 10px}
+  .scene{padding:18px 14px 120px}
+  .hero{padding:28px 20px;border-radius:22px}.hero h1{font-size:34px}.hero p{font-size:17px}.hero .go{font-size:21px;padding:12px 24px}.float{display:none}
+  .roadmap{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.road:after{display:none}
+  .stage-head{gap:10px}.stage-head h1{font-size:27px}.stage-head p{font-size:16px}.stage-badge{font-size:16px;padding:6px 12px}
+  .tabmap span{font-size:13px;padding:7px 10px}
+  .step{padding:14px;gap:14px;border-radius:18px}.shot{padding:8px}.desc h3{font-size:20px}.desc p,.desc li{font-size:16px}
+  .press{font-size:15px}.checkbtn{font-size:16px;padding:11px 18px}
+  .quiz{padding:20px 16px}.quiz h3{font-size:20px}.opt{font-size:16px;padding:13px 14px}
+  .bigwarn{padding:84px 16px 18px;border-radius:18px}.bigwarn .siren{left:16px;top:14px;width:56px;height:56px;font-size:30px}.bigwarn h2{font-size:23px}.bigwarn li{font-size:17px}
+  .pager{right:12px;bottom:12px}.pager button{font-size:15px;padding:10px 16px}
+  .cert{padding:28px 18px}.cert h1{font-size:30px}.stats div{min-width:0;padding:10px 14px}
+  .combo-pop b{font-size:60px}.combo-pop small{font-size:22px}
+  .sim{padding:16px}.simcard{grid-template-columns:1fr}.scores div span{min-width:110px}
+  .fbox{padding:18px}.panel{padding:16px}
+}
 @media (max-width:700px){.combo-chip{min-width:0}.xpwrap{display:none}.brand b{font-size:18px}}
 @media (prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
