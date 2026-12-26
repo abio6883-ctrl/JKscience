@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메타 프롬프트 만들기 | 교무실에서 업무 줄이기 1-6</title>
+<style>
+:root{--g:#0F6B80;--gd:#0A4C5C;--gb:#E6F3F6;--b:#1F43B5;--bb:#DFE9FF;--o:#B4460E;--ob:#FFEEDD;--ok:#0B6B4F;--okb:#E0F5EC;--ink:#17211E;--line:#C9D6DA}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.65 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);background:#F4F9FA;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--g);color:#fff;padding:18px 18px 20px}
+header p{margin:0;font-weight:700;font-size:15px}
+h1{margin:4px 0 0;font-size:25px;line-height:1.3}
+main{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+.note{background:var(--ob);border:2px solid #F2A66B;border-radius:12px;padding:10px 13px;font-size:15.5px}
+section{background:#fff;border:2px solid var(--line);border-radius:16px;padding:15px;margin-top:14px}
+section[hidden]{display:none}
+h2{font-size:20px;line-height:1.35;margin:0 0 8px;color:var(--gd);display:flex;gap:9px;align-items:flex-start}
+h2 i{font-style:normal;background:var(--g);color:#fff;border-radius:50%;flex:0 0 30px;height:30px;font-size:17px;display:grid;place-items:center}
+h3{font-size:17px;margin:13px 0 3px;color:var(--gd)}
+p{margin:.45em 0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #F2A66B;outline-offset:2px}
+.jobs{display:grid;gap:9px}
+.jobs button{border:2px solid var(--line);border-radius:13px;background:#fff;padding:11px 13px;text-align:left;font-weight:800}
+.jobs small{display:block;font-size:15px;font-weight:500}
+.jobs button.on{border-color:var(--g);background:var(--gb)}
+.pr{background:var(--bb);border:2px solid var(--b);border-radius:12px;overflow:hidden;margin:8px 0}
+.pr b.h{display:block;background:var(--b);color:#fff;padding:5px 12px;font-size:15.5px}
+.pr pre{margin:0;padding:11px 13px;font:inherit;white-space:pre-wrap}
+.pr pre span{display:block;animation:in .4s}
+.pr em{font-style:normal;font-weight:800;color:var(--b)}
+.go{display:block;width:100%;border:0;border-radius:12px;background:var(--b);color:#fff;font-weight:800;padding:13px;margin-top:10px}
+.go.s{background:#fff;color:var(--b);border:2px solid var(--b);padding:10px}
+.go:disabled{background:#C5CEDC;color:#39424F;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0}
+.chips button{border:2px solid var(--g);background:#fff;color:var(--gd);border-radius:99px;padding:7px 14px;font-weight:800}
+.chips button.on{background:var(--g);color:#fff}
+.res{border:2px solid var(--line);border-radius:12px;padding:12px 13px;margin-top:10px;background:#fff;animation:in .4s}
+.res>b.h{display:block;font-size:15.5px;color:var(--gd);border-bottom:2px solid var(--line);padding-bottom:5px;margin-bottom:6px}
+.res table{border-collapse:collapse;width:100%;font-size:15.5px;margin:6px 0}
+.res th,.res td{border:1px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}
+.res th{background:var(--gb)}.res tr>:first-child{white-space:nowrap}
+mark{background:#FFD9C2;color:inherit;padding:0 3px;border-radius:4px}
+mark sup{background:var(--o);color:#fff;border-radius:99px;padding:0 6px;font-size:12.5px;font-weight:800;margin-left:3px}
+u{text-decoration:none;background:var(--okb);border-bottom:2px solid #3AA881}
+ol.bad{margin:9px 0 0;padding:10px 12px 10px 34px;background:var(--ob);border-radius:12px;font-size:16px}
+ul.good{margin:9px 0 0;padding:10px 12px 10px 32px;background:var(--okb);border-radius:12px;font-size:16px}
+.tab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.tab button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;font-weight:800}
+.tab button.on{background:var(--b);border-color:var(--b);color:#fff}
+label{display:block;font-weight:800;margin-top:10px}
+input[type=text],input[type=number]{font:inherit;width:100%;border:2px solid #8FA5AC;border-radius:10px;padding:9px 11px;background:#fff;color:inherit}
+.app{border-radius:14px;padding:14px;text-align:center}
+.app.a{border:1px solid #777;background:#eee}.app.a button{font-size:14px}
+.app.a .n{font-size:18px}
+.app.z{background:linear-gradient(160deg,#0F6B80,#0A4C5C);color:#fff}
+.app.z .n{font-size:104px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;color:#FFD84D}
+.app.z label{color:#fff;text-align:left;font-size:15.5px;margin:0}
+.app.z input{color:var(--ink)}
+.app.z .two{display:grid;grid-template-columns:1fr 1.5fr;gap:9px}
+.app.z .bt{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.app.z .bt button{border:0;border-radius:11px;padding:11px 3px;font-weight:800;background:#fff;color:var(--gd)}
+.app.z .bt button:first-child{background:#FFD84D;grid-column:1/-1}
+.app.z .ls{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center}
+.app.z .ls span{background:#fff;color:var(--gd);border-radius:8px;padding:2px 10px;font-weight:800}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:9px 20px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+footer{text-align:center;font-size:14.5px;color:#3A4742;margin-top:24px}
+@keyframes in{from{opacity:0;transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><p>교무실에서 업무 줄이기 · 1-6 · 직접 해 보기</p><h1>짧은 부탁 글을<br>메타 프롬프트로 바꿔 보기</h1></header>
+<main>
+<div class="note">AI의 답은 미리 써 둔 예시입니다. 적은 글은 저장하거나 보내지 않습니다. 학생 이름과 연락처는 적지 마세요.</div>
+<section><h2><i>1</i>어떤 일을 맡겨 볼까요?</h2><div class="jobs" id="jobs"></div></section>
+<section id="s2" hidden><h2><i>2</i>먼저 짧게 부탁해 봅니다</h2><div class="pr"><b class="h">일반 프롬프트</b><pre id="gen"></pre></div><button class="go" id="g1">짧은 부탁 보내기</button><div id="r1"></div></section>
+<section id="s3" hidden><h2><i>3</i>메타 프롬프트를 만들어 봅니다</h2><p id="how">일곱 가지를 하나씩 누르면 부탁 글이 자랍니다.</p><div id="own" hidden></div><div class="chips" id="chips"></div><div class="pr"><b class="h">메타 프롬프트</b><pre id="meta"></pre></div><button class="go s" id="all">한 번에 모두 넣기</button><button class="go s" id="cp1">이 글 복사하기</button><button class="go" id="g2">메타 프롬프트 보내기</button></section>
+<section id="s4" hidden><h2><i>4</i>AI가 결과 대신 부탁 글을 설계해 줍니다</h2><p>[대괄호]는 내 수업과 업무에 맞게 바꾸는 자리입니다.</p><div class="pr"><b class="h">AI가 설계한 프롬프트</b><pre id="made"></pre></div><button class="go s" id="cp2">이 글 복사하기</button><button class="go" id="g3">이 부탁 글을 새 대화에 보내기</button></section>
+<section id="s5" hidden><h2><i>5</i>두 결과를 견주어 봅니다</h2><div class="tab"><button id="ta">짧은 부탁의 결과</button><button id="tb">메타를 쓴 결과</button></div><div id="cmp"></div><div class="res"><b class="h">무엇이 달라졌나요?</b><p>짧은 부탁은 답이 바로 나옵니다. 대신 AI가 모르는 것을 짐작으로 채웁니다.</p><p>메타 프롬프트는 한 번 더 거칩니다. 대신 빠진 것을 먼저 물어보고, 다음에도 [대괄호]만 바꿔 씁니다.</p><p><b>맞는지 확인하는 일은 내가 합니다.</b></p></div><button class="go s" id="re">다른 일로 다시 해 보기</button></section>
+<footer>2026년 12월 기준. 예시는 모두 가상입니다.<br>Created by JK Lee</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=i=>document.getElementById(i),E=['역할','목표','맥락','절차','제약 조건','출력 형식','검증'];
+const F=(n,t)=>`<mark>${t}<sup>${n}</sup></mark>`;
+const J={
+ohm:{t:'옴의 법칙 수업지도안',s:'수업 준비',g:'중학교 2학년 과학 옴의 법칙 수업지도안을 만들어줘.',
+m:['너는 교육 분야의 프롬프트 설계 전문가야.','중학교 과학 교사가 옴의 법칙 수업지도안을 쓸 수 있도록 가장 알맞은 프롬프트를 만들어 줘.','대상은 중학교 2학년이고, 계산을 어려워하는 학생이 많아. 수업은 45분이야.','학습 목표, 질문 중심 탐구활동, 수준별 활동, 형성평가와 피드백 순서로 넣어 줘.','성취기준 번호를 지어내지 마. 부족한 정보는 먼저 질문해 줘.','결과는 표로 받게 하고, 다른 단원에서도 쓰도록 바꿀 곳은 [대괄호]로 만들어 줘.','계산 답과 빠진 준비물을 마지막에 다시 확인하게 해 줘.'],
+r:()=>`<h3>성취기준</h3>${F(1,'[9과○○-○○] 옴의 법칙을 이해한다.')}<h3>학습 목표</h3>${F(2,'옴의 법칙을 이해한다.')}<h3>수업 흐름</h3>도입 5분: 동기 유발<br>전개 35분: ${F(3,'옴의 법칙 설명, 문제 풀이')}<br>정리 5분: 정리와 차시 예고<h3>평가</h3>${F(4,'문제 풀이')}`,
+bad:['성취기준 번호를 짐작으로 적었습니다.','무엇을 할 수 있어야 하는지 알 수 없습니다.','설명과 문제뿐입니다. 질문과 실험이 없습니다.','어려워하는 학생을 어떻게 도울지 없습니다.'],
+made:`# 역할
+너는 중학교 과학 교사이고, 질문 중심 탐구 수업을 설계하는 전문가야.
+
+# 수업 정보
+- 대상: [중학교 2학년]
+- 학생 수준: [계산을 어려워하는 학생이 많음]
+- 배울 내용: [옴의 법칙]
+- 시간: [45분]
+- 쓸 수 있는 준비물: [전원 장치, 10Ω 저항, 전류계, 전압계]
+- 성취기준: [교육과정 원문에서 옮겨 적기]
+
+# 만드는 순서
+1. 위 정보에 빠진 것이 있으면 먼저 질문해.
+2. 학습 목표 2개를 "~할 수 있다"로 써.
+3. 질문, 실험, 그래프, 정리 순서로 활동을 짜.
+4. 활동을 기본, 보통, 도전 세 수준으로 나눠.
+5. 형성평가 문항과 정답, 틀린 학생에게 해 줄 말을 써.
+
+# 결과 형식
+표로 써. 칸은 단계와 시간, 교사 질문, 학생 활동이야.
+
+# 규칙과 확인
+- 성취기준 번호를 지어내지 마.
+- 계산 답을 한 번 더 풀어 확인해.
+- 모르는 내용은 '확인 필요'라고 써.`,
+z:()=>`<h3>학습 목표</h3><u>전압을 바꾸며 전류를 재고, 둘의 관계를 그래프로 설명할 수 있다.</u><br>저항과 전압을 알 때 전류를 구할 수 있다.<h3>수업 흐름</h3><table><tr><th>단계</th><th>교사 질문</th><th>학생 활동</th></tr><tr><td>질문<br>5분</td><td><u>전압을 2배로 올리면 전류는 어떻게 될까?</u></td><td>예상을 적습니다.</td></tr><tr><td>실험<br>20분</td><td>전압을 바꿀 때 무엇이 함께 변하나?</td><td><u>10Ω 저항에 1.5V, 3.0V, 4.5V를 걸고 전류를 잽니다.</u> 계산값은 0.15A, 0.30A, 0.45A입니다.</td></tr><tr><td>그래프<br>10분</td><td>점을 이으면 어떤 모양인가?</td><td>전압과 전류의 그래프를 그립니다.</td></tr><tr><td>정리<br>10분</td><td>저항이 커지면 전류는?</td><td>형성평가를 풉니다.</td></tr></table><h3>수준별 활동</h3><u>기본:</u> 측정값으로 표 채우기<br><u>보통:</u> 그래프로 관계 설명하기<br><u>도전:</u> 저항을 20Ω으로 바꾼 결과 예상하기<h3>형성평가</h3>20Ω 저항에 6V를 걸면 전류는? 정답 0.3A<br><u>틀린 학생에게:</u> "전압을 저항으로 나누어 볼까요? 6 나누기 20부터 해 봅시다."<h3>성취기준</h3><u>확인 필요</u>`,
+good:['질문에서 시작해 실험과 그래프로 이어집니다.','세 수준 활동과 틀린 학생에게 해 줄 말이 있습니다.','모르는 성취기준은 "확인 필요"로 남겼습니다.','다음 단원에서는 [대괄호]만 바꿉니다.']},
+app:{t:'발표 순서 뽑기 앱',s:'바이브코딩. 결과 앱을 직접 눌러 봅니다',g:'발표 순서 뽑기 앱을 만들어줘.',
+m:['너는 교육용 웹앱을 만드는 바이브코딩 프롬프트 설계 전문가야.','교사가 수업 시간에 쓸 발표 순서 뽑기 앱을 만들 수 있도록 가장 알맞은 프롬프트를 만들어 줘.','중학교 교실의 큰 화면에 띄우고, 한 반은 28명쯤이야. 결석한 학생이 있을 때도 있어.','화면 구성, 단추, 뽑는 규칙, 예외 상황 순서로 넣어 줘.','학생 이름 대신 번호를 쓰고, 한 번 나온 번호는 다시 나오지 않게 해. 부족한 정보는 먼저 질문해 줘.','HTML 파일 하나로 받게 하고, 바꿀 곳은 [대괄호]로 만들어 줘.','모든 번호가 한 번씩 나오는지 스스로 확인하게 해 줘.'],
+r:()=>`<p>AI가 만든 앱입니다. <b>여러 번 눌러 보세요.</b></p><div class="app a"><p>발표 순서 뽑기</p><p class="n" data-n>-</p><button data-a>뽑기</button></div>`,
+bad:['여러 번 누르면 같은 번호가 또 나옵니다.','결석한 번호를 뺄 수 없습니다.','글씨가 작아 교실 뒤에서 보이지 않습니다.','누가 이미 발표했는지 남지 않습니다.'],
+made:`# 역할
+너는 교실에서 쓰는 웹앱을 만드는 개발자야.
+
+# 만들 것
+발표 순서 뽑기. HTML 파일 하나로, 인터넷 없이 열리게 해.
+
+# 화면
+- 뽑힌 번호를 교실 뒤에서도 보이게 크게 보여 줘.
+- 끝 번호 [28]과 결석 번호 [없음]을 내가 적을 수 있게 해.
+- 단추는 뽑기, 되돌리기, 처음부터 세 개만 둬.
+
+# 뽑는 규칙
+1. 결석 번호는 빼고 뽑아.
+2. 한 번 나온 번호는 다시 나오지 않게 해.
+3. 나온 순서와 남은 사람 수를 보여 줘.
+4. 모두 뽑으면 "모두 발표했어요"라고 알려 줘.
+
+# 규칙과 확인
+- 학생 이름은 쓰지 말고, 아무것도 저장하거나 보내지 마.
+- 모든 번호가 한 번씩 나오는지 확인하고 알려 줘.
+- 모르는 내용은 '확인 필요'라고 써.`,
+z:()=>`<p>AI가 만든 앱입니다. <b>결석 번호를 적고 여러 번 눌러 보세요.</b></p><div class="app z"><div class="two"><label>끝 번호<input type="number" min="1" max="50" value="28" data-e></label><label>결석 번호<input type="text" inputmode="numeric" placeholder="예: 5, 12" data-x></label></div><div class="n" data-n aria-live="polite">?</div><div data-l>뽑기를 누르세요</div><div class="bt"><button data-p>뽑기</button><button data-u>되돌리기</button><button data-c>처음부터</button></div><div class="ls" data-s></div></div>`,
+good:['같은 번호가 다시 나오지 않습니다.','결석 번호를 빼고 뽑습니다.','번호가 크게 보이고, 나온 순서가 남습니다.','다른 반에서는 끝 번호만 바꿉니다.']},
+letter:{t:'상담 주간 가정통신문',s:'업무 문서',g:'학부모 상담 주간 가정통신문을 써줘.',
+m:['너는 교육 분야의 프롬프트 설계 전문가야.','담임교사가 학부모 상담 주간 가정통신문을 쓸 수 있도록 가장 알맞은 프롬프트를 만들어 줘.','읽는 사람은 바쁜 학부모이고, 대부분 휴대폰으로 읽어.','인사, 상담 안내, 신청 방법, 문의 순서로 넣어 줘.','날짜, 장소, 전화번호를 지어내지 마. 부족한 정보는 먼저 질문해 줘.','A4 한 쪽 안으로 받게 하고, 바꿀 곳은 [대괄호]로 만들어 줘.','날짜와 요일이 맞는지, 빠진 안내가 없는지 마지막에 확인하게 해 줘.'],
+r:()=>`<h3>학부모 상담 주간 안내</h3>학부모님, 안녕하십니까? ${F(1,'싱그러운 계절에 가정에 건강과 행복이 가득하시기를 진심으로 기원합니다.')} 본교에서는 학부모 상담 주간을 운영하고자 하오니 많은 참여 바랍니다.<br><br>일시: ${F(2,'4월 둘째 주 월요일부터 금요일')}<br>장소: ${F(3,'각 반 교실')}<br>신청: ${F(4,'담임교사에게 문의')}`,
+bad:['긴 인사말이 먼저 나와 알맹이가 늦게 보입니다.','내가 말하지 않은 날짜를 적었습니다.','전화 상담을 할 수 있는지 알 수 없습니다.','언제까지 어떻게 신청하는지 없습니다.'],
+made:`# 역할
+너는 학부모에게 보내는 안내문을 쉽고 짧게 쓰는 담임교사야.
+
+# 안내할 내용
+- 상담 기간: [시작 날짜]부터 [끝 날짜]까지
+- 상담 방법: [학교 방문 / 전화]
+- 신청 방법과 마감: [신청서 / 설문], [마감 날짜와 시각]
+- 문의: [학교 대표 전화]
+
+# 쓰는 순서
+1. 빠진 정보가 있으면 먼저 질문해.
+2. 인사는 한 줄만 써.
+3. 기간, 방법, 신청을 표로 정리해.
+4. 학부모가 할 일을 맨 아래에 한 줄로 써.
+
+# 결과 형식
+A4 한 쪽. 한 문장은 40자 안팎으로 써.
+
+# 규칙과 확인
+- 날짜, 장소, 전화번호를 지어내지 마.
+- 날짜와 요일이 맞는지 확인해.
+- 모르는 내용은 '확인 필요'라고 써.`,
+z:()=>`<h3>학부모 상담 주간 안내</h3><u>안녕하십니까? 아이의 학교생활을 함께 이야기하는 상담 주간을 엽니다.</u><table><tr><th>기간</th><td><u>[시작 날짜]부터 [끝 날짜]까지</u></td></tr><tr><th>방법</th><td>학교 방문 또는 전화 가운데 고르기</td></tr><tr><th>신청</th><td>설문에 희망 시간 적기<br><u>[마감 날짜와 시각]까지</u></td></tr><tr><th>문의</th><td><u>[학교 대표 전화]</u></td></tr></table><b>해 주실 일:</b> 설문에서 원하는 날과 시간을 골라 주세요.`,
+good:['인사는 한 줄이고, 알맹이가 표에 모여 있습니다.','모르는 날짜와 전화번호를 빈칸으로 남겼습니다.','학부모가 할 일이 한 줄로 보입니다.','내년에는 [대괄호]만 바꿉니다.']}};
+const ALL=['너는 교육 분야에 특화된 프롬프트 설계 전문가다.\n\n내가 제시하는 업무를 가장 정확하고 효율적으로\n수행할 수 있는 최적의 프롬프트를 설계해 줘.','\n\n[설계 원칙]\n1. 업무의 목적과 핵심 요구사항을 분석한다.\n2. 필요한 정보가 부족하면 먼저 질문한다.\n3. 업무에 적합한 전문가 역할을 설정한다.\n4. 작업 절차와 구체적인 조건을 제시한다.\n5. 결과물의 형식을 명확하게 지정한다.\n6. 사실 오류와 누락을 검토하도록 한다.\n7. 모르는 정보는 임의로 생성하지 않도록 한다.\n8. 학교마다 다른 사항은 \'학교 확인\'으로 표시한다.\n9. 반복 사용할 수 있도록 변수는 [ ]로 표시한다.\n\n[최종 출력]\n① 완성된 프롬프트\n② 프롬프트 사용 방법\n③ 실제 입력 예시\n④ 결과물 검증 체크리스트\n\n완성된 프롬프트는 바로 복사하여 사용할 수 있도록\n코드 블록으로 제공해 줘.'];
+const OWN=['수행할 업무','업무 목적','대상','원하는 결과물'],PH=['예: 과학의 날 행사 계획서 쓰기','예: 부장 회의에 낼 초안 만들기','예: 1학년 학생과 담임교사','예: A4 두 쪽, 일정은 표로'];
+let k='',on=new Set(),own=['','','',''];
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const show=(i,v=true)=>{$(i).hidden=!v},go=i=>$(i).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+const br=s=>esc(s).replace(/\[[^\]\n]*\]/g,m=>`<em>${m}</em>`);
+$('jobs').innerHTML=Object.entries(J).map(([a,j])=>`<button data-j="${a}">${j.t}<small>${j.s}</small></button>`).join('')+'<button data-j="own">내 업무로 만들기<small>네 칸을 채우면 만능 메타 프롬프트가 됩니다</small></button>';
+$('jobs').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick(b.dataset.j)};
+function pick(j){k=j;on.clear();document.querySelectorAll('#jobs button').forEach(b=>b.classList.toggle('on',b.dataset.j===j));
+ ['s3','s4','s5'].forEach(i=>show(i,false));$('r1').innerHTML='';const o=j==='own';show('s2',!o);show('own',o);show('chips',!o);show('all',!o);show('g2',!o);show('cp1',o);
+ if(o){$('how').textContent='네 칸을 채우면 아래 글이 함께 바뀝니다. 복사해서 대화형 AI에 넣습니다.';$('own').innerHTML=OWN.map((l,i)=>`<label>${l}<input type="text" data-i="${i}" placeholder="${PH[i]}" value="${esc(own[i]).replace(/"/g,'&quot;')}"></label>`).join('');show('s3');draw();go('s3')}
+ else{$('how').textContent='일곱 가지를 하나씩 누르면 부탁 글이 자랍니다.';$('gen').textContent=J[j].g;$('g1').disabled=false;go('s2')}}
+$('own').oninput=e=>{own[e.target.dataset.i]=e.target.value;draw()};
+function text(){return k==='own'?ALL[0]+'\n\n[업무 내용]\n'+OWN.map((l,i)=>`- ${l}: ${own[i].trim()||'[ ]'}`).join('\n')+ALL[1]:E.map((_,i)=>on.has(i)?J[k].m[i]:'').filter(Boolean).join('\n')}
+function draw(n){if(k==='own'){$('meta').innerHTML=br(text());return}
+ $('chips').innerHTML=E.map((e,i)=>`<button data-i="${i}" class="${on.has(i)?'on':''}" aria-pressed="${on.has(i)}">${on.has(i)?'✓':'+'} ${e}</button>`).join('');
+ $('meta').innerHTML=on.size?E.map((e,i)=>on.has(i)?`<span${n===i?'':' style="animation:none"'}><em>${e}</em> ${br(J[k].m[i])}</span>`:'').join(''):'아직 비어 있습니다. 위에서 "역할"부터 눌러 보세요.';
+ $('g2').disabled=on.size<7;$('g2').textContent=on.size<7?`${7-on.size}가지를 더 넣어 주세요`:'메타 프롬프트 보내기';$('all').disabled=on.size===7;show('cp1',on.size===7)}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;on.has(i)?on.delete(i):on.add(i);draw(i);const c=$('chips').children[i];c&&c.focus({preventScroll:true})};
+$('all').onclick=()=>{E.forEach((_,i)=>on.add(i));draw()};
+const first=()=>`<div class="res"><b class="h">짧은 부탁의 결과</b>${J[k].r()}</div><ol class="bad">${J[k].bad.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const last=()=>`<div class="res"><b class="h">메타를 쓴 결과</b>${J[k].z()}</div><ul class="good">${J[k].good.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+$('g1').onclick=()=>{$('r1').innerHTML=first();wire($('r1'));$('g1').disabled=true;show('s3');draw()};
+$('g2').onclick=()=>{$('made').innerHTML=br(J[k].made);show('s4');go('s4')};
+$('g3').onclick=()=>{show('s5');tab(1);go('s5')};
+function tab(b){$('ta').classList.toggle('on',!b);$('tb').classList.toggle('on',!!b);$('cmp').innerHTML=b?last():first();wire($('cmp'))}
+$('ta').onclick=()=>tab(0);$('tb').onclick=()=>tab(1);
+$('re').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+function wire(r){const q=s=>r.querySelector(s),a=q('[data-a]');if(a)a.onclick=()=>q('[data-n]').textContent=1+Math.floor(Math.random()*30);
+ const p=q('[data-p]');if(!p)return;let out=[];
+ const max=()=>Math.min(50,Math.max(1,parseInt(q('[data-e]').value)||1)),ab=()=>new Set((q('[data-x]').value.match(/\d+/g)||[]).map(Number));
+ const left=()=>{const x=ab();return Array.from({length:max()},(_,i)=>i+1).filter(n=>!x.has(n)&&!out.includes(n))};
+ const d=()=>{const l=left().length;q('[data-n]').textContent=out.length?out[out.length-1]:'?';q('[data-l]').textContent=l?`남은 사람 ${l}명`:'모두 발표했어요';q('[data-s]').innerHTML=out.map(n=>`<span>${n}</span>`).join('')};
+ p.onclick=()=>{const l=left();if(l.length)out.push(l[Math.floor(Math.random()*l.length)]);d()};
+ q('[data-u]').onclick=()=>{out.pop();d()};q('[data-c]').onclick=()=>{out=[];d()};q('[data-e]').oninput=q('[data-x]').oninput=()=>{const x=ab(),m=max();out=out.filter(n=>n<=m&&!x.has(n));d()};d()}
+async function copy(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}
+ $('toast').textContent=ok?'복사했습니다':'글을 길게 눌러 복사해 주세요';$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1600)}
+$('cp1').onclick=()=>copy(text());$('cp2').onclick=()=>copy(J[k].made);
+</script>
+</body>
+</html>
