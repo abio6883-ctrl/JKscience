@@ -3,107 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>식당으로 보는 앱 | 교무실에서 업무 줄이기 2-1</title>
+<title>도서관으로 보는 앱 | 교무실에서 업무 줄이기 1-5</title>
 <style>
-:root{--deep:#1f5f4a;--mint:#4fb59a;--mintbg:#e8f6f1;--apricot:#f2a477;--aprbg:#fdf0e7;--red:#c8553d;--ink:#24302c;--gray:#6b7570;--line:#d7e2dd}
+:root{--g:#0F6B80;--gd:#0A4C5C;--gb:#E6F3F6;--b:#1F43B5;--bb:#DFE9FF;--o:#B4460E;--ob:#FFEEDD;--y:#FFE48A;--ok:#0B6B4F;--okb:#E0F5EC;--ink:#17211E;--line:#C9D6DA}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);background:#f6faf8;line-height:1.6}
-header{background:var(--deep);color:#fff;padding:18px 20px}
-header small{opacity:.8;display:block;font-size:13px}
-header h1{margin:4px 0 0;font-size:22px}
-main{max-width:760px;margin:0 auto;padding:16px}
-.notice{background:var(--aprbg);border:2px solid var(--apricot);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-h2{font-size:18px;margin:0 0 8px;color:var(--deep)}
-.rest{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px}
-.zone{border:2px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center;background:#fff;cursor:pointer;font-family:inherit;color:inherit}
-.zone .ico{font-size:30px;display:block}
-.zone b{display:block;font-size:16px}
-.zone small{color:var(--gray);font-size:13px}
-.zone.on{border-color:var(--deep);background:var(--mintbg)}
-.arrow{font-size:22px;color:var(--mint)}
-.arrow.go{animation:pulse .6s 2}
-@keyframes pulse{50%{transform:scale(1.5);color:var(--apricot)}}
-#explain{margin-top:12px;padding:12px;border-radius:10px;background:#f2f7f5;min-height:80px;font-size:15px}
-#explain .school{display:block;margin-top:6px;color:var(--deep)}
-button.main{background:var(--deep);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-family:inherit;cursor:pointer}
-button.sub{background:#fff;color:var(--deep);border:2px solid var(--deep);border-radius:10px;padding:6px 12px;font-size:14px;font-family:inherit;cursor:pointer}
-.order{margin-top:10px;font-size:15px;min-height:24px}
-.qcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
-.qcard p{margin:0 0 6px}
-.qbtns{display:flex;gap:6px;flex-wrap:wrap}
-.qbtns button{flex:1;min-width:120px;padding:8px;border-radius:8px;border:2px solid var(--line);background:#fff;font-family:inherit;font-size:14px;cursor:pointer}
-.qbtns button.right{border-color:var(--deep);background:var(--mintbg);font-weight:700}
-.qbtns button.wrong{border-color:var(--red);background:#fde3dc}
-.why{font-size:14px;color:var(--gray);margin-top:6px}
-.score{font-weight:700;color:var(--deep)}
-footer{font-size:13px;color:var(--gray);text-align:center;padding:16px}
-.arrow{pointer-events:none;text-align:center}
-@media(max-width:480px){.rest{grid-template-columns:1fr;}.arrow{font-size:0;line-height:1}.arrow::after{content:"↓";font-size:22px}}
+body{margin:0;font:17px/1.65 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);background:#F4F9FA;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--g);color:#fff;padding:18px 18px 20px}header p{margin:0;font-weight:700;font-size:15px}
+h1{margin:4px 0 0;font-size:25px;line-height:1.3}
+main{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+.note{background:var(--ob);border:2px solid #F2A66B;border-radius:12px;padding:10px 13px;font-size:15.5px}
+section{background:#fff;border:2px solid var(--line);border-radius:16px;padding:15px;margin-top:14px}
+h2{font-size:20px;line-height:1.35;margin:0 0 8px;color:var(--gd);display:flex;gap:9px}
+h2 i{font-style:normal;background:var(--g);color:#fff;border-radius:50%;flex:0 0 30px;height:30px;font-size:17px;display:grid;place-items:center}
+p{margin:.45em 0}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid #F2A66B;outline-offset:2px}
+.w{display:flex;flex-wrap:wrap;gap:8px}.w button{border:2px solid var(--g);background:#fff;border-radius:99px;padding:6px 16px;font-weight:800;color:var(--gd)}.w button.on{background:var(--g);color:#fff}
+.go{display:block;width:100%;border:0;border-radius:12px;background:var(--b);color:#fff;font-weight:800;padding:13px;margin-top:10px}
+.go.s{background:#fff;color:var(--b);border:2px solid var(--b);padding:10px}
+.lay{border:3px solid var(--line);border-radius:14px;padding:10px 12px;transition:border-color .3s,background .3s}
+.lay b.h{display:flex;justify-content:space-between;gap:8px;font-size:17px;color:var(--gd)}.lay b.h span{font-size:15px;font-weight:700}
+.lay.on{border-color:var(--g);background:var(--gb)}
+.api{border:3px dashed var(--line);border-radius:14px;padding:9px 12px;margin:8px 22px;text-align:center;transition:border-color .3s,background .3s}
+.api b{color:#6B4B00}.api.on{border-color:#D49B00;background:#FFF7DA}
+.sb{display:flex;border:2px solid #8FA5AC;border-radius:10px;overflow:hidden;background:#fff;margin-top:7px}.sb span{flex:1;padding:6px 11px}.sb em{font-style:normal;background:var(--g);color:#fff;padding:6px 14px;font-weight:800}
+.bk{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.bk span{background:#fff;border:2px solid var(--line);border-radius:7px;padding:2px 9px;font-size:15.5px;transition:all .3s}.bk .hit{background:var(--y);border-color:#D49B00;font-weight:800;transform:scale(1.06)}
+.out{min-height:2.3em;margin-top:7px;font-weight:700}
+.say{background:var(--ink);color:#fff;border-radius:12px;padding:10px 13px;margin-top:10px;min-height:4.6em}
+.q{border-top:2px solid var(--line);padding:11px 0}.q:first-child{border:0}
+.q .bt{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:6px}
+.q .bt button{border:2px solid var(--line);border-radius:10px;background:#fff;padding:8px 4px;font-weight:700}
+.q .bt .r{background:var(--okb);border-color:var(--ok)}.q .bt .x{background:var(--ob);border-color:var(--o)}
+.q .y{font-size:16px;font-weight:700;color:var(--gd)}
+.sc{font-weight:800;color:var(--gd)}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{border:1px solid var(--line);padding:7px 8px;text-align:left}th{background:var(--gb);white-space:nowrap}
+.pr{background:var(--bb);border:2px solid var(--b);border-radius:12px;overflow:hidden}.pr b{display:block;background:var(--b);color:#fff;padding:5px 12px}.pr pre{margin:0;padding:11px 13px;font:inherit;white-space:pre-wrap}
+footer{text-align:center;font-size:14.5px;color:#3A4742;margin-top:24px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <small>교무실에서 업무 줄이기 · 1부 1-5 · 직접 해 보기</small>
-  <h1>식당으로 보는 앱</h1>
-</header>
+<header><p>교무실에서 업무 줄이기 · 1-5 · 직접 해 보기</p><h1>도서관에서 책을 찾으며<br>앱의 속을 들여다보기</h1></header>
 <main>
-  <div class="notice">이 화면은 입력한 내용을 저장하거나 보내지 않습니다. 학생과 교직원 정보를 넣지 마세요.</div>
-
-  <div class="card">
-    <h2>1. 홀, 주문서, 주방을 눌러 보세요</h2>
-    <div class="rest">
-      <button class="zone" data-z="front" type="button"><span class="ico">🪑</span><b>홀</b><small>프론트엔드</small></button>
-      <span class="arrow" id="a1">→</span>
-      <button class="zone" data-z="api" type="button"><span class="ico">🧾</span><b>주문서</b><small>API</small></button>
-      <span class="arrow" id="a2">→</span>
-      <button class="zone" data-z="back" type="button"><span class="ico">🍳</span><b>주방</b><small>백엔드</small></button>
-    </div>
-    <div id="explain">위 세 칸 가운데 하나를 눌러 보세요.</div>
-    <div style="margin-top:10px"><button class="main" id="play" type="button">주문 한 번 따라가 보기</button></div>
-    <div class="order" id="order"></div>
-  </div>
-
-  <div class="card">
-    <h2>2. 이 앱은 홀만? 주방까지?</h2>
-    <p style="margin:0 0 6px;font-size:15px">창을 닫아도 남아야 하거나, 여러 사람의 입력을 모아야 하면 주방(백엔드)이 필요합니다.</p>
-    <div id="quiz"></div>
-    <p>맞힌 개수: <span class="score" id="score">0 / 6</span></p>
-  </div>
-
-  <div class="card">
-    <h2>기억할 것</h2>
-    <ul style="margin:0;padding-left:20px">
-      <li>홀만 있는 앱은 만들기 쉽고, 개인정보가 남지 않습니다. → 4-5</li>
-      <li>주방까지 있는 앱은 저장이 되므로 <b>학교 승인과 권한</b>부터 확인합니다. → 4-12, 4-13</li>
-      <li>API 키는 주방 출입증입니다. 코드나 공개 저장소에 쓰지 않습니다.</li>
-    </ul>
-  </div>
+<div class="note">누른 내용은 저장하거나 보내지 않습니다. 책과 신청자는 모두 가상입니다.</div>
+<section><h2><i>1</i>책을 한 권 찾아봅니다</h2><p>찾을 말을 고르고, 단추를 누를 때마다 어디가 일하는지 봅니다.</p>
+<div class="w" id="w"></div><div style="height:10px"></div>
+<div class="lay" id="f"><b class="h">프론트엔드<span>내가 보는 화면</span></b><div class="sb"><span id="word">달</span><em>검색</em></div><div class="out" id="out"></div></div>
+<div class="api" id="a"><b>API</b> <span id="slip">요청과 응답의 약속</span></div>
+<div class="lay" id="k"><b class="h">백엔드<span>화면 뒤에서 하는 일</span></b><div class="bk" id="bk"></div></div>
+<div class="say" id="say" aria-live="polite">아래 단추를 눌러 시작합니다.</div>
+<button class="go" id="next">검색 단추 누르기</button></section>
+<section><h2><i>2</i>행사 신청 앱에서는 누가 할 일일까요?</h2><div id="q1"></div><p class="sc" id="s1"></p></section>
+<section><h2><i>3</i>화면만 있으면 될까요, 저장도 해야 할까요?</h2><p>창을 닫아도 남아야 하거나 여러 사람의 입력을 모으려면 저장하는 곳이 필요합니다.</p><div id="q2"></div><p class="sc" id="s2"></p></section>
+<section><h2><i>4</i>나눠서 부탁하면 또렷해집니다</h2><div class="pr"><b>행사 신청 웹앱 부탁 글</b><pre id="pp"></pre></div><button class="go s" id="cp">이 글 복사하기</button><p><b>먼저 확인하기.</b> 학생 정보를 저장하는 앱입니다. 학교 승인을 받고, 명단을 볼 사람을 정한 다음 만듭니다. 시험할 때는 가상 명단을 씁니다.</p></section>
+<section><h2>꼭 기억하세요</h2><table><tr><th>프론트엔드</th><td>보여 줍니다</td></tr><tr><th>API</th><td>둘을 잇습니다</td></tr><tr><th>백엔드</th><td>처리합니다</td></tr><tr><th>데이터베이스</th><td>정보를 저장합니다</td></tr></table></section>
+<footer>2026년 12월 기준. 예시는 모두 가상입니다.<br>Created by JK Lee</footer>
 </main>
-<footer>2026년 12월 기준 · 『교무실에서 업무 줄이기』 체험 화면 견본 · 예시는 모두 가상입니다.</footer>
 <script>
-const Z={
-  front:["<b>홀 = 프론트엔드</b><br>손님이 앉아 메뉴판을 보고 주문하는 곳입니다. 앱에서는 사람이 보는 화면, 버튼, 입력 칸입니다.","학교 앱에서: 상담 예약 화면, 발표 순서 뽑기 버튼, 퀴즈 카드"],
-  api:["<b>주문서 = API</b><br>홀에서 받은 주문을 주방이 알아듣게 적은 종이입니다. \"이 정보를 보내면 이런 답을 주세요\"라는 약속입니다.","학교 앱에서: \"고른 시간을 시트에 적어 줘\", \"AI에게 이 질문을 보내 답을 받아 와\""],
-  back:["<b>주방 = 백엔드</b><br>주문을 받아 음식을 만들고 재료를 보관하는 곳입니다. 앱에서는 입력을 저장하고 꺼내 오는 곳입니다.","학교 앱에서: 구글 시트 + 앱스크립트, 학교 서버. 여기에 정보가 남으므로 승인과 권한이 먼저입니다."]
-};
-const $=id=>document.getElementById(id);
-function show(z){document.querySelectorAll(".zone").forEach(b=>b.classList.toggle("on",b.dataset.z===z));$("explain").innerHTML=Z[z][0]+`<span class="school">${Z[z][1]}</span>`}
-document.querySelectorAll(".zone").forEach(b=>b.onclick=()=>show(b.dataset.z));
-const STEPS=[["front","① 보호자가 상담 예약 화면(홀)에서 '수요일 4시'를 누릅니다."],["api","② 앱이 주문서(API)에 '수요일 4시 예약'이라고 적어 보냅니다.",'a1'],["back","③ 주방(시트)이 그 시간을 저장하고 '예약 완료'라고 답합니다.",'a2'],["front","④ 화면(홀)에 '예약되었습니다'가 뜹니다. 교사는 시트에서 한눈에 봅니다."]];
-$("play").onclick=()=>{let i=0;$("play").disabled=true;const tick=()=>{if(i>=STEPS.length){$("play").disabled=false;return}const[s,t,a]=STEPS[i];show(s);$("order").textContent=t;if(a){const e=$(a);e.classList.remove("go");void e.offsetWidth;e.classList.add("go")}i++;setTimeout(tick,1600)};tick()};
-const Q=[
-  ["발표 순서 뽑기 (번호만 섞어서 보여 줌)","front","창을 닫으면 끝나도 괜찮고, 저장할 것이 없습니다."],
-  ["연수 출석 전자서명 (서명을 모아 둠)","back","여러 사람의 서명을 한곳에 모아 남겨야 합니다."],
-  ["모둠 활동 타이머","front","시간만 세면 되고 남길 것이 없습니다."],
-  ["보호자 상담 예약","back","여러 보호자의 선택을 모으고, 같은 시간에 두 명이 겹치지 않게 저장해야 합니다."],
-  ["광합성 가상실험실 (화면 속 실험)","front","화면 안에서 돌아가는 실험이라 저장이 없어도 됩니다."],
-  ["동료 다면평가 (점수를 모음)","back","여러 사람의 입력을 모으고, 결과를 보는 권한까지 정해야 합니다."]
-];
-let score=0;
-Q.forEach((q,i)=>{const d=document.createElement("div");d.className="qcard";d.innerHTML=`<p><b>${i+1}.</b> ${q[0]}</p><div class="qbtns"><button type="button" data-a="front">🪑 홀만</button><button type="button" data-a="back">🍳 주방까지</button></div><div class="why"></div>`;
-  d.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;const ok=b.dataset.a===q[1];if(ok)score++;b.classList.add(ok?"right":"wrong");if(!ok)d.querySelector(`[data-a=${q[1]}]`).classList.add("right");d.querySelector(".why").textContent=(ok?"맞습니다. ":"이 앱은 "+(q[1]==="front"?"홀만으로 됩니다. ":"주방까지 필요합니다. "))+q[2];$("score").textContent=`${score} / ${Q.length}`});
-  $("quiz").appendChild(d)});
+const $=i=>document.getElementById(i),B=[['달의 모습',1],['자전거 여행',1],['별자리 이야기',0],['우리 동네 새',1],['바다 탐험',0],['씨앗의 여행',1]];
+const W=['달','별','바다','로봇'];let w='달',st=0;
+$('w').innerHTML=W.map(x=>`<button>${x}</button>`).join('');
+const hit=()=>B.filter(b=>b[0].includes(w));
+function reset(){st=0;document.querySelectorAll('#w button').forEach(b=>b.classList.toggle('on',b.textContent===w));$('word').textContent=w;$('out').textContent='';$('slip').textContent='요청과 응답의 약속';$('bk').innerHTML=B.map(b=>`<span>${b[0]}</span>`).join('');['f','a','k'].forEach(i=>$(i).classList.remove('on'));$('say').textContent='아래 단추를 눌러 시작합니다.';$('next').textContent='검색 단추 누르기'}
+$('w').onclick=e=>{const b=e.target.closest('button');if(b){w=b.textContent;reset()}};
+const res=()=>{const h=hit();return h.length?h.map(b=>`${b[0]}: ${b[1]?'빌릴 수 있음':'대출 중'}`).join(', '):'찾은 책 없음'};
+const S=[()=>['f',`프론트엔드의 검색창에 "${w}" 한마디를 적고 검색을 눌렀습니다. 내가 보고 누르는 곳입니다.`,'요청 보내기'],
+()=>{$('slip').textContent=`요청. 검색어: ${w}`;return['a','화면이 뒤쪽에 요청을 보냅니다. 정해진 양식에 검색어를 적어 내는 것과 같습니다.','책 목록에서 찾기']},
+()=>{[...$('bk').children].forEach(s=>s.classList.toggle('hit',s.textContent.includes(w)));return['k','백엔드가 저장된 책 목록에서 찾고, 지금 빌릴 수 있는지 확인합니다.','결과 돌려주기']},
+()=>{$('slip').textContent=`응답. ${res()}`;return['a','백엔드가 찾은 결과를 약속한 모양대로 돌려줍니다.','화면에서 보기']},
+()=>{$('out').textContent=res();return['f','결과가 화면에 나타났습니다. 이 모든 일이 눈 깜짝할 사이에 일어납니다.','처음부터 다시 보기']}];
+$('next').onclick=()=>{if(st>=S.length)return reset();const[i,t,n]=S[st++]();['f','a','k'].forEach(x=>$(x).classList.toggle('on',x===i));$('say').textContent=t;$('next').textContent=n};
+reset();
+function quiz(box,sc,opt,Q){let n=0,ok=0;const s=()=>$(sc).textContent=`맞힌 개수 ${ok} / ${Q.length}`;s();
+ Q.forEach(([t,a,y])=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<b>${t}</b><div class="bt">${opt.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div><div class="y" aria-live="polite"></div>`;
+ d.onclick=e=>{const b=e.target.closest('button');if(!b||d.done)return;d.done=1;const g=+b.dataset.i===a;if(g)ok++;b.className=g?'r':'x';d.querySelectorAll('button')[a].className='r';d.querySelector('.y').textContent=(g?'맞습니다. ':opt.length<3?(a?'저장까지 필요합니다. ':'화면만 있으면 됩니다. '):`${opt[a].split(' ')[0]} 쪽입니다. `)+y;s()};$(box).append(d)})}
+quiz('q1','s1',['프론트엔드 보여 주기','API 연결하기','백엔드 처리하기','데이터베이스 저장하기'],[
+['이름을 적는 칸과 신청 단추',0,'내가 보고 누르는 부분입니다.'],['이미 신청한 학생인지 확인하기',2,'화면 뒤에서 확인하는 일입니다.'],['신청 정보를 보내고 "신청 성공"을 받아 오기',1,'요청과 응답을 주고받는 약속입니다.'],['신청자 명단을 보관하기',3,'정보를 모아 두는 곳입니다. 전자 문서 보관함과 같습니다.'],['30명이 되면 마감하기',2,'인원을 세고 판단하는 일입니다.']]);
+quiz('q2','s2',['화면만','저장까지'],[
+['발표 순서 뽑기',0,'번호를 뽑아 보여 주면 끝납니다.'],['연수 전자서명',1,'여러 사람의 서명을 모아 남겨야 합니다.'],['모둠 활동 타이머',0,'시간만 세면 됩니다.'],['보호자 상담 예약',1,'고른 시간이 겹치지 않게 모아야 합니다.'],['광합성 가상실험실',0,'화면 안에서 움직이는 실험입니다.']]);
+const P=`학교 행사 참여 신청 웹앱을 만들어 줘.
+
+# 프론트엔드
+- 학년, 반, 번호, 이름을 입력할 수 있도록 구성해 줘.
+- 스마트폰에서도 편리하게 사용할 수 있도록 만들어 줘.
+
+# 백엔드
+- 중복 신청을 방지해 줘.
+- 신청 인원이 [30]명이 되면 자동으로 마감해 줘.
+
+# API
+- 신청 정보를 전달하고 신청 성공 여부를 응답하도록 만들어 줘.
+
+# 데이터베이스
+- 신청 정보를 구글 스프레드시트에 저장해 줘.
+- 관리자만 신청자 명단을 확인할 수 있도록 설정해 줘.
+
+# 꼭 지킬 것
+- 시험할 때는 가상 명단만 써.
+- 비밀번호와 키를 코드에 쓰지 마.
+- 모르는 내용은 지어내지 말고 '확인 필요'라고 써.`;
+$('pp').textContent=P;
+$('cp').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(P);ok=true}catch(e){const a=document.createElement('textarea');a.value=P;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}$('cp').textContent=ok?'복사했습니다':'글을 길게 눌러 복사해 주세요';setTimeout(()=>$('cp').textContent='이 글 복사하기',1600)};
 </script>
 </body>
 </html>
