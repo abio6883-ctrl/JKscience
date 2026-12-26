@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부탁 글 비교기 | 교무실에서 업무 줄이기 3-1</title>
+<style>
+:root{--deep:#1f5f4a;--mint:#4fb59a;--mintbg:#e8f6f1;--apricot:#f2a477;--aprbg:#fdf0e7;--red:#c8553d;--pink:#fbe3e6;--ink:#24302c;--gray:#6b7570;--line:#d7e2dd}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);background:#f6faf8;line-height:1.7}
+header{background:var(--deep);color:#fff;padding:18px 20px}
+header small{opacity:.8;display:block;font-size:13px}
+header h1{margin:4px 0 0;font-size:22px}
+main{max-width:820px;margin:0 auto;padding:16px}
+.notice{background:var(--aprbg);border:2px solid var(--apricot);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 8px;color:var(--deep)}
+.toggles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tg{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff;text-align:left;font-family:inherit;font-size:15px;color:var(--ink)}
+.tg .sw{flex:none;width:42px;height:24px;border-radius:999px;background:#cfd8d4;position:relative;margin-top:2px;transition:background .2s}
+.tg .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.tg.on{border-color:var(--mint);background:var(--mintbg)}
+.tg.on .sw{background:var(--mint)}
+.tg.on .sw::after{left:21px}
+.tg b{display:block}
+.tg span.t{font-size:13px;color:var(--gray)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button.sub{font-family:inherit;cursor:pointer;background:#fff;color:var(--deep);border:2px solid var(--deep);border-radius:10px;padding:6px 12px;font-size:14px}
+.prompt{font-size:17px;border-radius:12px;padding:12px 14px;border:2px solid #e8a3ad;background:var(--pink);transition:all .3s}
+.prompt.good{border-color:var(--mint);background:var(--mintbg)}
+.prompt mark{border-radius:4px;padding:0 3px}
+.m1{background:#ffe9a8}.m2{background:#cfe8ff}.m3{background:#e4d7ff}.m4{background:#ffd8c2}
+.meter{display:flex;align-items:center;gap:10px;margin:10px 0 4px;font-size:15px}
+.meter .bar{flex:1;height:14px;border-radius:999px;background:#e6ecea;overflow:hidden}
+.meter .fill{height:100%;width:0;background:linear-gradient(90deg,var(--apricot),var(--mint));transition:width .4s}
+.fix{margin:6px 0 0;padding-left:20px;font-size:15px}
+.fix li{color:var(--red)}
+.fix li.done{color:var(--deep);text-decoration:line-through;opacity:.7}
+.result .q{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0;font-size:15.5px}
+.result .q .lv{display:inline-block;font-size:12px;border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:1px}
+.lv.lo{background:#fff3c4;color:#7a5b00}.lv.hi{background:#fde3dc;color:var(--red)}.lv.ok{background:var(--mintbg);color:var(--deep)}
+.result ol.op{margin:4px 0 0;padding-left:0;list-style:none}
+.result ol.op li{display:inline-block;margin-right:14px}
+.ans{margin-top:4px;font-size:14.5px;background:#f2f7f5;border-radius:8px;padding:4px 10px;color:var(--deep)}
+.cap{font-size:13px;color:var(--gray)}
+.learn table{border-collapse:collapse;width:100%;font-size:15px}
+.learn th,.learn td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.learn th{background:var(--mintbg)}
+footer{font-size:13px;color:var(--gray);text-align:center;padding:16px}
+@media (max-width:640px){.toggles{grid-template-columns:1fr}header h1{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+  <small>교무실에서 업무 줄이기 · 2부 2-1 · 직접 해 보기</small>
+  <h1>부탁 글 비교기: 한 줄씩 보태면 결과가 어떻게 바뀔까?</h1>
+</header>
+<main>
+  <div class="notice">이 화면은 입력한 내용을 저장하거나 보내지 않습니다. 학생과 교직원 정보를 넣지 마세요.</div>
+
+  <div class="card">
+    <h2>① 부탁 글에 보탤 것을 켜 보세요</h2>
+    <p style="margin:0 0 10px">처음 부탁은 "광합성 문제 만들어 줘" 한 줄입니다. 아래 네 가지를 하나씩 켜면 부탁 글과 AI 결과가 함께 바뀝니다.</p>
+    <div class="toggles">
+      <button class="tg" data-k="who" aria-pressed="false"><span class="sw"></span><span><b>누구에게 (대상)</b><span class="t">중2 과학 광합성 단원</span></span></button>
+      <button class="tg" data-k="goal" aria-pressed="false"><span class="sw"></span><span><b>무엇을 확인 (목표)</b><span class="t">빛의 세기와 광합성량의 관계</span></span></button>
+      <button class="tg" data-k="form" aria-pressed="false"><span class="sw"></span><span><b>어떤 모양 (형식·수준)</b><span class="t">객관식 5문제, 교과서 수준</span></span></button>
+      <button class="tg" data-k="plus" aria-pressed="false"><span class="sw"></span><span><b>덤 (함께 받을 것)</b><span class="t">정답과 한 줄 해설</span></span></button>
+    </div>
+    <div class="row">
+      <button class="sub" id="allOn">모두 켜기</button>
+      <button class="sub" id="allOff">처음으로</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>② 지금 부탁 글</h2>
+    <div class="prompt" id="prompt"></div>
+    <div class="meter"><span>쓸 만한 정도</span><div class="bar"><div class="fill" id="fill"></div></div><b id="score">0/4</b></div>
+    <ul class="fix" id="fix"></ul>
+  </div>
+
+  <div class="card result">
+    <h2>③ AI가 내놓은 결과 <span class="cap">(미리 써 둔 예시입니다. 실제 AI 답은 매번 조금씩 다릅니다.)</span></h2>
+    <div id="result"></div>
+  </div>
+
+  <div class="card learn">
+    <h2>무엇을 알 수 있나요?</h2>
+    <table>
+      <tr><th>보탠 것</th><th>AI가 달라진 점</th></tr>
+      <tr><td>대상</td><td>초등 문제와 고등 문제가 섞이지 않고 중학교 수준으로 맞춰집니다.</td></tr>
+      <tr><td>목표</td><td>광합성 장소·재료처럼 흩어진 문제 대신, 오늘 확인할 개념에 모입니다.</td></tr>
+      <tr><td>형식·수준</td><td>OX, 서술형이 섞이지 않고 객관식 5문제로 개수가 맞습니다.</td></tr>
+      <tr><td>덤</td><td>정답과 해설이 붙어 다시 부탁하지 않아도 됩니다.</td></tr>
+    </table>
+    <p style="margin:10px 0 0">프롬프트는 AI가 고를 길을 좁혀 주는 일을 합니다. 그래도 문제와 정답이 맞는지는 <b>교사가 마지막에 확인</b>합니다.</p>
+  </div>
+</main>
+<footer>2026년 12월 기준 · 『교무실에서 업무 줄이기』 체험 화면 견본 · 예시는 모두 가상입니다.</footer>
+
+<script>
+const S={who:false,goal:false,form:false,plus:false};
+const O=['①','②','③','④','⑤'];
+// 문제 묶음: [대상][목표]
+const SETS={
+  '00':[ // 대상 없음, 목표 없음: 수준이 섞이고 주제가 흩어짐
+    {lv:'lo',s:'식물이 스스로 양분을 만들 때 꼭 필요한 것은?',o:['햇빛','바람','소리','모래','어둠'],a:0,e:'식물은 빛을 받아 양분을 만듭니다.',f:'식물은 햇빛이 있어야 양분을 만들 수 있다. (O, X)'},
+    {lv:'hi',s:'캘빈 회로에서 이산화탄소를 처음 고정하는 효소는?',o:['루비스코','아밀레이스','카탈레이스','펩신','라이페이스'],a:0,e:'루비스코는 고등학교 생명과학 수준의 내용입니다.',f:'캘빈 회로의 과정을 단계별로 서술하시오.'},
+    {lv:'ok',s:'광합성이 일어나는 세포 속 기관은?',o:['엽록체','핵','세포막','세포벽','액포'],a:0,e:'광합성은 엽록체에서 일어납니다.',f:'광합성이 일어나는 장소를 쓰시오.'},
+    {lv:'hi',s:'명반응에서 만들어지는 물질로 옳은 것은?',o:['ATP','포도당','녹말','이산화탄소','물'],a:0,e:'명반응·암반응 구분은 고등학교 수준입니다.',f:''},
+    {lv:'lo',s:'잎의 색깔은 보통 무슨 색인가요?',o:['초록색','파란색','보라색','검은색','흰색'],a:0,e:'광합성과의 관계가 약한 문제입니다.',f:''}
+  ],
+  '10':[ // 대상 있음, 목표 없음: 중학교 수준이지만 주제가 흩어짐
+    {lv:'ok',s:'광합성이 일어나는 장소는?',o:['엽록체','미토콘드리아','핵','세포막','액포'],a:0,e:'광합성은 엽록체에서 일어납니다.',f:'광합성이 일어나는 세포 속 장소를 쓰시오.'},
+    {lv:'ok',s:'광합성에 필요한 재료로 옳게 짝 지은 것은?',o:['이산화탄소, 물','산소, 물','포도당, 산소','질소, 물','이산화탄소, 산소'],a:0,e:'광합성 재료는 이산화탄소와 물입니다.',f:'광합성의 재료와 산물을 각각 쓰시오.'},
+    {lv:'ok',s:'광합성으로 만들어진 녹말을 확인할 때 쓰는 용액은?',o:['아이오딘-아이오딘화 칼륨 용액','석회수','BTB 용액','에탄올','묽은 염산'],a:0,e:'녹말은 아이오딘 반응으로 청람색이 됩니다.',f:'녹말이 있으면 아이오딘 용액이 청람색으로 변한다. (O, X)'},
+    {lv:'ok',s:'잎에서 기체가 드나드는 구멍은?',o:['기공','물관','체관','엽록체','뿌리털'],a:0,e:'기공으로 이산화탄소와 산소가 드나듭니다.',f:''},
+    {lv:'ok',s:'광합성으로 만들어진 포도당은 주로 어떤 형태로 잎에 잠시 저장되나요?',o:['녹말','단백질','지방','산소','물'],a:0,e:'포도당은 녹말로 바뀌어 잠시 저장됩니다.',f:''}
+  ],
+  '01':[ // 목표 있음, 대상 없음: 주제는 모였지만 수준이 섞임
+    {lv:'lo',s:'햇빛이 많은 날 식물은 어떻게 될까요?',o:['양분을 더 많이 만든다','잠을 잔다','잎이 모두 떨어진다','뿌리가 사라진다','변화가 없다'],a:0,e:'빛이 많으면 양분을 더 만듭니다.',f:'햇빛이 많으면 식물이 양분을 더 많이 만든다. (O, X)'},
+    {lv:'hi',s:'광보상점에서 광합성량과 호흡량의 관계는?',o:['같다','광합성량이 2배다','호흡량이 0이다','광합성량이 0이다','알 수 없다'],a:0,e:'광보상점·광포화점은 고등학교 수준 용어입니다.',f:'광포화점의 뜻을 서술하시오.'},
+    {lv:'ok',s:'빛의 세기가 세질수록 광합성량은 어떻게 변하나요?',o:['증가하다가 일정해진다','계속 줄어든다','변화가 없다','0이 된다','줄었다가 늘어난다'],a:0,e:'일정한 세기 이상에서는 더 늘지 않습니다.',f:'빛의 세기와 광합성량의 관계를 그래프로 그리시오.'},
+    {lv:'hi',s:'양지식물과 음지식물의 광포화점을 비교한 것으로 옳은 것은?',o:['양지식물이 더 높다','음지식물이 더 높다','같다','둘 다 0이다','비교할 수 없다'],a:0,e:'교육과정 밖 심화 내용입니다.',f:''},
+    {lv:'lo',s:'식물에게 빛이 필요한 까닭은?',o:['양분을 만들기 위해','춥지 않기 위해','소리를 듣기 위해','물을 버리기 위해','잠을 자기 위해'],a:0,e:'개념 확인 수준이 낮습니다.',f:''}
+  ],
+  '11':[ // 대상·목표 모두: 중2 수준, 빛의 세기와 광합성량
+    {lv:'ok',s:'검정말에 비추는 전등을 점점 가까이 할 때 1분 동안 나오는 기포 수의 변화로 옳은 것은?',o:['많아진다','적어진다','변화가 없다','0이 된다','많아졌다가 바로 0이 된다'],a:0,e:'전등이 가까울수록 빛이 세져 광합성이 활발해지고 기포가 많아집니다.',f:'전등을 검정말에 가까이 하면 기포 수가 어떻게 변하는지 쓰시오.'},
+    {lv:'ok',s:'위 실험에서 검정말이 내는 기포 속 기체의 주성분은?',o:['산소','이산화탄소','질소','수소','수증기'],a:0,e:'광합성 결과 산소가 만들어져 기포로 나옵니다.',f:'검정말이 내는 기포 속 기체는 산소이다. (O, X)'},
+    {lv:'ok',s:'빛의 세기에 따른 광합성량 그래프를 바르게 해석한 것은?',o:['빛이 세질수록 늘다가 일정한 세기 이상에서는 더 늘지 않는다','빛이 세질수록 끝없이 늘어난다','빛이 세질수록 줄어든다','빛의 세기와 관계없이 같다','빛이 없을 때 가장 많다'],a:0,e:'빛이 어느 세기 이상이 되면 광합성량은 더 늘지 않고 일정해집니다.',f:'빛의 세기와 광합성량의 관계를 그래프로 그리고 설명하시오.'},
+    {lv:'ok',s:'빛의 세기와 광합성량의 관계를 알아보는 실험에서 다르게 해야 할 조건은?',o:['전등과 검정말 사이의 거리','물의 온도','검정말의 양','물에 녹인 탄산수소 나트륨의 양','측정 시간'],a:0,e:'확인하려는 조건(빛의 세기)만 다르게 하고 나머지는 같게 합니다.',f:''},
+    {lv:'ok',s:'빛의 세기 말고 광합성량에 영향을 주는 조건을 바르게 고른 것은?',o:['이산화탄소 농도, 온도','소리의 크기, 바람 방향','화분 색깔, 흙의 무게','산소 농도, 소리','관찰자 수, 시간대 이름'],a:0,e:'이산화탄소 농도와 온도도 광합성량에 영향을 줍니다.',f:''}
+  ]
+};
+const LV={lo:'너무 쉬움',hi:'너무 어려움',ok:'수준 맞음'};
+const FIX={who:'대상이 없어 초등·고등 수준이 섞입니다.',goal:'목표가 없어 주제가 흩어집니다.',form:'형식이 없어 문제 수와 유형이 들쭉날쭉합니다.',plus:'정답과 해설이 없어 다시 부탁해야 합니다.'};
+
+function promptHTML(){
+  const p=[];
+  if(S.who)p.push('<mark class="m1">중2 과학 광합성 단원</mark>,');
+  if(S.goal)p.push('<mark class="m2">빛의 세기와 광합성량의 관계를 확인하는</mark>');
+  else if(!S.who)p.push('광합성');
+  if(S.form)p.push('<mark class="m3">객관식 5문제를 교과서 수준으로</mark> 만들어 줘.');
+  else p.push('문제 만들어 줘.');
+  let t='"'+p.join(' ').replace(', 문제',' 문제');
+  if(S.plus)t+=' <mark class="m4">정답과 한 줄 해설도 함께.</mark>';
+  return t+'"';
+}
+function render(){
+  document.querySelectorAll('.tg').forEach(b=>{const on=S[b.dataset.k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  const n=Object.values(S).filter(Boolean).length;
+  const pr=document.getElementById('prompt');
+  pr.innerHTML=promptHTML();pr.classList.toggle('good',n===4);
+  document.getElementById('fill').style.width=(n*25)+'%';
+  document.getElementById('score').textContent=n+'/4';
+  document.getElementById('fix').innerHTML=Object.keys(FIX).map(k=>`<li class="${S[k]?'done':''}">${S[k]?'해결: ':''}${FIX[k]}</li>`).join('')+(n===4?'<li class="done" style="text-decoration:none">바로 수업에 쓸 만한 문제가 나왔습니다. 정답이 맞는지는 교사가 확인합니다.</li>':'');
+  const set=SETS[(S.who?'1':'0')+(S.goal?'1':'0')];
+  let items, h='';
+  if(S.form){items=set;}
+  else{items=set.slice(0,3);} // 형식이 없으면 3문제, 유형도 섞임
+  items.forEach((q,i)=>{
+    const lvTag=`<span class="lv ${q.lv}">${LV[q.lv]}</span>`;
+    let body;
+    const free = !S.form && q.f && i!==2;
+    if(free){body=`<div>${i+1}. ${q.f}${lvTag}</div>`;}
+    const r=(i*2+1)%5; // 보기 순서를 돌려 정답 자리를 고르게
+    const ops=q.o.map((o,j)=>q.o[(j+r)%5]);
+    const ai=(q.a-r+5)%5;
+    if(!free){body=`<div>${i+1}. ${q.s}${lvTag}</div><ol class="op">${ops.map((o,j)=>`<li>${O[j]} ${o}</li>`).join('')}</ol>`;}
+    if(S.plus){body+= free?`<div class="ans">예시 답 · ${q.e}</div>`:`<div class="ans">정답 ${O[ai]} ${q.o[q.a]} · ${q.e}</div>`;}
+    h+=`<div class="q">${body}</div>`;
+  });
+  if(!S.form)h+='<p class="cap">문제가 3개만 나오고 OX·서술형·객관식이 섞였습니다.</p>';
+  if(!S.plus)h+='<p class="cap">정답과 해설이 없습니다.</p>';
+  document.getElementById('result').innerHTML=h;
+}
+document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',()=>{S[b.dataset.k]=!S[b.dataset.k];render()}));
+document.getElementById('allOn').onclick=()=>{Object.keys(S).forEach(k=>S[k]=true);render()};
+document.getElementById('allOff').onclick=()=>{Object.keys(S).forEach(k=>S[k]=false);render()};
+render();
+</script>
+</body>
+</html>

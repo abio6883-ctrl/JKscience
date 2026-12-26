@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><title>위원회 전자서명 연습</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: Pretendard, 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif; background: #f0f5f4; color: #1e293b; }
+  .wrap { max-width: 520px; margin: 0 auto; padding-bottom: 60vh; }
+  .hidden { display: none !important; }
+  .hero { background: linear-gradient(135deg, #134e4a, #0f766e); color: #fff; padding: 22px 20px 20px; }
+  .hero small { opacity: .85; font-size: 13px; }
+  .hero h1 { margin: 4px 0 0; font-size: 22px; }
+  .me { margin: 12px 16px 0; background: #fff; border-radius: 12px; padding: 10px 14px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .me button { border: 0; background: none; color: #0f766e; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .pad { padding: 4px 16px; }
+  .sec { scroll-margin-top: 8px; }
+  h2 { font-size: 15px; color: #334155; margin: 24px 4px 10px; }
+  h2 .n { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: #0f766e; color: #fff; font-size: 13px; text-align: center; line-height: 22px; margin-right: 6px; }
+  /* 위원회 카드 */
+  .card { display: flex; gap: 14px; align-items: flex-start; width: 100%; text-align: left; background: #fff; border: 2px solid transparent; border-left: 5px solid #0f766e; border-radius: 14px;
+          padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.07); cursor: pointer; font-family: inherit; color: inherit; }
+  .card .ic { flex: none; width: 44px; height: 44px; border-radius: 12px; background: #ccfbf1; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .card .tx { flex: 1; min-width: 0; }
+  .card .nm { font-weight: 700; font-size: 15px; line-height: 1.4; }
+  .card .dt { font-size: 13px; color: #475569; margin-top: 3px; }
+  .card .ag { font-size: 12px; color: #64748b; margin-top: 4px; line-height: 1.5; }
+  .card.sel { border-color: #0f766e; background: #f0fdfa; }
+  .card.done { border-left-color: #94a3b8; background: #f8fafc; }
+  .card.done .ic { background: #e2e8f0; }
+  .card.done .nm { color: #64748b; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #0f766e; color: #fff; margin-left: 6px; vertical-align: 2px; }
+  .note { margin: 14px 0 0; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 8px; padding: 10px 14px; font-size: 13px; line-height: 1.8; color: #1e3a8a; }
+  .empty { text-align: center; color: #94a3b8; padding: 30px 10px; }
+  /* 이름 버튼 */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pick { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 8px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; color: #1e293b; line-height: 1.35; }
+  .pick small { display: block; font-size: 12px; font-weight: 500; color: #64748b; }
+  .pick.on { border-color: #0f766e; background: #f0fdfa; color: #115e59; box-shadow: 0 0 0 1px #0f766e inset; }
+  .pick.signed { background: #ccfbf1; border-color: #14b8a6; color: #0f766e; cursor: not-allowed; }
+  .pick.guest { border-style: dashed; color: #0f766e; font-weight: 600; }
+  .guestBox { margin-top: 10px; background: #fff; border-radius: 12px; padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .guestBox input { width: 100%; font-size: 16px; padding: 11px; border: 1px solid #cbd5e1; border-radius: 10px; font-family: inherit; }
+  .guestBox button { grid-column: 1 / 3; }
+  /* 확인 · 서명 */
+  .who { background: #fff; border-radius: 12px; padding: 14px; font-size: 15px; box-shadow: 0 1px 3px rgba(0,0,0,.06); line-height: 1.6; }
+  .who b { color: #0f766e; }
+  .agree { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; background: #fff; border-radius: 12px; padding: 14px; font-size: 15px; line-height: 1.5; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .agree input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: #0f766e; }
+  canvas { width: 100%; height: 200px; border: 2px dashed #94a3b8; border-radius: 14px; touch-action: none; background: #fff; display: block; margin-top: 10px; }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  .btn { flex: 1; border: 0; border-radius: 14px; padding: 16px; font-size: 17px; font-weight: 800; font-family: inherit; cursor: pointer; background: #0f766e; color: #fff; }
+  .btn:disabled { background: #9ca3af; }
+  .btn.ghost { flex: none; width: 34%; background: #fff; color: #0f766e; border: 1px solid #99f6e4; }
+  .err { color: #dc2626; font-size: 14px; margin-top: 10px; min-height: 18px; text-align: center; }
+  .doneBox { margin-top: 20px; background: #fff; border-radius: 16px; text-align: center; padding: 30px 18px 20px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+  .doneBox .e { font-size: 56px; }
+  .doneBox h2 { margin: 8px 0; font-size: 19px; color: #1e293b; }
+  .doneBox .btn { width: 100%; margin-top: 14px; }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #1e293b; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; max-width: 90%; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><small id="school">&nbsp;</small><h1>🖋️ 위원회 회의 전자서명</h1></div>
+  <div class="me hidden" id="meBar"><span id="meText"></span><button type="button" onclick="forgetMe()">다른 사람이에요</button></div>
+
+  <div class="pad">
+    <!-- ① 위원회 -->
+    <div class="sec" id="s1"><h2><span class="n">1</span>위원회 선택</h2><div id="list"><div class="empty">불러오는 중…</div></div></div>
+
+    <!-- ② 이름 -->
+    <div class="sec hidden" id="s2">
+      <h2><span class="n">2</span>내 이름 누르기 <small style="color:#64748b;font-weight:500">(✅는 서명 완료)</small></h2>
+      <div class="grid" id="names"></div>
+      <div class="guestBox hidden" id="guestBox">
+        <input id="gRole" placeholder="구분 (예: 학부모위원)">
+        <input id="gName" placeholder="성명">
+        <button class="btn" type="button" onclick="useGuest()">이 이름으로 서명하기</button>
+      </div>
+    </div>
+
+    <!-- ③ 확인 · 서명 -->
+    <div class="sec hidden" id="s3">
+      <h2><span class="n">3</span>안건 확인 · 서명</h2>
+      <div class="who" id="who"></div>
+      <label class="agree"><input type="checkbox" id="agree"> 위 안건 내용을 확인했고, 이번 회의에 참석했습니다.</label>
+      <canvas id="padCanvas"></canvas>
+      <div class="row">
+        <button class="btn ghost" id="clear" type="button">다시 쓰기</button>
+        <button class="btn" id="submit" type="button">서명 제출</button>
+      </div>
+      <div class="err" id="err"></div>
+    </div>
+
+    <!-- 완료 -->
+    <div class="sec hidden" id="sDone">
+      <div class="doneBox"><div class="e">✅</div><h2 id="doneText"></h2><div style="color:#64748b;font-size:14px">서명이 등록부에 저장됐어요.</div>
+        <button class="btn" type="button" onclick="restart()">📋 다른 위원회 보기</button></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* 연습용: 구글 시트 대신 이 화면 안에서만 움직입니다. 아무것도 보내지 않습니다. */
+try{localStorage.removeItem('signMeName')}catch(e){}
+var MINE='';addEventListener('message',function(e){if(e.source!==parent||!e.data||typeof e.data.me!=='string')return;MINE=e.data.me.slice(0,10);if(!MINE)return;FAKE.committees[0].members[2].name=MINE;if(DATA)restart()});
+var FAKE={school:'○○학교',committees:[
+ {name:'학업성적관리위원회',date:'2027-03-05',round:'제1차',agenda:'2027학년도 1학기 평가계획 심의',members:[['위원장','조은솔'],['위원','박산들'],['위원','윤다온'],['위원','한여름'],['간사','최나래']],signed:['조은솔','박산들']},
+ {name:'학교운영위원회',date:'2027-03-12',round:'제1차',agenda:'2027학년도 학교 예산(안) 심의',members:[['위원장','김하늘'],['부위원장','이바다'],['교원위원','박산들'],['교원위원','최나래'],['학부모위원','정가람'],['간사','강보람']],signed:[]},
+ {name:'교육과정위원회',date:'2027-03-18',round:'제1차',agenda:'2027학년도 학교 교육과정 운영 계획 심의',members:[['위원장','조은솔'],['위원','서가을'],['위원','임겨울'],['간사','윤다온']],signed:[]}]};
+FAKE.committees.forEach(function(c){c.members=c.members.map(function(m){return{role:m[0],name:m[1]}})});
+function Runner(){var ok=function(){};this.withSuccessHandler=function(f){ok=f;return this};this.withFailureHandler=function(){return this};
+ this.getInitData=function(){setTimeout(function(){ok(FAKE)},60)};
+ this.submitSignature=function(f){setTimeout(function(){parent.postMessage({sign:f},'*');ok({ok:true,msg:f.role+' '+f.name+' 님, 서명이 저장됐어요.'})},500)}}
+var google={script:{get run(){return new Runner()},url:{getLocation:function(f){f({parameter:{}})}}}};
+</script>
+<script>
+  var DATA = null, PRESET = '', CUR = null, ME = loadMe();
+  var sel = { role: '', name: '', guest: false };
+  var pad = document.getElementById('padCanvas'), ctx = pad.getContext('2d');
+  var drawing = false, strokes = 0, last = null, padW = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function toast(m) { var t = $('toast'); t.textContent = m; t.className = 'show'; clearTimeout(t._h); t._h = setTimeout(function () { t.className = ''; }, 2400); }
+  function korDate(d) {
+    var p = String(d).split('-'); if (p.length !== 3) return String(d);
+    return (+p[0]) + '. ' + (+p[1]) + '. ' + (+p[2]) + '.(' + '일월화수목금토'.charAt(new Date(+p[0], +p[1] - 1, +p[2]).getDay()) + ')';
+  }
+  function reveal(id, on) { $(id).classList.toggle('hidden', !on); }
+  function goTo(id) { setTimeout(function () { $(id).scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }
+
+  /* 이 휴대폰에서 서명한 사람 기억하기 (서명한 위원회에 ✅ 표시) */
+  function loadMe() { return ''; } /* 연습용: 이 기기에 이름을 저장하지 않습니다 */
+  function saveMe(n) { ME = n; }
+  function forgetMe() { ME = ''; restart(); }
+  function iSigned(c) { return !!ME && c.signed.indexOf(ME) >= 0; }
+
+  /* ── ① 위원회 ── */
+  function renderList() {
+    $('school').textContent = DATA.school;
+    $('meBar').classList.toggle('hidden', !ME);
+    if (ME) $('meText').innerHTML = '👤 <b>' + esc(ME) + '</b> 님';
+    if (!DATA.committees.length) { $('list').innerHTML = '<div class="empty">지금 서명을 받는 위원회가 없어요.</div>'; return; }
+    $('list').innerHTML = DATA.committees.map(function (c, i) {
+      var done = iSigned(c), on = CUR === c;
+      return '<button type="button" class="card' + (done ? ' done' : '') + (on ? ' sel' : '') + '" data-i="' + i + '">' +
+        '<span class="ic">' + (done ? '✅' : on ? '👉' : '🏛️') + '</span><span class="tx"><span class="nm">' + esc(c.name) +
+        (done ? '<span class="tag">서명 완료</span>' : '') + '</span>' +
+        '<div class="dt">📅 ' + esc(korDate(c.date)) + ' ' + esc(c.round) + ' 회의</div>' +
+        (c.agenda ? '<div class="ag">📝 ' + esc(c.agenda) + '</div>' : '') + '</span></button>';
+    }).join('') + '<div class="note">📌 위원회 → 이름 → 안건 확인 → 서명 순서로 아래로 내려가며 하세요.<br>✅ 표시는 이번 회의에 이미 서명한 위원회예요.</div>';
+  }
+  $('list').onclick = function (e) {
+    var b = e.target.closest('.card'); if (!b) return;
+    var c = DATA.committees[+b.getAttribute('data-i')];
+    if (iSigned(c)) { toast('이번 회의에 이미 서명했어요 ✅'); return; }
+    pickCommittee(c);
+  };
+
+  function pickCommittee(c) {
+    CUR = c; sel = { role: '', name: '', guest: false };
+    var mine = ME && c.signed.indexOf(ME) < 0 && c.members.filter(function (m) { return m.name === ME; })[0];
+    if (mine) sel = { role: mine.role, name: mine.name, guest: false }; // 지난번에 서명한 사람으로 미리 골라 둬요
+    reveal('sDone', false); reveal('guestBox', false);
+    renderList(); renderNames(); renderSign();
+    goTo(sel.name ? 's3' : 's2');
+  }
+
+  /* ── ② 이름 ── */
+  function renderNames() {
+    reveal('s2', !!CUR);
+    if (!CUR) return;
+    $('names').innerHTML = CUR.members.map(function (m) {
+      var signed = CUR.signed.indexOf(m.name) >= 0, on = !sel.guest && sel.name === m.name;
+      return '<button type="button" class="pick' + (signed ? ' signed' : '') + (on ? ' on' : '') + '" data-name="' + esc(m.name) + '" data-role="' + esc(m.role) + '"' +
+        (signed ? ' disabled' : '') + '><small>' + esc(m.role) + '</small>' + (signed ? '✅ ' : '') + esc(m.name) + '</button>';
+    }).join('') + '<button type="button" class="pick guest' + (sel.guest ? ' on' : '') + '" data-guest="1"><small>명단에 없나요?</small>＋ 직접 입력</button>';
+  }
+  $('names').onclick = function (e) {
+    var b = e.target.closest('.pick'); if (!b || b.disabled) return;
+    if (b.getAttribute('data-guest')) { reveal('guestBox', true); $('gRole').focus(); return; }
+    reveal('guestBox', false);
+    sel = { role: b.getAttribute('data-role'), name: b.getAttribute('data-name'), guest: false };
+    renderNames(); renderSign(); goTo('s3');
+  };
+  function useGuest() {
+    var role = $('gRole').value.trim(), name = $('gName').value.trim();
+    if (!role || !name) { toast('구분과 성명을 모두 적어 주세요.'); return; }
+    if (CUR.signed.indexOf(name) >= 0) { toast('이번 회의에 이미 서명한 이름이에요.'); return; }
+    sel = { role: role, name: name, guest: true };
+    renderNames(); renderSign(); goTo('s3');
+  }
+
+  /* ── ③ 확인 · 서명 ── */
+  function renderSign() {
+    var on = !!sel.name, was = !$('s3').classList.contains('hidden');
+    reveal('s3', on);
+    if (!on) return;
+    $('who').innerHTML = '<b>' + esc(sel.role) + ' ' + esc(sel.name) + '</b> 님' + (sel.guest ? ' <small style="color:#64748b">(명단 외)</small>' : '') +
+      '<br><span style="color:#475569;font-size:13px">🏛️ ' + esc(CUR.name) + ' · 📅 ' + esc(korDate(CUR.date)) + ' ' + esc(CUR.round) + '</span>' +
+      (CUR.agenda ? '<br><span style="color:#64748b;font-size:13px">📝 안건: ' + esc(CUR.agenda) + '</span>' : '');
+    $('agree').checked = false; $('err').textContent = '';
+    if (!was) sizePad(); else clearPad();
+  }
+  function sizePad() {
+    var r = pad.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    padW = r.width;
+    pad.width = Math.round(r.width * d); pad.height = Math.round(r.height * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111'; ctx.fillStyle = '#111';
+    strokes = 0;
+  }
+  function clearPad() { ctx.clearRect(0, 0, pad.width, pad.height); strokes = 0; $('err').textContent = ''; }
+  function pos(e) { var r = pad.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  pad.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); drawing = true; last = pos(e);
+    try { pad.setPointerCapture(e.pointerId); } catch (x) {}
+    ctx.beginPath(); ctx.arc(last.x, last.y, 1.4, 0, Math.PI * 2); ctx.fill(); strokes++;
+  });
+  pad.addEventListener('pointermove', function (e) {
+    if (!drawing) return;
+    var p = pos(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; strokes++;
+  });
+  ['pointerup', 'pointercancel'].forEach(function (ev) { pad.addEventListener(ev, function () { drawing = false; }); });
+  window.addEventListener('resize', function () { // 휴대폰에서 스크롤할 때 높이만 바뀌는 건 무시 (서명이 지워지지 않게)
+    if (!$('s3').classList.contains('hidden') && pad.getBoundingClientRect().width !== padW) sizePad();
+  });
+  $('clear').onclick = clearPad;
+
+  function exportSig() { // 작게 줄여서 보내요 (시트 한 칸에 들어가도록)
+    var widths = [360, 280, 200], url = '';
+    for (var i = 0; i < widths.length; i++) {
+      var out = document.createElement('canvas');
+      out.width = widths[i]; out.height = Math.round(widths[i] * pad.height / pad.width);
+      out.getContext('2d').drawImage(pad, 0, 0, out.width, out.height);
+      url = out.toDataURL('image/png');
+      if (url.length < 45000) break;
+    }
+    return url;
+  }
+
+  $('submit').onclick = function () {
+    if (!$('agree').checked) { $('err').textContent = '안건 확인에 체크해 주세요.'; return; }
+    if (strokes < 5) { $('err').textContent = '서명을 해 주세요.'; return; }
+    var btn = this; btn.disabled = true; btn.textContent = '저장 중…'; $('err').textContent = '';
+    var who = { role: sel.role, name: sel.name, guest: sel.guest }, c = CUR;
+    google.script.run
+      .withSuccessHandler(function (res) {
+        btn.disabled = false; btn.textContent = '서명 제출';
+        if (!res.ok) { $('err').textContent = res.msg; return; }
+        saveMe(who.name);
+        if (c.signed.indexOf(who.name) < 0) c.signed.push(who.name);
+        CUR = null; sel = { role: '', name: '', guest: false };
+        reveal('s2', false); reveal('s3', false); reveal('guestBox', false);
+        $('gRole').value = ''; $('gName').value = '';
+        renderList();
+        $('doneText').textContent = res.msg;
+        reveal('sDone', true); goTo('sDone');
+      })
+      .withFailureHandler(function (err) {
+        btn.disabled = false; btn.textContent = '서명 제출';
+        $('err').textContent = err && err.message ? err.message : '저장하지 못했어요. 다시 눌러 주세요.';
+      })
+      .submitSignature({ committee: c.name, role: who.role, name: who.name, guest: who.guest, agree: true, image: exportSig() });
+  };
+
+  /* 다른 위원회 보기: 맨 위로 */
+  function restart() {
+    CUR = null; sel = { role: '', name: '', guest: false };
+    ['s2', 's3', 'sDone', 'guestBox'].forEach(function (id) { reveal(id, false); });
+    if (DATA) renderList();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  parent.postMessage({ready:1},'*');
+  /* ── 시작: 주소에 ?c=위원회명 이 있으면 그 위원회를 바로 골라 둬요 ── */
+  google.script.url.getLocation(function (loc) {
+    PRESET = (loc.parameter && loc.parameter.c) ? String(loc.parameter.c) : '';
+    google.script.run
+      .withSuccessHandler(function (d) {
+        DATA = d;
+        renderList();
+        var c = d.committees.filter(function (x) { return x.name === PRESET; })[0];
+        if (c && !iSigned(c)) pickCommittee(c);
+      })
+      .withFailureHandler(function (err) { $('list').innerHTML = '<div class="empty">불러오지 못했어요: ' + esc(err && err.message) + '</div>'; })
+      .getInitData();
+  });
+</script>
+</body>
+</html>

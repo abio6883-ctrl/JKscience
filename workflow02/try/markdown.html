@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마크다운 연습장 | 교무실에서 업무 줄이기 3-3</title>
+<style>
+:root{--deep:#1f5f4a;--mint:#4fb59a;--mintbg:#e8f6f1;--apricot:#f2a477;--aprbg:#fdf0e7;--ink:#24302c;--gray:#6b7570;--line:#d7e2dd}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);background:#f6faf8;line-height:1.6}
+header{background:var(--deep);color:#fff;padding:18px 20px}
+header small{opacity:.8;display:block;font-size:13px}
+header h1{margin:4px 0 0;font-size:22px}
+main{max-width:960px;margin:0 auto;padding:16px}
+.notice{background:var(--aprbg);border:2px solid var(--apricot);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 8px;color:var(--deep)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-family:inherit;font-size:14px;cursor:pointer}
+.chips button:hover{border-color:var(--mint)}
+.chips code{font-weight:700;color:var(--deep)}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.pad{grid-template-columns:1fr}}
+.pad label{font-size:13px;font-weight:700;color:var(--gray)}
+textarea{width:100%;min-height:300px;font-family:ui-monospace,Consolas,monospace;font-size:15px;padding:10px;border:2px solid var(--line);border-radius:10px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--mint)}
+.view{min-height:300px;border:2px solid var(--mint);border-radius:10px;padding:10px 14px;background:#fcfefd;font-size:15px}
+.view h1{font-size:21px;margin:6px 0;color:var(--deep)}.view h2{font-size:18px;margin:6px 0}.view h3{font-size:16px;margin:6px 0}
+.view blockquote{margin:6px 0;padding:6px 10px;border-left:4px solid var(--apricot);background:var(--aprbg)}
+.view pre{background:#24302c;color:#e8f6f1;padding:10px;border-radius:8px;white-space:pre-wrap}
+.view ul,.view ol{margin:4px 0;padding-left:22px}
+.view p{margin:4px 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button.main{background:var(--deep);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-size:15px;font-family:inherit;cursor:pointer}
+button.sub{background:#fff;color:var(--deep);border:2px solid var(--deep);border-radius:10px;padding:7px 12px;font-size:14px;font-family:inherit;cursor:pointer}
+.task{background:#f2f7f5;border-radius:10px;padding:10px 12px;font-size:15px}
+.checks{list-style:none;padding:0;margin:8px 0 0}
+.checks li{padding:2px 0}
+.checks li.ok{color:var(--deep);font-weight:700}
+#msg{font-size:14px;color:var(--deep);min-height:20px}
+footer{font-size:13px;color:var(--gray);text-align:center;padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <small>교무실에서 업무 줄이기 · 2부 2-3 · 직접 해 보기</small>
+  <h1>마크다운 연습장</h1>
+</header>
+<main>
+  <div class="notice">이 화면은 입력한 내용을 저장하거나 보내지 않습니다. 학생과 교직원 정보를 넣지 마세요.</div>
+
+  <div class="card">
+    <h2>과제: 한 덩어리 부탁 글을 나눠 쓰기</h2>
+    <div class="task">아래 왼쪽 칸에 한 덩어리 부탁 글이 있습니다. 기호를 써서 <b>역할 · 상황 · 규칙 · 결과 형식</b>으로 나눠 보세요. 오른쪽에 바로 모양이 보입니다.
+      <ul class="checks" id="checks">
+        <li data-c="h"># 제목을 4개 이상 달았나요?</li>
+        <li data-c="li">- 목록으로 조건을 2개 이상 나눴나요?</li>
+        <li data-c="b">**굵게**로 꼭 지킬 조건을 표시했나요?</li>
+        <li data-c="end">마지막에 '확인 필요' 줄을 넣었나요?</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chips" id="chips">
+      <button type="button" data-ins="# "><code>#</code> 제목</button>
+      <button type="button" data-wrap="**"><code>**</code> 굵게</button>
+      <button type="button" data-ins="- "><code>-</code> 목록</button>
+      <button type="button" data-ins="1. "><code>1.</code> 번호</button>
+      <button type="button" data-ins="> "><code>&gt;</code> 인용·재료</button>
+      <button type="button" data-block="1"><code>```</code> 코드·원문</button>
+    </div>
+    <div class="pad">
+      <div><label for="src">내가 쓰는 곳</label><textarea id="src" spellcheck="false"></textarea></div>
+      <div><label>AI가 보는 구조 (미리보기)</label><div class="view" id="view"></div></div>
+    </div>
+    <div class="btns">
+      <button class="sub" id="reset" type="button">처음 글로</button>
+      <button class="sub" id="answer" type="button">예시 답 보기</button>
+      <button class="main" id="copy" type="button">내 부탁 글 복사</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>기억할 것</h2>
+    <ul style="margin:0;padding-left:20px">
+      <li>#은 줄 맨 앞에만 씁니다. 한 줄에 제목 하나.</li>
+      <li>재료(작년 문서, 메모)는 &gt; 나 ``` 로 감싸고, 개인정보는 먼저 지웁니다.</li>
+      <li>AI 답을 한글·워드에 붙일 때 기호가 남으면 "기호 없이 일반 글로 다시 줘"라고 합니다.</li>
+    </ul>
+  </div>
+</main>
+<footer>2026년 12월 기준 · 『교무실에서 업무 줄이기』 체험 화면 견본 · 예시는 모두 가상입니다.</footer>
+<script>
+const START="4학년 보호자한테 다음 달 학교 도서관 개방 안내문 써 줘 짧게 쓰고 날짜는 비워 두고 공손하게 표로 시간도 넣고";
+const ANSWER=`# 역할
+초등학교 도서 담당 교사를 돕는 비서야.
+
+# 상황
+4학년 보호자에게 도서관 방과 후 개방을 알리는 안내문을 쓰려고 해.
+
+# 규칙
+- **날짜와 시간은 [ ]로 비워 둬**
+- 공손한 안내문 말투
+- 10줄 안쪽
+
+# 결과 형식
+1. 인사
+2. 개방 안내 표 (요일 / 시간 / 장소)
+3. 문의
+
+모르는 내용은 지어내지 말고 '확인 필요'라고 쓰세요.`;
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const inline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>");
+function md(t){
+  const L=t.split("\n");let h="",list=null,inCode=false,code=[];
+  const close=()=>{if(list){h+=`</${list}>`;list=null}};
+  for(const raw of L){
+    if(raw.trim().startsWith("```")){if(inCode){h+=`<pre>${esc(code.join("\n"))}</pre>`;code=[];inCode=false}else{close();inCode=true}continue}
+    if(inCode){code.push(raw);continue}
+    let m;
+    if(m=raw.match(/^(#{1,3})\s+(.*)/)){close();h+=`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`}
+    else if(m=raw.match(/^\s*[-*]\s+(.*)/)){if(list!=="ul"){close();h+="<ul>";list="ul"}h+=`<li>${inline(m[1])}</li>`}
+    else if(m=raw.match(/^\s*\d+\.\s+(.*)/)){if(list!=="ol"){close();h+="<ol>";list="ol"}h+=`<li>${inline(m[1])}</li>`}
+    else if(m=raw.match(/^>\s?(.*)/)){close();h+=`<blockquote>${inline(m[1])}</blockquote>`}
+    else if(raw.trim()===""){close()}
+    else{close();h+=`<p>${inline(raw)}</p>`}
+  }
+  if(inCode)h+=`<pre>${esc(code.join("\n"))}</pre>`;
+  close();return h;
+}
+function check(t){
+  const r={h:(t.match(/^#{1,3}\s+\S/gm)||[]).length>=4,li:(t.match(/^\s*-\s+\S/gm)||[]).length>=2,b:/\*\*.+?\*\*/.test(t),end:/확인 필요/.test(t)};
+  document.querySelectorAll("#checks li").forEach(li=>{const ok=r[li.dataset.c];li.classList.toggle("ok",ok);li.textContent=(ok?"✓ ":"")+li.textContent.replace(/^✓ /,"")});
+  if(Object.values(r).every(Boolean))$("msg").textContent="네 가지를 모두 갖췄습니다. 이제 AI에 넣어 보세요.";else $("msg").textContent="";
+}
+function render(){$("view").innerHTML=md($("src").value);check($("src").value)}
+function insertAtLine(s){const ta=$("src"),p=ta.selectionStart,v=ta.value,ls=v.lastIndexOf("\n",p-1)+1;ta.value=v.slice(0,ls)+s+v.slice(ls);ta.focus();ta.selectionStart=ta.selectionEnd=p+s.length;render()}
+function wrap(w){const ta=$("src"),a=ta.selectionStart,b=ta.selectionEnd,v=ta.value,sel=v.slice(a,b)||"강조할 말";ta.value=v.slice(0,a)+w+sel+w+v.slice(b);ta.focus();ta.selectionStart=a+w.length;ta.selectionEnd=a+w.length+sel.length;render()}
+function block(){const ta=$("src"),a=ta.selectionStart,v=ta.value,s="\n```\n원문을 여기에\n```\n";ta.value=v.slice(0,a)+s+v.slice(a);ta.focus();render()}
+document.querySelectorAll("#chips button").forEach(b=>b.onclick=()=>{if(b.dataset.ins)insertAtLine(b.dataset.ins);else if(b.dataset.wrap)wrap(b.dataset.wrap);else block()});
+$("src").addEventListener("input",render);
+$("reset").onclick=()=>{$("src").value=START;render()};
+$("answer").onclick=()=>{$("src").value=ANSWER;render()};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("src").value);$("msg").textContent="복사했습니다."}catch(e){$("src").select();$("msg").textContent="글이 선택되었습니다. 길게 눌러 복사하세요."}};
+$("src").value=START;render();
+</script>
+</body>
+</html>

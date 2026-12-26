@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>식당으로 보는 앱 | 교무실에서 업무 줄이기 2-1</title>
+<style>
+:root{--deep:#1f5f4a;--mint:#4fb59a;--mintbg:#e8f6f1;--apricot:#f2a477;--aprbg:#fdf0e7;--red:#c8553d;--ink:#24302c;--gray:#6b7570;--line:#d7e2dd}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);background:#f6faf8;line-height:1.6}
+header{background:var(--deep);color:#fff;padding:18px 20px}
+header small{opacity:.8;display:block;font-size:13px}
+header h1{margin:4px 0 0;font-size:22px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.notice{background:var(--aprbg);border:2px solid var(--apricot);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 8px;color:var(--deep)}
+.rest{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px}
+.zone{border:2px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center;background:#fff;cursor:pointer;font-family:inherit;color:inherit}
+.zone .ico{font-size:30px;display:block}
+.zone b{display:block;font-size:16px}
+.zone small{color:var(--gray);font-size:13px}
+.zone.on{border-color:var(--deep);background:var(--mintbg)}
+.arrow{font-size:22px;color:var(--mint)}
+.arrow.go{animation:pulse .6s 2}
+@keyframes pulse{50%{transform:scale(1.5);color:var(--apricot)}}
+#explain{margin-top:12px;padding:12px;border-radius:10px;background:#f2f7f5;min-height:80px;font-size:15px}
+#explain .school{display:block;margin-top:6px;color:var(--deep)}
+button.main{background:var(--deep);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-family:inherit;cursor:pointer}
+button.sub{background:#fff;color:var(--deep);border:2px solid var(--deep);border-radius:10px;padding:6px 12px;font-size:14px;font-family:inherit;cursor:pointer}
+.order{margin-top:10px;font-size:15px;min-height:24px}
+.qcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.qcard p{margin:0 0 6px}
+.qbtns{display:flex;gap:6px;flex-wrap:wrap}
+.qbtns button{flex:1;min-width:120px;padding:8px;border-radius:8px;border:2px solid var(--line);background:#fff;font-family:inherit;font-size:14px;cursor:pointer}
+.qbtns button.right{border-color:var(--deep);background:var(--mintbg);font-weight:700}
+.qbtns button.wrong{border-color:var(--red);background:#fde3dc}
+.why{font-size:14px;color:var(--gray);margin-top:6px}
+.score{font-weight:700;color:var(--deep)}
+footer{font-size:13px;color:var(--gray);text-align:center;padding:16px}
+.arrow{pointer-events:none;text-align:center}
+@media(max-width:480px){.rest{grid-template-columns:1fr;}.arrow{font-size:0;line-height:1}.arrow::after{content:"↓";font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <small>교무실에서 업무 줄이기 · 1부 1-5 · 직접 해 보기</small>
+  <h1>식당으로 보는 앱</h1>
+</header>
+<main>
+  <div class="notice">이 화면은 입력한 내용을 저장하거나 보내지 않습니다. 학생과 교직원 정보를 넣지 마세요.</div>
+
+  <div class="card">
+    <h2>1. 홀, 주문서, 주방을 눌러 보세요</h2>
+    <div class="rest">
+      <button class="zone" data-z="front" type="button"><span class="ico">🪑</span><b>홀</b><small>프론트엔드</small></button>
+      <span class="arrow" id="a1">→</span>
+      <button class="zone" data-z="api" type="button"><span class="ico">🧾</span><b>주문서</b><small>API</small></button>
+      <span class="arrow" id="a2">→</span>
+      <button class="zone" data-z="back" type="button"><span class="ico">🍳</span><b>주방</b><small>백엔드</small></button>
+    </div>
+    <div id="explain">위 세 칸 가운데 하나를 눌러 보세요.</div>
+    <div style="margin-top:10px"><button class="main" id="play" type="button">주문 한 번 따라가 보기</button></div>
+    <div class="order" id="order"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. 이 앱은 홀만? 주방까지?</h2>
+    <p style="margin:0 0 6px;font-size:15px">창을 닫아도 남아야 하거나, 여러 사람의 입력을 모아야 하면 주방(백엔드)이 필요합니다.</p>
+    <div id="quiz"></div>
+    <p>맞힌 개수: <span class="score" id="score">0 / 6</span></p>
+  </div>
+
+  <div class="card">
+    <h2>기억할 것</h2>
+    <ul style="margin:0;padding-left:20px">
+      <li>홀만 있는 앱은 만들기 쉽고, 개인정보가 남지 않습니다. → 4-5</li>
+      <li>주방까지 있는 앱은 저장이 되므로 <b>학교 승인과 권한</b>부터 확인합니다. → 4-12, 4-13</li>
+      <li>API 키는 주방 출입증입니다. 코드나 공개 저장소에 쓰지 않습니다.</li>
+    </ul>
+  </div>
+</main>
+<footer>2026년 12월 기준 · 『교무실에서 업무 줄이기』 체험 화면 견본 · 예시는 모두 가상입니다.</footer>
+<script>
+const Z={
+  front:["<b>홀 = 프론트엔드</b><br>손님이 앉아 메뉴판을 보고 주문하는 곳입니다. 앱에서는 사람이 보는 화면, 버튼, 입력 칸입니다.","학교 앱에서: 상담 예약 화면, 발표 순서 뽑기 버튼, 퀴즈 카드"],
+  api:["<b>주문서 = API</b><br>홀에서 받은 주문을 주방이 알아듣게 적은 종이입니다. \"이 정보를 보내면 이런 답을 주세요\"라는 약속입니다.","학교 앱에서: \"고른 시간을 시트에 적어 줘\", \"AI에게 이 질문을 보내 답을 받아 와\""],
+  back:["<b>주방 = 백엔드</b><br>주문을 받아 음식을 만들고 재료를 보관하는 곳입니다. 앱에서는 입력을 저장하고 꺼내 오는 곳입니다.","학교 앱에서: 구글 시트 + 앱스크립트, 학교 서버. 여기에 정보가 남으므로 승인과 권한이 먼저입니다."]
+};
+const $=id=>document.getElementById(id);
+function show(z){document.querySelectorAll(".zone").forEach(b=>b.classList.toggle("on",b.dataset.z===z));$("explain").innerHTML=Z[z][0]+`<span class="school">${Z[z][1]}</span>`}
+document.querySelectorAll(".zone").forEach(b=>b.onclick=()=>show(b.dataset.z));
+const STEPS=[["front","① 보호자가 상담 예약 화면(홀)에서 '수요일 4시'를 누릅니다."],["api","② 앱이 주문서(API)에 '수요일 4시 예약'이라고 적어 보냅니다.",'a1'],["back","③ 주방(시트)이 그 시간을 저장하고 '예약 완료'라고 답합니다.",'a2'],["front","④ 화면(홀)에 '예약되었습니다'가 뜹니다. 교사는 시트에서 한눈에 봅니다."]];
+$("play").onclick=()=>{let i=0;$("play").disabled=true;const tick=()=>{if(i>=STEPS.length){$("play").disabled=false;return}const[s,t,a]=STEPS[i];show(s);$("order").textContent=t;if(a){const e=$(a);e.classList.remove("go");void e.offsetWidth;e.classList.add("go")}i++;setTimeout(tick,1600)};tick()};
+const Q=[
+  ["발표 순서 뽑기 (번호만 섞어서 보여 줌)","front","창을 닫으면 끝나도 괜찮고, 저장할 것이 없습니다."],
+  ["연수 출석 전자서명 (서명을 모아 둠)","back","여러 사람의 서명을 한곳에 모아 남겨야 합니다."],
+  ["모둠 활동 타이머","front","시간만 세면 되고 남길 것이 없습니다."],
+  ["보호자 상담 예약","back","여러 보호자의 선택을 모으고, 같은 시간에 두 명이 겹치지 않게 저장해야 합니다."],
+  ["광합성 가상실험실 (화면 속 실험)","front","화면 안에서 돌아가는 실험이라 저장이 없어도 됩니다."],
+  ["동료 다면평가 (점수를 모음)","back","여러 사람의 입력을 모으고, 결과를 보는 권한까지 정해야 합니다."]
+];
+let score=0;
+Q.forEach((q,i)=>{const d=document.createElement("div");d.className="qcard";d.innerHTML=`<p><b>${i+1}.</b> ${q[0]}</p><div class="qbtns"><button type="button" data-a="front">🪑 홀만</button><button type="button" data-a="back">🍳 주방까지</button></div><div class="why"></div>`;
+  d.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;const ok=b.dataset.a===q[1];if(ok)score++;b.classList.add(ok?"right":"wrong");if(!ok)d.querySelector(`[data-a=${q[1]}]`).classList.add("right");d.querySelector(".why").textContent=(ok?"맞습니다. ":"이 앱은 "+(q[1]==="front"?"홀만으로 됩니다. ":"주방까지 필요합니다. "))+q[2];$("score").textContent=`${score} / ${Q.length}`});
+  $("quiz").appendChild(d)});
+</script>
+</body>
+</html>
