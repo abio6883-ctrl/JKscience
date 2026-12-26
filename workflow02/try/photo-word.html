@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 단어로 바뀌는 사진 | 교무실에서 업무 줄이기 3-1</title>
+<style>
+:root{--deep:#1f5f4a;--mint:#4fb59a;--mintbg:#e8f6f1;--apricot:#f2a477;--aprbg:#fdf0e7;--red:#c8553d;--ink:#24302c;--gray:#6b7570;--line:#d7e2dd}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);background:#f6faf8;line-height:1.7}
+header{background:var(--deep);color:#fff;padding:18px 20px}
+header small{opacity:.8;display:block;font-size:13px}
+header h1{margin:4px 0 0;font-size:22px}
+main{max-width:900px;margin:0 auto;padding:16px}
+.notice{background:var(--aprbg);border:2px solid var(--apricot);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 8px;color:var(--deep)}
+.subjects{display:flex;gap:8px;flex-wrap:wrap}
+.subj{font-family:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;font-size:15px;color:var(--ink)}
+.subj.on{border-color:var(--mint);background:var(--mintbg);font-weight:700}
+.stage{display:grid;grid-template-columns:1fr 60px 1fr;gap:10px;align-items:center}
+.ph{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#eee;aspect-ratio:1/1}
+.ph svg{width:100%;height:100%;display:block}
+.ph .lab{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;border-radius:999px;padding:1px 10px}
+.arrow{text-align:center;font-size:30px;color:var(--mint)}
+.scan{position:absolute;inset:0;background:linear-gradient(180deg,rgba(79,181,154,0) 0%,rgba(79,181,154,.55) 50%,rgba(79,181,154,0) 100%);background-size:100% 40%;background-repeat:no-repeat;animation:scan 1.2s linear infinite;display:none}
+.ph.busy .scan{display:block}
+.ph.busy svg{filter:blur(6px) saturate(.6)}
+.ph .wait{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:700;color:var(--deep);font-size:15px}
+.ph.busy .wait{display:flex}
+@keyframes scan{from{background-position:0 -40%}to{background-position:0 140%}}
+.ph.reveal svg{animation:pop .5s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.chat{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px;background:#fff;margin:12px 0 8px}
+.chat .att{font-size:13px;background:#eef0ef;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.chat .txt{flex:1;min-width:0;word-break:break-all;font-size:16px;min-height:24px;font-family:ui-monospace,Menlo,monospace}
+.chat .txt .extra{font-family:inherit;color:var(--deep)}
+.chat .caret{display:inline-block;width:2px;height:18px;background:var(--ink);vertical-align:-3px;animation:bl 1s step-end infinite}
+@keyframes bl{50%{opacity:0}}
+.send{white-space:nowrap;flex:none;font-family:inherit;cursor:pointer;border:0;background:var(--deep);color:#fff;border-radius:999px;padding:6px 16px;font-size:15px}
+.send:disabled{opacity:.4;cursor:default}
+.prompts{display:flex;gap:8px;flex-wrap:wrap}
+.pchip{font-family:ui-monospace,Menlo,monospace;cursor:pointer;border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:14px;color:var(--ink)}
+.pchip.on{border-color:var(--deep);background:var(--deep);color:#fff}
+.desc{font-size:14.5px;color:var(--gray);margin:6px 0 0}
+.extras{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;font-size:14px}
+.ex{font-family:inherit;cursor:pointer;border:1px dashed var(--mint);background:#fff;border-radius:8px;padding:3px 10px;font-size:14px;color:var(--deep)}
+.ex.on{background:var(--mintbg);border-style:solid;font-weight:700}
+.explain{border-left:5px solid var(--mint);background:var(--mintbg);border-radius:8px;padding:10px 14px;font-size:15px;margin-top:10px}
+.check{border-left:5px solid var(--red);background:#fff4f1;border-radius:8px;padding:10px 14px;font-size:15px;margin-top:10px;display:none}
+.check.show{display:block}
+button.sub{font-family:inherit;cursor:pointer;background:#fff;color:var(--deep);border:2px solid var(--deep);border-radius:10px;padding:4px 12px;font-size:14px}
+.learn table{border-collapse:collapse;width:100%;font-size:15px}
+.learn th,.learn td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.learn th{background:var(--mintbg)}
+.learn td:first-child{white-space:nowrap}
+footer{font-size:13px;color:var(--gray);text-align:center;padding:16px}
+@media (max-width:640px){.chat .txt{font-size:14px}.stage{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}header h1{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+  <small>교무실에서 업무 줄이기 · 2부 2-1 · 직접 해 보기</small>
+  <h1>사진 한 장 + 한 단어, 결과가 이렇게 바뀝니다</h1>
+</header>
+<main>
+  <div class="notice">이 화면은 입력한 내용을 저장하거나 보내지 않습니다. 학생과 교직원 정보를 넣지 마세요. 그림은 AI가 실제로 만든 결과가 아니라, 어떻게 바뀌는지 보여 주려고 <b>다시 그린 예시</b>입니다.</div>
+
+  <div class="card">
+    <h2>① 사진을 고르세요</h2>
+    <div class="subjects" id="subjects"></div>
+  </div>
+
+  <div class="card">
+    <h2>② 한 단어 프롬프트를 고르고 보내 보세요</h2>
+    <div class="prompts" id="prompts"></div>
+    <p class="desc" id="pdesc"></p>
+    <div class="extras" id="extras"></div>
+    <div class="chat"><span class="att">📎 사진 1장</span><span class="txt" id="txt"></span><button class="send" id="send">보내기</button></div>
+    <div class="stage">
+      <div class="ph" id="before"><span class="lab">올린 사진</span></div>
+      <div class="arrow">➜</div>
+      <div class="ph" id="after"><span class="lab">AI 결과 (예시)</span><div class="scan"></div><div class="wait">이미지 만드는 중…</div></div>
+    </div>
+    <div class="explain" id="explain"></div>
+    <div class="check" id="check"></div>
+  </div>
+
+  <div class="card learn">
+    <h2>무엇을 알 수 있나요?</h2>
+    <table>
+      <tr><th>본 것</th><th>뜻</th></tr>
+      <tr><td>한 단어로도 바뀐다</td><td><code>/productshot</code>은 정해진 명령어가 아닙니다. AI가 이 낱말을 "흰 배경 스튜디오 제품 사진"이라는 짧은 부탁으로 읽습니다. 낱말 하나에 뜻이 꽉 차 있으면 짧아도 통합니다.</td></tr>
+      <tr><td>덧붙이면 더 맞아진다</td><td>"배경은 연한 민트로", "1:1 비율로"처럼 한 줄을 덧붙이면 내가 원하는 쪽으로 좁혀집니다. 2-2의 4가지 공식과 같은 원리입니다.</td></tr>
+      <tr><td>글자는 꼭 다시 본다</td><td>날짜·장소처럼 그림 속 글자는 AI가 잘 틀립니다. 메모 원문과 한 글자씩 견줍니다.</td></tr>
+      <tr><td>안 만들어질 때</td><td>설명만 돌아오면 이 문장을 덧붙입니다: "첨부한 사진을 참조해서 위 콘셉트의 실제 이미지를 생성해줘. 이미지 생성 도구를 바로 실행하고 텍스트 설명만 반환하지 마."</td></tr>
+    </table>
+    <p style="margin:10px 0 0">50개 전체 목록과 학교에서 쓰는 법은 <b>「한 단어 이미지 프롬프트 자료실」</b> QR에 있습니다.</p>
+  </div>
+</main>
+<footer>2026년 12월 기준 · 『교무실에서 업무 줄이기』 체험 화면 견본 · 예시는 모두 가상입니다.</footer>
+
+<script>
+/* ---------- 그림 조각 ---------- */
+const NS='http://www.w3.org/2000/svg';
+const svg=(inner,bg)=>`<svg xmlns="${NS}" viewBox="0 0 400 400">${bg||''}${inner}</svg>`;
+function mug(x,y,s,c,logo=true){ // 머그컵 (x,y = 몸통 왼쪽 위)
+  s=s||1;const w=110*s,h=130*s;
+  return `<g>
+  <path d="M${x+w-4*s},${y+28*s} c${40*s},0 ${44*s},${62*s} 0,${70*s}" fill="none" stroke="${c}" stroke-width="${14*s}" stroke-linecap="round"/>
+  <path d="M${x},${y} h${w} v${h-18*s} q0,${18*s} -${18*s},${18*s} h-${w-36*s} q-${18*s},0 -${18*s},-${18*s} z" fill="${c}"/>
+  <ellipse cx="${x+w/2}" cy="${y}" rx="${w/2}" ry="${9*s}" fill="${shade(c,-25)}"/>
+  <rect x="${x+10*s}" y="${y+14*s}" width="${10*s}" height="${h-40*s}" rx="${5*s}" fill="#fff" opacity=".25"/>
+  ${logo?`<circle cx="${x+w/2}" cy="${y+h/2+4*s}" r="${24*s}" fill="#fff" opacity=".92"/><text x="${x+w/2}" y="${y+h/2+10*s}" font-size="${15*s}" text-anchor="middle" font-weight="700" fill="${shade(c,-40)}" font-family="sans-serif">2-3</text>`:''}
+  </g>`;
+}
+function shade(hex,p){let n=parseInt(hex.slice(1),16),r=(n>>16)+p,g=(n>>8&255)+p,b=(n&255)+p;const f=v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0');return '#'+f(r)+f(g)+f(b)}
+function beaker(x,y,s,fill=true){
+  s=s||1;const w=120*s,h=150*s;
+  let marks='';for(let i=1;i<=4;i++){const yy=y+h-i*28*s;marks+=`<line x1="${x+12*s}" y1="${yy}" x2="${x+34*s}" y2="${yy}" stroke="#5b6b73" stroke-width="${2*s}"/><text x="${x+38*s}" y="${yy+4*s}" font-size="${10*s}" fill="#5b6b73" font-family="sans-serif">${i*50}</text>`}
+  return `<g>
+  ${fill?`<path d="M${x+3*s},${y+h-62*s} h${w-6*s} v${58*s} q0,${4*s} -${4*s},${4*s} h-${w-14*s} q-${4*s},0 -${4*s},-${4*s} z" fill="#9fd6ee" opacity=".75"/>`:''}
+  <path d="M${x-8*s},${y} q${6*s},0 ${8*s},${8*s} v${h-8*s} q0,${6*s} ${6*s},${6*s} h${w-12*s} q${6*s},0 ${6*s},-${6*s} v-${h}" fill="rgba(220,240,250,.35)" stroke="#6f8792" stroke-width="${3*s}"/>
+  ${marks}</g>`;
+}
+const desk=(c)=>`<rect y="250" width="400" height="150" fill="${c}"/>`;
+
+/* ---------- 사진과 프롬프트 ---------- */
+const SUBJ={
+ mug:{name:'학급 기념 머그컵',
+  before:svg(`<g transform="rotate(-6 200 200)">
+   <rect x="20" y="60" width="160" height="110" fill="#d9d2bf" transform="rotate(8 100 110)"/>
+   <path d="M230 300 C 260 260, 330 330, 390 290" stroke="#333" stroke-width="5" fill="none"/>
+   <rect x="250" y="70" width="120" height="80" fill="#c9c1ac"/>
+   ${mug(150,165,1,'#e07a5f')}</g>
+   <rect width="400" height="400" fill="#3b3320" opacity=".28"/>`,
+   `<rect width="400" height="400" fill="#b6ab8f"/>${desk('#8d7d5e')}`),
+  prompts:{
+   '/productshot':{d:'이음새 없는 흰 배경의 깔끔한 스튜디오 제품 사진',
+     extras:[['배경은 연한 민트로','#e8f6f1'],['배경은 연한 베이지로','#f4ecdf']],
+     draw:(e)=>{const bg=e||'#ffffff';return svg(`<defs><radialGradient id="g1" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${bg==='#ffffff'?'#eef1f0':shade(bg,-12)}"/></radialGradient></defs>
+       <rect width="400" height="400" fill="url(#g1)"/><ellipse cx="205" cy="318" rx="90" ry="12" fill="#000" opacity=".12"/>${mug(145,170,1.05,'#e07a5f')}`)},
+     ex:'지저분한 책상, 어두운 조명이 사라지고 흰 배경에 그림자만 남았습니다. 학교 행사 상품·기념품 안내문에 넣기 좋은 사진입니다.'},
+   '/lifestyleshot':{d:'실제 생활 공간에서 제품을 쓰는 연출 사진',
+     draw:()=>svg(`<rect width="400" height="400" fill="#f3e6cf"/><polygon points="0,0 140,0 60,260 0,260" fill="#fff8e8" opacity=".7"/>${desk('#c49a6c')}
+       <rect x="40" y="275" width="150" height="70" rx="4" fill="#fff" transform="rotate(-8 115 310)"/><rect x="40" y="275" width="150" height="70" rx="4" fill="none" stroke="#7aa6c2" stroke-width="3" transform="rotate(-8 115 310)"/>
+       <rect x="70" y="350" width="120" height="8" rx="4" fill="#f2c14e" transform="rotate(-20 130 354)"/>
+       <path d="M245 120 q-12 -20 0 -40 M268 118 q-12 -20 0 -40" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>
+       ${mug(205,150,1,'#e07a5f')}`),
+     ex:'창가 빛, 교과서와 연필을 AI가 스스로 골라 넣었습니다. 내가 시키지 않은 소품이 들어가므로, 쓰기 전에 어울리는지 봅니다.'},
+   '/seasonalshot':{d:'크리스마스·여름·가을 등 시즌 테마로 연출',
+     extras:[['크리스마스 느낌으로','xmas'],['가을 느낌으로','fall']],
+     draw:(e)=>{if(e==='fall'){let l='';for(let i=0;i<14;i++)l+=`<ellipse cx="${(i*67)%400}" cy="${(i*97)%240}" rx="10" ry="6" fill="${['#d9822b','#c0392b','#e5b23b'][i%3]}" transform="rotate(${i*40} ${(i*67)%400} ${(i*97)%240})"/>`;
+        return svg(`<rect width="400" height="400" fill="#f6e3c6"/>${l}${desk('#a0673a')}${mug(145,165,1,'#e07a5f')}`)}
+       let sn='';for(let i=0;i<22;i++)sn+=`<circle cx="${(i*53)%400}" cy="${(i*71)%240}" r="${3+i%3}" fill="#fff" opacity=".9"/>`;
+       return svg(`<rect width="400" height="400" fill="#2e5d4b"/>${sn}<rect y="270" width="400" height="130" fill="#f1f1ee"/>
+       <polygon points="320,140 280,250 360,250" fill="#1f7a4d"/><rect x="314" y="250" width="12" height="20" fill="#7a4b2a"/><circle cx="320" cy="140" r="7" fill="#f2c14e"/>
+       <rect x="40" y="225" width="60" height="48" fill="#c0392b"/><rect x="66" y="225" width="8" height="48" fill="#f2c14e"/>${mug(145,160,1,'#e07a5f')}`)},
+     ex:'같은 컵이 계절 장면 속으로 들어갔습니다. 덧붙이는 말("가을 느낌으로")만 바꾸면 다른 계절이 나옵니다.'},
+   '/colorways':{d:'제품을 6가지 색상으로 다시 그림',
+     draw:()=>{const cs=['#e07a5f','#3d85c6','#4fb59a','#f2c14e','#8e7cc3','#555555'];let g='';cs.forEach((c,i)=>{g+=mug(25+(i%3)*125,60+Math.floor(i/3)*160,.62,c)});return svg(g,'<rect width="400" height="400" fill="#fafafa"/>')},
+     ex:'반 티셔츠·기념품 색을 고를 때 학생 투표용 보기 그림으로 쓸 수 있습니다. 실제 판매 색과 다를 수 있습니다.'},
+   '/flatlay':{d:'어울리는 소품과 함께 위에서 내려다본 사진',
+     draw:()=>svg(`<rect width="400" height="400" fill="#f4efe6"/>
+       <circle cx="200" cy="200" r="62" fill="#e07a5f"/><circle cx="200" cy="200" r="48" fill="#6b3e26"/><rect x="258" y="188" width="40" height="24" rx="12" fill="#e07a5f"/>
+       <rect x="40" y="50" width="120" height="150" rx="6" fill="#fff" stroke="#7aa6c2" stroke-width="3"/><line x1="56" y1="90" x2="140" y2="90" stroke="#ccd" stroke-width="3"/><line x1="56" y1="110" x2="140" y2="110" stroke="#ccd" stroke-width="3"/>
+       <rect x="270" y="290" width="110" height="10" rx="5" fill="#f2c14e" transform="rotate(30 325 295)"/><rect x="250" y="320" width="110" height="10" rx="5" fill="#3d85c6" transform="rotate(30 305 325)"/>
+       <ellipse cx="320" cy="80" rx="40" ry="18" fill="#4fb59a" transform="rotate(-30 320 80)"/><ellipse cx="300" cy="110" rx="40" ry="16" fill="#3e9a80" transform="rotate(20 300 110)"/>`),
+     ex:'카메라 위치까지 바뀌었습니다(위에서 내려다보기). 실제 사진의 각도와 다른 그림을 AI가 새로 그린 것입니다.'}
+  }},
+ beaker:{name:'과학실 비커',
+  before:svg(`<g transform="rotate(4 200 200)"><rect x="30" y="80" width="70" height="150" fill="#cfd6d8"/><rect x="290" y="120" width="40" height="110" rx="6" fill="#b9c4c7"/>
+    ${beaker(150,110,1)}<rect x="40" y="290" width="140" height="40" fill="#e2e2e2" transform="rotate(-10 110 310)"/></g><rect width="400" height="400" fill="#1d2a2e" opacity=".3"/>`,
+    `<rect width="400" height="400" fill="#9fa8a6"/>${desk('#5d6b6a')}`),
+  prompts:{
+   '/anatomyof':{d:'무엇이든 부위별로 이름을 붙인 해부도식 설명',
+     draw:()=>{const L=(x1,y1,x2,y2,t,a)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1f5f4a" stroke-width="2"/><circle cx="${x1}" cy="${y1}" r="4" fill="#1f5f4a"/><text x="${x2+(a==='end'?-6:6)}" y="${y2+5}" font-size="16" font-weight="700" fill="#1f5f4a" text-anchor="${a||'start'}" font-family="sans-serif">${t}</text>`;
+       return svg(`<rect width="400" height="400" fill="#fff"/>${beaker(140,110,1)}
+       ${L(134,112,70,70,'부리(따르는 곳)','start')}${L(170,176,70,170,'눈금','end')}${L(248,200,320,170,'몸통','start')}${L(230,258,320,300,'바닥','start')}
+       <text x="200" y="380" text-anchor="middle" font-size="13" fill="#6b7570" font-family="sans-serif">비커 눈금은 어림값입니다. 정확한 부피는 눈금실린더로 잽니다.</text>`)},
+     ex:'수업 학습지에 넣을 "부분 이름 그림"이 됩니다. 단, AI가 이름을 엉뚱하게 붙이는 일이 잦습니다. 교과서 용어와 한 줄씩 견줍니다.'},
+   '/howtoillustration':{d:'작업 방법을 그림으로 설명하는 패널',
+     draw:()=>{const P=(x,n,t1,inner)=>`<rect x="${x}" y="40" width="120" height="300" rx="10" fill="#fff" stroke="#d7e2dd" stroke-width="2"/><circle cx="${x+22}" cy="64" r="14" fill="#4fb59a"/><text x="${x+22}" y="70" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="sans-serif">${n}</text>${inner}${t1.split('|').map((t,k)=>`<text x="${x+60}" y="${300+k*20}" text-anchor="middle" font-size="14" font-weight="700" fill="#24302c" font-family="sans-serif">${t}</text>`).join('')}`;
+       return svg(`<rect width="400" height="400" fill="#f6faf8"/>
+       ${P(10,'1','평평한 곳에|놓기',`<g transform="translate(-30,40)">${beaker(65,120,.55)}</g><rect x="20" y="245" width="100" height="6" fill="#8d7d5e"/>`)}
+       ${P(140,'2','눈높이를|액체 면에 맞추기',`<g transform="translate(100,40)">${beaker(65,120,.55)}</g><circle cx="160" cy="200" r="9" fill="#24302c"/><line x1="170" y1="200" x2="250" y2="200" stroke="#c8553d" stroke-width="2" stroke-dasharray="5 4"/>`)}
+       ${P(270,'3','오목한 면의|가장 낮은 곳 읽기',`<path d="M290 190 q40 30 80 0" fill="none" stroke="#3d85c6" stroke-width="4"/><line x1="285" y1="205" x2="375" y2="205" stroke="#c8553d" stroke-width="2"/><text x="330" y="235" text-anchor="middle" font-size="12" fill="#c8553d" font-family="sans-serif">여기를 읽기</text>`)}`)},
+     ex:'"눈금 읽는 법"을 3칸 그림으로 바꿨습니다. 물은 가운데가 오목하게 들어가므로 가장 낮은 곳을 읽습니다. 이런 과학 내용은 AI 그림이 틀릴 수 있어 교사가 꼭 확인합니다.'}
+  }},
+ memo:{name:'행사 메모 (가상)',
+  before:svg(`<g transform="rotate(-5 200 200)"><rect x="60" y="50" width="280" height="300" fill="#fffbe6"/>
+   ${[0,1,2,3,4,5,6].map(i=>`<line x1="70" y1="${100+i*36}" x2="330" y2="${100+i*36}" stroke="#d9e3ec" stroke-width="2"/>`).join('')}
+   <text x="80" y="92" font-size="24" fill="#334" font-family="cursive,sans-serif">가을 축제!!</text>
+   <text x="80" y="164" font-size="20" fill="#334" font-family="cursive,sans-serif">10월 23일(금)</text>
+   <text x="80" y="200" font-size="20" fill="#334" font-family="cursive,sans-serif">강당, 1~4교시</text>
+   <text x="80" y="236" font-size="20" fill="#334" font-family="cursive,sans-serif">공연 + 학급 부스</text>
+   <text x="80" y="272" font-size="18" fill="#889" font-family="cursive,sans-serif">→ 안내 포스터 필요</text></g>
+   <rect width="400" height="400" fill="#2b2b2b" opacity=".18"/>`,`<rect width="400" height="400" fill="#8e8a80"/>`),
+  prompts:{
+   '/eventflyer':{d:'날짜·장소·헤드라인이 들어간 행사 전단', check:true,
+     draw:()=>{let l='';for(let i=0;i<9;i++)l+=`<ellipse cx="${30+i*45}" cy="${i%2?30:56}" rx="16" ry="9" fill="${['#d9822b','#c0392b','#e5b23b'][i%3]}" transform="rotate(${i*35} ${30+i*45} ${i%2?30:56})"/>`;
+       return svg(`<rect width="400" height="400" fill="#fff4e3"/>${l}
+       <text x="200" y="140" text-anchor="middle" font-size="54" font-weight="900" fill="#b3471d" font-family="sans-serif">가을 축제</text>
+       <rect x="70" y="170" width="260" height="2" fill="#b3471d"/>
+       <text x="200" y="215" text-anchor="middle" font-size="26" font-weight="700" fill="#24302c" font-family="sans-serif" id="dt">10월 28일(금)</text>
+       <text x="200" y="255" text-anchor="middle" font-size="20" fill="#24302c" font-family="sans-serif">강당 · 1~4교시</text>
+       <rect x="95" y="285" width="210" height="44" rx="22" fill="#4fb59a"/><text x="200" y="314" text-anchor="middle" font-size="18" font-weight="700" fill="#fff" font-family="sans-serif">공연 + 학급 부스</text>`)},
+     ex:'손 메모가 바로 붙일 수 있는 포스터가 되었습니다. 그런데 메모와 한 글자씩 견주어 보세요. 아래 버튼을 누르면 확인할 곳을 알려 드립니다.'},
+   '/announcementpost':{d:'출시·소식 공지 그래픽 (정사각형 알림 카드)', check:true,
+     draw:()=>svg(`<rect width="400" height="400" fill="#1f5f4a"/><rect x="30" y="30" width="340" height="340" rx="24" fill="#fff"/>
+       <rect x="60" y="62" width="90" height="32" rx="16" fill="#f2a477"/><text x="105" y="84" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="sans-serif">알림</text>
+       <text x="60" y="160" font-size="40" font-weight="900" fill="#1f5f4a" font-family="sans-serif">가을 축제</text>
+       <text x="60" y="200" font-size="24" fill="#24302c" font-family="sans-serif">안내</text>
+       <text x="60" y="262" font-size="20" fill="#24302c" font-family="sans-serif">📅 10월 28일(금) 1~4교시</text>
+       <text x="60" y="298" font-size="20" fill="#24302c" font-family="sans-serif">📍 강당</text>
+       <text x="60" y="334" font-size="18" fill="#6b7570" font-family="sans-serif">공연 + 학급 부스</text>`),
+     ex:'같은 메모가 학교 누리집·알림장용 정사각형 카드로 바뀌었습니다. 이번에도 글자는 다시 확인합니다.'}
+  }}
+};
+
+/* ---------- 화면 동작 ---------- */
+let cur='mug',pk=null,extra=null,busy=false;
+const $=id=>document.getElementById(id);
+function setSVG(el,html){el.querySelectorAll('svg').forEach(s=>s.remove());el.insertAdjacentHTML('afterbegin',html)}
+function renderSubjects(){$('subjects').innerHTML=Object.entries(SUBJ).map(([k,v])=>`<button class="subj ${k===cur?'on':''}" data-k="${k}">${v.name}</button>`).join('');
+  document.querySelectorAll('.subj').forEach(b=>b.onclick=()=>{cur=b.dataset.k;pk=Object.keys(SUBJ[cur].prompts)[0];extra=null;renderAll(true)})}
+function renderPrompts(){const ps=SUBJ[cur].prompts;
+  $('prompts').innerHTML=Object.keys(ps).map(p=>`<button class="pchip ${p===pk?'on':''}" data-p="${p}">${p}</button>`).join('');
+  document.querySelectorAll('.pchip').forEach(b=>b.onclick=()=>{pk=b.dataset.p;extra=null;renderAll(false)});
+  const P=ps[pk];$('pdesc').textContent='만드는 것: '+P.d;
+  $('extras').innerHTML=P.extras?'덧붙이기(선택): '+P.extras.map(([t,v])=>`<button class="ex ${extra===v?'on':''}" data-v="${v}">${t}</button>`).join(''):'';
+  document.querySelectorAll('.ex').forEach(b=>b.onclick=()=>{extra=extra===b.dataset.v?null:b.dataset.v;renderPrompts();typeText()});
+}
+function typeText(){const P=SUBJ[cur].prompts[pk];const ex=P.extras&&extra?P.extras.find(e=>e[1]===extra)[0]:'';
+  $('txt').innerHTML=pk+(ex?` <span class="extra">${ex}</span>`:'')+'<span class="caret"></span>'}
+function resetAfter(){setSVG($('after'),svg(`<text x="200" y="205" text-anchor="middle" font-size="18" fill="#9aa5a0" font-family="sans-serif">보내기를 눌러 보세요</text>`,'<rect width="400" height="400" fill="#f1f4f3"/>'));
+  $('explain').textContent='사진을 올리고 한 단어만 보냈을 때 무엇이 바뀌는지 보세요.';$('check').className='check'}
+function renderAll(newSubj){renderSubjects();if(!pk)pk=Object.keys(SUBJ[cur].prompts)[0];renderPrompts();typeText();if(newSubj)setSVG($('before'),SUBJ[cur].before);resetAfter()}
+$('send').onclick=()=>{if(busy)return;busy=true;$('send').disabled=true;const a=$('after');const P=SUBJ[cur].prompts[pk];
+  setSVG(a,P.draw(extra));a.classList.remove('reveal');a.classList.add('busy');$('check').className='check';
+  setTimeout(()=>{a.classList.remove('busy');a.classList.add('reveal');busy=false;$('send').disabled=false;
+    $('explain').innerHTML=P.ex;
+    if(P.check){$('check').className='check show';$('check').innerHTML='<button class="sub" id="ck">틀린 곳 확인하기</button>';
+      $('ck').onclick=()=>{$('check').innerHTML='<b>날짜가 바뀌었습니다.</b> 메모는 <b>10월 23일(금)</b>인데 AI 결과는 <b>10월 28일(금)</b>입니다. 그림 속 글자는 AI가 자주 틀리는 곳입니다. 붙이기 전에 원문과 한 글자씩 견줍니다.'}}
+  },1600)};
+renderAll(true);
+</script>
+</body>
+</html>

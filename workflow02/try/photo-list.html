@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 단어 이미지 프롬프트 자료실 | 교무실에서 업무 줄이기 3-1</title>
+<style>
+:root{--deep:#1f5f4a;--mint:#4fb59a;--mintbg:#e8f6f1;--apricot:#f2a477;--aprbg:#fdf0e7;--red:#c8553d;--ink:#24302c;--gray:#6b7570;--line:#d7e2dd}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);background:#f6faf8;line-height:1.7}
+header{background:var(--deep);color:#fff;padding:18px 20px}
+header small{opacity:.8;display:block;font-size:13px}
+header h1{margin:4px 0 0;font-size:22px}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px 10px}
+nav a{white-space:nowrap;text-decoration:none;color:var(--deep);font-size:14px;padding:4px 10px;border-radius:999px}
+nav a:hover{background:var(--mintbg)}
+main{max-width:920px;margin:0 auto;padding:16px}
+.notice{background:var(--aprbg);border:2px solid var(--apricot);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:19px;margin:0 0 8px;color:var(--deep)}
+.card h3{font-size:16px;margin:14px 0 6px;color:var(--deep)}
+ol.steps{margin:6px 0;padding-left:22px}
+ol.steps li{margin:4px 0}
+code{font-family:ui-monospace,Menlo,monospace;background:#eef3f1;border-radius:5px;padding:0 5px;font-size:.93em}
+.copybox{position:relative;background:var(--aprbg);border:1px solid var(--apricot);border-radius:10px;padding:12px 14px 12px;font-size:15px;white-space:pre-wrap;margin:8px 0}
+.copybox .cp{position:absolute;right:8px;top:8px}
+button{font-family:inherit;cursor:pointer}
+.cp,.pcp{background:#fff;color:var(--deep);border:1.5px solid var(--deep);border-radius:8px;padding:1px 10px;font-size:13px}
+.cp.done,.pcp.done{background:var(--deep);color:#fff}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
+.tools input{flex:1;min-width:180px;font-family:inherit;font-size:15px;padding:6px 12px;border:2px solid var(--line);border-radius:10px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px;font-size:14px;color:var(--ink)}
+.chip.on{border-color:var(--deep);background:var(--deep);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--mintbg)}
+td.p{white-space:nowrap}
+td.school{color:var(--deep)}
+.star{color:#e0a100;font-weight:700}
+.cat{background:#f2f7f5;font-weight:700;color:var(--deep)}
+.warn{border-left:5px solid var(--red);background:#fff4f1;border-radius:8px;padding:10px 14px;margin:8px 0}
+.tip{border-left:5px solid var(--mint);background:var(--mintbg);border-radius:8px;padding:10px 14px;margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.src{font-size:14px;color:var(--gray)}
+a{color:var(--deep)}
+footer{font-size:13px;color:var(--gray);text-align:center;padding:16px}
+@media (max-width:640px){.two{grid-template-columns:1fr}header h1{font-size:19px}td.school{display:none}th.school{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <small>교무실에서 업무 줄이기 · 2부 2-1 · 자세히 보기</small>
+  <h1>한 단어 이미지 프롬프트 자료실</h1>
+</header>
+<nav>
+  <a href="#what">이게 뭔가요</a><a href="#how">쓰는 법</a><a href="#list">50개 목록</a><a href="#more">더 잘 쓰는 틀</a><a href="#guides">공식 안내</a><a href="#safe">학교에서 지킬 것</a>
+</nav>
+<main>
+  <div class="notice">이 화면은 입력한 내용을 저장하거나 보내지 않습니다. 학생과 교직원 정보를 넣지 마세요. 학생 얼굴이 나온 사진은 AI에 올리지 않습니다.</div>
+
+  <section class="card" id="what">
+    <h2>한 단어 프롬프트, 이게 뭔가요?</h2>
+    <p>챗GPT 같은 대화형 AI에 <b>사진 한 장을 올리고</b> <code>/productshot</code>처럼 <b>낱말 하나만</b> 보내면, 그 낱말에 맞는 이미지를 새로 만들어 줍니다. 연수에서는 "비밀 프롬프트"라고 불렀습니다.</p>
+    <div class="tip"><b>정해진 명령어가 아닙니다.</b> 앞의 <code>/</code>는 특별한 기능이 아니라 눈에 띄게 하려는 표시입니다. AI는 <code>productshot</code>이라는 낱말을 "제품 사진을 스튜디오에서 찍은 것처럼"이라는 <b>짧은 부탁 글</b>로 읽습니다. 낱말 하나에 뜻이 꽉 차 있으니 짧아도 통합니다. 그래서 결과는 매번 조금씩 다르고, 도구에 따라 잘 안 될 때도 있습니다.</div>
+    <p>2부에서 배운 말로 하면, 이 낱말은 <b>"무엇을 만들지"와 "어떤 모양으로"를 한꺼번에 담은 프롬프트</b>입니다. 여기에 한 줄을 덧붙이면(배경색, 비율, 분위기) 내가 원하는 결과에 더 가까워집니다.</p>
+    <p class="src">바로 보기 화면: 「한 단어로 바뀌는 사진」 QR에서 사진이 어떻게 바뀌는지 눌러 볼 수 있습니다.</p>
+  </section>
+
+  <section class="card" id="how">
+    <h2>쓰는 법 (3단계)</h2>
+    <ol class="steps">
+      <li><b>새 채팅</b>을 열고 사진을 첨부합니다. 예: 학급 기념품 사진, 실험 기구 사진, 손으로 쓴 행사 메모.</li>
+      <li>아래 목록에서 낱말을 골라 입력합니다. 예: 기념품 사진 + <code>/productshot</code></li>
+      <li>원하는 느낌이 있으면 <b>덧붙여 씁니다</b>. 예: <code>/productshot 배경은 연한 베이지로, 화면 비율 3:4</code>. 참고할 사진(레퍼런스)을 함께 올리면 더 좋아집니다.</li>
+    </ol>
+    <h3>이미지가 안 만들어지고 설명만 돌아올 때</h3>
+    <p>낱말 뒤에 아래 문장을 그대로 붙여 보냅니다.</p>
+    <div class="copybox" id="fallback">첨부한 사진을 참조해서 위 콘셉트의 실제 이미지를 생성해줘. 이미지 생성 도구를 바로 실행하고 텍스트 설명만 반환하지 마.<button class="cp" data-t="fallback">복사</button></div>
+    <h3>고쳐 시키는 말 (2-4와 같은 원리)</h3>
+    <table>
+      <tr><th>이럴 때</th><th>이렇게 말합니다</th></tr>
+      <tr><td>느낌이 안 맞을 때</td><td>"밝은 분위기, 1:1 비율, 정면 구도로 다시."  많이 다르면 새 채팅에서 다시 시작합니다.</td></tr>
+      <tr><td>비율만 바꾸고 싶을 때</td><td>"다른 요소는 모두 그대로 두고, 비율만 9:16으로 바꿔 줘."</td></tr>
+      <tr><td>여러 장 톤을 맞출 때</td><td>같은 채팅에서 "앞 이미지와 같은 스타일로."</td></tr>
+      <tr><td>글자가 틀렸을 때</td><td>"제목 글자는 정확히 '가을 축제'로. 다른 글자는 넣지 마."</td></tr>
+    </table>
+  </section>
+
+  <section class="card" id="list">
+    <h2>50개 목록 (용도별)</h2>
+    <p>오른쪽 <b>학교에서는</b> 칸은 글쓴이가 붙인 학교 쓰임 예시입니다. <span class="star">★</span>는 학교에서 특히 자주 쓰는 것입니다.</p>
+    <div class="tools">
+      <input id="q" placeholder="찾기: 예) 포스터, 표지, 그림">
+      <button class="chip" id="onlyStar">★만 보기</button>
+    </div>
+    <div class="tools" id="cats"></div>
+    <table id="tbl"><thead><tr><th>프롬프트</th><th>만드는 것</th><th class="school">학교에서는</th><th></th></tr></thead><tbody></tbody></table>
+    <p class="src">출처: 글쓴이 연수 자료실 「1. 챗GPT」 예시 2, 「챗GPT 이미지 제작 프롬프트 50」(2026년 10월 1일 기준 정리). 학교 쓰임 칸은 이 책에서 덧붙였습니다.</p>
+  </section>
+
+  <section class="card" id="more">
+    <h2>한 단어로 부족할 때: 더 잘 쓰는 틀</h2>
+    <p>한 단어는 빠르지만, 학교 자료처럼 <b>지킬 것</b>이 많으면 조금 더 길게 씁니다. 구글 안내의 여섯 요소를 우리말 빈칸 틀로 옮겼습니다.</p>
+    <div class="two">
+      <div>
+        <h3>빈칸 틀 (새로 만들기)</h3>
+        <div class="copybox" id="t1"># 만들 것
+[무엇을] (예: 행사 안내 포스터)
+
+# 구도
+[어떻게 담을지] (예: 세로, 위에 큰 제목, 가운데 날짜)
+
+# 장면·장소
+[배경]
+
+# 스타일
+[느낌] (예: 밝은 일러스트, 가을 색)
+
+# 꼭 들어갈 글자
+"[제목]" "[날짜]" "[장소]"  이 글자 말고는 넣지 마.
+
+# 비율
+[1:1 / 3:4 / 9:16]<button class="cp" data-t="t1">복사</button></div>
+      </div>
+      <div>
+        <h3>빈칸 틀 (올린 사진 고치기)</h3>
+        <div class="copybox" id="t2"># 바꿀 것
+[한 가지만] (예: 배경을 흰색으로)
+
+# 그대로 둘 것
+[모양, 색, 글자, 로고] 는 바꾸지 마.
+
+# 빼 줄 것
+[워터마크, 불필요한 글자]
+
+# 비율
+[원본과 같게]
+
+모르는 내용은 지어내지 말고 '확인 필요'라고 쓰세요.<button class="cp" data-t="t2">복사</button></div>
+      </div>
+    </div>
+    <h3>채운 예시</h3>
+    <div class="copybox" id="t3"># 만들 것
+과학의 날 행사 안내 포스터
+
+# 구도
+세로, 위에 큰 제목, 가운데 날짜와 장소, 아래에 실험 그림 3개
+
+# 스타일
+밝은 일러스트, 민트와 살구색
+
+# 꼭 들어갈 글자
+"과학의 날" "4월 [날짜]" "과학실"  이 글자 말고는 넣지 마.
+
+# 비율
+3:4<button class="cp" data-t="t3">복사</button></div>
+    <div class="tip">같은 원리입니다. <b>한 번에 한 가지만 바꾸고</b>, <b>그대로 둘 것을 적고</b>, <b>글자는 따옴표 안에</b> 넣습니다.</div>
+  </section>
+
+  <section class="card" id="guides">
+    <h2>더 찾아본 공식 안내 (원문 링크)</h2>
+    <p>연수 자료 말고도 AI 회사가 직접 낸 이미지 프롬프트 안내가 있습니다. 아래는 글쓴이가 원문을 열어 요점을 옮긴 것입니다(영어 원문).</p>
+    <table>
+      <tr><th>안내</th><th>요점</th></tr>
+      <tr><td><a href="https://blog.google/products/gemini/image-generation-prompting-tips/" target="_blank" rel="noopener">구글 블로그: Gemini 앱 이미지 생성·편집 팁</a><br><span class="src">2025년 8월 26일</span></td>
+        <td>간단히 시작해서 덧붙입니다. 여섯 요소: 대상, 구도, 동작, 장소, 스타일, 편집 지시. 고칠 때는 "소파 색을 진한 남색으로"처럼 한 곳을 콕 집어 말합니다. 글자는 틀릴 수 있다고 밝힙니다.</td></tr>
+      <tr><td><a href="https://deepmind.google/models/nano-banana/prompt-guide/" target="_blank" rel="noopener">구글 딥마인드: 나노 바나나 프롬프트 안내</a></td>
+        <td>스타일·대상·장면·동작·구도를 적습니다. 넣을 글자는 따옴표 안에 쓰고 글꼴 느낌을 말합니다. 비율(1:1, 9:16 등)을 밝힙니다. 여러 장을 한 번에 시안으로 받을 수 있습니다.</td></tr>
+      <tr><td><a href="https://developers.openai.com/api/docs/guides/image-prompting" target="_blank" rel="noopener">OpenAI 개발자 문서: Image prompting</a></td>
+        <td>쓰임새·구도·비율을 먼저 정합니다. 사진을 고칠 때는 <b>바꿀 것</b>과 <b>그대로 둘 것</b>을 나눠 적습니다. 한 번에 하나씩 고칩니다. 그림 속 숫자와 글자는 쓰기 전에 꼭 확인합니다.</td></tr>
+    </table>
+    <h3>글쓴이 연수 자료실에서 함께 볼 것</h3>
+    <ul>
+      <li>「1. 챗GPT」 예시 1: 활동지 만들기 부탁 글(마크다운 틀) → 2-3 마크다운과 이어집니다.</li>
+      <li>「3. 제미나이」: Gem 만들기에 지침(프롬프트) 넣기 → 2-5와 이어집니다.</li>
+      <li>「10. 스토리북 제미나이」: 글과 삽화가 있는 그림책 만들기</li>
+    </ul>
+    <p class="src">원문 확인: 2026년 12월. 화면과 기능 이름은 바뀔 수 있습니다.</p>
+  </section>
+
+  <section class="card" id="safe">
+    <h2>학교에서 지킬 것</h2>
+    <div class="warn"><b>넣지 않는 사진</b>: 학생 얼굴, 이름표·명찰, 학생 작품 속 이름, 생활기록부·성적 화면. 교직원 사진은 본인 동의를 받은 것만 씁니다.</div>
+    <table>
+      <tr><th>AI가 잘 틀리는 곳</th><th>확인할 곳</th></tr>
+      <tr><td>그림 속 글자·날짜·숫자</td><td>원래 메모와 한 글자씩 견줍니다.</td></tr>
+      <tr><td>제품의 로고·라벨·모양</td><td>미묘하게 바뀝니다. 실물과 비교합니다.</td></tr>
+      <tr><td>분해도·단면도·해부도의 속 구조, 부분 이름</td><td>그럴듯하게 그린 것입니다. 교과서와 맞는지 봅니다.</td></tr>
+    </table>
+    <ul>
+      <li><code>/passportphoto</code>, <code>/headshot</code>으로 만든 사진은 실제와 달라질 수 있어 공식 서류용 증명사진으로 쓰지 않습니다.</li>
+      <li>실존 인물, 유명 브랜드 로고, 캐릭터가 들어가면 초상권·상표권 문제가 생길 수 있습니다.</li>
+      <li>무료 계정은 이미지 만들기 횟수에 제한이 있습니다〔확인 필요: 2026년 12월 기준 횟수〕.</li>
+      <li>학생이 직접 쓰게 할 때는 도구의 연령 기준, 보호자 동의, 학교 허용 여부를 먼저 확인합니다〔확인 필요〕.</li>
+      <li>학교·교육청 지침과 다르면 지침을 따릅니다.</li>
+    </ul>
+  </section>
+</main>
+<footer>2026년 12월 기준 · 『교무실에서 업무 줄이기』 체험 화면 견본 · 예시는 모두 가상입니다.</footer>
+
+<script>
+// [카테고리, 프롬프트, 만드는 것, 학교에서는, 별]
+const D=[
+['프로필·인물','/headshot','셀카로 만드는 전문 프로필 사진','연수 강사 소개, 학교 누리집 교사 소개(본인 사진만)',0],
+['프로필·인물','/passportphoto','흰 벽·균일한 조명의 규격 여권 사진','공식 서류용으로는 쓰지 않음',0],
+['프로필·인물','/teamphoto','팀원 전체를 같은 스타일로 맞춘 프로필 세트','부서·동아리 지도교사 소개(모두 동의한 경우)',0],
+['프로필·인물','/speakerphoto','조명과 청중이 있는 무대 위 내 모습','연수·발표 홍보 이미지',0],
+['프로필·인물','/casualheadshot','창가 자연광이 드는 편안한 프로필','학급 안내문 담임 소개',0],
+['프로필·인물','/profilepic','작은 크기에서도 알아보기 쉬운 프로필','업무 메신저 프로필',0],
+['제품 사진','/productshot','흰 배경의 깔끔한 스튜디오 제품 사진','행사 상품·학급 기념품 안내',1],
+['제품 사진','/lifestyleshot','생활 공간에서 제품을 쓰는 연출 사진','도서관 새 책 소개, 학교 굿즈 홍보',0],
+['제품 사진','/seasonalshot','시즌 테마로 연출한 제품','계절 행사 안내문 배경',0],
+['제품 사진','/onmodel','가상 모델이 의류 제품을 입은 사진','반 티셔츠 시안(학생 사진 대신)',0],
+['제품 사진','/handheld','크기가 가늠되도록 손에 든 제품','준비물 안내(크기 감 잡기)',1],
+['제품 사진','/colorways','제품을 6가지 색으로','반 티셔츠·기념품 색 투표 보기',1],
+['제품 사진','/flatlay','소품과 함께 위에서 내려다본 사진','준비물 한눈에 보기 안내',1],
+['제품 사진','/macroshot','질감과 소재를 아주 가까이 찍은 사진','관찰 수업 확대 사진 예시',0],
+['상세페이지','/insidethebox','구성품을 전부 펼친 언박싱','실험 키트·교구 구성품 안내',1],
+['상세페이지','/productexplosion','부품이 바깥으로 펼쳐지는 3D 그림','기계·전기 단원 부품 그림(내부는 확인)',0],
+['상세페이지','/anatomyof','부위별로 이름을 붙인 해부도식 설명','실험 기구·식물 부분 이름 학습지(용어 확인)',1],
+['상세페이지','/beforeafterproduct','사용 전후 비포·애프터 패널','교실 정리 전후, 환경 미화 전후',0],
+['상세페이지','/cutaway','내부가 보이게 자른 단면도','단면 관찰 예시(실제와 다를 수 있음)',0],
+['상세페이지','/howtoillustration','작업 방법을 그림으로 설명하는 패널','실험 순서, 소화기 쓰는 법, 손 씻기 순서',1],
+['광고·마케팅','/adcreative','제품 중심의 완성형 광고 이미지','도서 바자회·알뜰 시장 홍보',0],
+['광고·마케팅','/storyad','9:16 세로 스토리 광고','학교 SNS 세로 홍보물',0],
+['광고·마케팅','/offerad','긴박감을 주는 이벤트 광고','마감 임박 안내(신청 마감)',0],
+['광고·마케팅','/heroimage','제목 여백이 있는 웹사이트 메인 사진','학교·학급 누리집 첫 화면',0],
+['광고·마케팅','/adset','후킹 포인트가 다른 광고 시안 5종','포스터 시안 여러 개 비교',0],
+['광고·마케팅','/testimonialad','후기 문구와 사진 중심 광고','캠프·행사 소감 카드(이름 빼고)',0],
+['광고·마케팅','/eventflyer','날짜·장소·헤드라인이 들어간 행사 전단','축제·설명회·공개수업 포스터(글자 확인)',1],
+['SNS 콘텐츠','/carouselcover','넘겨 보는 카드뉴스 표지','가정통신문 카드뉴스 첫 장',1],
+['SNS 콘텐츠','/thumbnailimage','큰 문구가 들어간 영상 썸네일','수업 영상·학교 홍보 영상 썸네일',1],
+['SNS 콘텐츠','/emailheader','이메일 상단 그래픽','학부모 안내 메일 머리 그림',0],
+['SNS 콘텐츠','/quotecard','공유용 인용문 카드','오늘의 한 문장, 독서 문장 카드',1],
+['SNS 콘텐츠','/announcementpost','소식 공지 그래픽','휴업일·행사 알림 카드',1],
+['SNS 콘텐츠','/instagrid','9개 게시물이 한 장처럼 보이는 그리드','학교 SNS 연속 게시물',0],
+['SNS 콘텐츠','/storycover','하이라이트 커버 아이콘','학교 SNS 메뉴 아이콘',0],
+['브랜딩·로고','/logoconcepts','이름으로 만든 로고 시안 6가지','동아리·학급 로고 시안(최종은 학생이 고름)',1],
+['브랜딩·로고','/brandboard','로고·색·글꼴을 모은 브랜드 보드','학급·행사 디자인 기준표',0],
+['브랜딩·로고','/storefront','간판과 창문에 적용한 모습','학교 카페·매점 간판 시안',0],
+['브랜딩·로고','/businesscard','명함 앞뒷면 목업','진로 수업 명함 만들기 예시',0],
+['브랜딩·로고','/mascotdesign','개성 있는 마스코트 캐릭터','학급·행사 마스코트 시안',1],
+['목업·패키지','/packagingdesign','제품 전체 패키지 디자인','진로·기술 수업 포장 디자인 예시',0],
+['목업·패키지','/phonemockup','휴대폰 화면에 띄운 앱·사이트','내가 만든 웹앱 소개 그림(5부)',1],
+['목업·패키지','/brandmerch','티셔츠·모자·머그·에코백에 넣은 로고','학급 굿즈 시안',0],
+['목업·패키지','/bookcover','책·전자책 앞표지','학급 문집·독서 활동 표지',1],
+['자료용 이미지','/processdiagram','4단계 작동 방식 다이어그램','업무 흐름, 신청 절차 안내',1],
+['자료용 이미지','/comparisonchart','나란히 비교하는 시각 비교표','도구 비교, 선택 과목 안내(숫자 확인)',1],
+['자료용 이미지','/slidevisual','글머리표 없이 그림으로 보여 주는 슬라이드 한 장','연수·수업 슬라이드 한 장',1],
+['자료용 이미지','/timelineposter','연혁 타임라인','학교 연혁, 역사 수업 연표(연도 확인)',1],
+['자료용 이미지','/orgchart','사진 자리가 있는 조직도','업무 분장표 그림(이름은 나중에 직접)',0],
+['음식·공간','/menuphoto','플레이팅해 위에서 찍은 메뉴 사진','요리 실습 결과 예시',0],
+['음식·공간','/listingphoto','밝고 넓게 보이는 공간 사진','특별실 안내(실제보다 넓어 보일 수 있음)',0]
+];
+const cats=['전체',...new Set(D.map(d=>d[0]))];let cat='전체',star=false;
+const $=id=>document.getElementById(id);
+$('cats').innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${c}">${c}</button>`).join('');
+document.querySelectorAll('#cats .chip').forEach(b=>b.onclick=()=>{cat=b.dataset.c;document.querySelectorAll('#cats .chip').forEach(x=>x.classList.toggle('on',x===b));draw()});
+$('onlyStar').onclick=()=>{star=!star;$('onlyStar').classList.toggle('on',star);draw()};
+$('q').oninput=draw;
+function draw(){const q=$('q').value.trim();let h='',last='';
+  D.filter(d=>(cat==='전체'||d[0]===cat)&&(!star||d[4])&&(!q||d.join(' ').includes(q))).forEach(d=>{
+    if(d[0]!==last){h+=`<tr><td colspan="4" class="cat">${d[0]}</td></tr>`;last=d[0]}
+    h+=`<tr><td class="p"><code>${d[1]}</code>${d[4]?' <span class="star">★</span>':''}</td><td>${d[2]}</td><td class="school">${d[3]}</td><td><button class="pcp" data-v="${d[1]}">복사</button></td></tr>`});
+  $('tbl').querySelector('tbody').innerHTML=h||'<tr><td colspan="4">찾는 낱말이 없습니다.</td></tr>';
+  document.querySelectorAll('.pcp').forEach(b=>b.onclick=()=>copy(b.dataset.v,b));}
+function copy(t,b){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}).finally(()=>{b.classList.add('done');b.textContent='복사됨';setTimeout(()=>{b.classList.remove('done');b.textContent='복사'},1200)})}
+document.querySelectorAll('.cp').forEach(b=>b.onclick=()=>{const el=$(b.dataset.t);copy(el.firstChild.textContent.trim(),b)});
+draw();
+</script>
+</body>
+</html>

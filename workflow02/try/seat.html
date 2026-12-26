@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자리GO! by영희쌤 | 교무실에서 업무 줄이기 1부</title>
+<style>
+:root{--y1:#ffd54a;--y2:#ffe98a;--y3:#fff7d6;--or:#f4a23c;--or2:#e98b13;--br:#5a3b00;--br2:#8a6a20;--line:#f4c542;--boy:#e3f1ff;--boyt:#2f7fd1;--girl:#ffe6ee;--girlt:#d1456e;--mint:#b6e8d4}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:#fffaf0;color:var(--br);background-image:radial-gradient(#f6d77b 1.2px,transparent 1.2px);background-size:26px 26px}
+.notice{background:#fdf0e7;border-bottom:2px solid #f2a477;padding:8px 14px;font-size:13px;color:#24302c;text-align:center}
+header{background:linear-gradient(#ffd54a,#ffc93a);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 4px 0 var(--or)}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo .book{font-size:30px;background:#fff;border-radius:12px;width:46px;height:46px;display:grid;place-items:center;box-shadow:0 2px 0 var(--line)}
+.logo b{font-size:28px;font-weight:900;letter-spacing:-1px}
+.logo small{font-size:15px;font-weight:800;margin-left:4px}
+.logo .tag{display:inline-block;background:#fff3c4;border:2px solid var(--or);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:800;color:var(--or2);margin-left:6px}
+.logo p{margin:0;font-size:12px;color:var(--br2)}
+.hb{border:0;border-radius:12px;background:#fff5cf;padding:8px 12px;font-family:inherit;font-weight:800;font-size:14px;color:var(--br);cursor:pointer;box-shadow:0 3px 0 #f0c64a}
+.hb.on{background:var(--or);color:#fff;box-shadow:0 3px 0 var(--or2)}
+.hb.green{background:#3fbf8f;color:#fff;box-shadow:0 3px 0 #2c9c72}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.panel{background:#fff;border:3px solid var(--y2);border-radius:22px;padding:14px;margin-bottom:16px;box-shadow:0 4px 0 var(--y2)}
+.grid3{display:grid;grid-template-columns:1.1fr 1.1fr .9fr;gap:12px}
+@media(max-width:900px){.grid3{grid-template-columns:1fr}}
+.box{border:2px solid var(--y2);border-radius:16px;padding:12px;background:#fffdf5}
+.box h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:6px}
+.box h3 .pill{margin-left:auto;background:#fff1b8;border-radius:999px;padding:2px 10px;font-size:12px}
+.cols{display:flex;gap:4px;flex-wrap:wrap;align-items:center;background:#fff8e1;border-radius:10px;padding:6px 8px}
+.cols input{width:38px;text-align:center;font-family:inherit;font-weight:800;font-size:15px;border:2px solid var(--line);border-radius:8px;color:var(--or2);padding:2px}
+.hint{font-size:12px;color:var(--br2);margin:6px 0 0}
+.stat{display:flex;justify-content:space-between;font-size:13px;margin-top:8px;align-items:center}
+.stat b{color:var(--or2);font-size:17px}
+.saved{background:#e6f8ef;border:1px solid var(--mint);border-radius:8px;padding:2px 8px;color:#1f7a55;font-size:12px;font-weight:700}
+.chk{display:flex;align-items:center;gap:8px;background:#fff8e1;border-radius:10px;padding:6px 8px;margin:5px 0;font-size:13px;font-weight:700;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--or)}
+.seg{display:flex;background:#fff1b8;border-radius:999px;padding:3px;gap:3px;font-size:12px}
+.seg button{border:0;border-radius:999px;padding:5px 10px;background:transparent;font-family:inherit;font-weight:800;color:var(--br);cursor:pointer}
+.seg button.on{background:var(--or);color:#fff}
+.big{display:block;width:100%;border:0;border-radius:16px;padding:14px;font-family:inherit;font-weight:900;font-size:18px;cursor:pointer;margin-bottom:8px;color:var(--br);background:linear-gradient(#ffd54a,#ffc22e);box-shadow:0 4px 0 var(--or)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two button{border:0;border-radius:12px;padding:10px;font-family:inherit;font-weight:800;color:#fff;cursor:pointer}
+.pink{background:#f0708a;box-shadow:0 3px 0 #c9506a}.blue{background:#38b6e8;box-shadow:0 3px 0 #1e8fbf}
+.board-title{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+.board-title h2{margin:0;font-size:24px;font-weight:900}
+.board-title .who{margin-left:auto;background:#fff1b8;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800}
+.back{margin:10px auto;max-width:280px;text-align:center;border:2px dashed #b9c2d0;background:#eef1f6;border-radius:10px;padding:5px;font-size:12px;color:#5b6577}
+.room{display:grid;gap:10px;margin:12px 0}
+.seat{border-radius:14px;padding:8px 8px 6px;min-height:84px;position:relative;transition:transform .2s;cursor:pointer;border:2px solid transparent}
+.seat.boy{background:var(--boy)}.seat.girl{background:var(--girl)}.seat.empty{background:#f5f5f0;border:2px dashed #ddd;cursor:default}
+.seat .no{font-size:11px;font-weight:800;color:#6a6a6a}
+.seat .g{position:absolute;right:8px;top:6px;font-size:11px;font-weight:800;border-radius:6px;padding:0 6px;background:#fff}
+.boy .g{color:var(--boyt)}.girl .g{color:var(--girlt)}
+.seat .nm{text-align:center;font-size:18px;font-weight:900;margin:8px 0 6px;color:#2b2b2b}
+.seat .pos{display:flex;justify-content:space-between;font-size:10px;color:#8a8a8a}
+.seat.pin{border-color:var(--or)}
+.seat.sel{outline:3px solid #38b6e8}
+.seat.spin .nm{animation:spin .12s infinite}
+@keyframes spin{50%{transform:translateY(-3px);opacity:.5}}
+.seat.hide .nm{color:transparent;text-shadow:0 0 10px #aaa}
+.chalk{margin:6px auto 0;max-width:420px;text-align:center;background:linear-gradient(#ffd54a,#ffc22e);border-radius:16px;padding:12px;font-weight:900;font-size:18px;letter-spacing:4px;box-shadow:0 4px 0 var(--or)}
+.legend{display:flex;gap:14px;font-size:12px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.legend .r{margin-left:auto;color:var(--or2)}
+.foot{text-align:center;font-weight:900;font-size:16px;margin:18px 0 6px}
+.kids .teacher-only{display:none!important}
+.kids .seat .g,.kids .seat .pos .set{visibility:hidden}
+.modal{position:fixed;inset:0;background:rgba(60,40,0,.35);display:none;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:9}
+.modal.show{display:flex}
+.sheet{background:#fff;border-radius:20px;max-width:760px;width:100%;padding:16px;border:3px solid var(--y2)}
+.sheet h3{margin:0 0 4px}
+.sheet table{width:100%;border-collapse:collapse;font-size:13px}
+.sheet th,.sheet td{border-bottom:1px solid #f3e6b8;padding:4px;text-align:center}
+.sheet th{background:#fff8e1}
+.sheet input[type=text]{width:90px;font-family:inherit;border:1px solid #e8d48c;border-radius:6px;padding:2px 4px}
+.sheet select{font-family:inherit}
+.close{float:right}
+.help li{margin:4px 0;font-size:14px}
+@media(max-width:640px){.room{gap:4px}.seat{padding:4px 3px;min-height:58px;border-radius:9px}.seat .nm{font-size:12.5px;margin:4px 0 2px;word-break:keep-all;white-space:nowrap;letter-spacing:-.5px}.seat .pos,.seat .g{display:none}.seat .no{font-size:10px}.board-title h2{font-size:19px}.chalk{font-size:14px;letter-spacing:1px}.logo b{font-size:22px}}
+@media print{header,.notice,.teacher-only,.legend .r,.big,.two{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="notice">체험판입니다. 이 화면은 입력한 내용을 저장하거나 보내지 않습니다. 명단은 모두 <b>가상 명단</b>이며, 실제 학생 이름을 넣지 마세요.</div>
+<header>
+  <div class="logo"><span class="book">📖</span><div><b>자리GO!</b><small>by영희쌤</small><span class="tag">✨ 영희쌤도 만들었다!</span><p>우리 반 자리 배치, 한 번에 GO!</p></div></div>
+  <button class="hb on teacher-only" id="bSet" type="button">⚙ 자리 배치 설정하기</button>
+  <button class="hb" id="bView" type="button">🖥 표준 화면</button>
+  <button class="hb teacher-only" id="bList" type="button">👤 학생 명단</button>
+  <button class="hb" id="bSound" type="button">🔊 소리 ON</button>
+  <button class="hb teacher-only" id="bHelp" type="button">❓ 사용법</button>
+  <button class="hb green teacher-only" type="button" onclick="print()">🖨 인쇄 / PDF</button>
+  <button class="hb" id="bKids" type="button">🎓 아이들 화면 모드</button>
+</header>
+<main>
+  <section class="panel teacher-only" id="setPanel">
+    <div class="grid3">
+      <div class="box">
+        <h3>🔶 교실 분단 배열 <span class="pill" id="pTotal">총 32석 (6열)</span></h3>
+        <div style="font-size:13px;font-weight:800;margin-bottom:4px">창가쪽부터 열별 책상수:</div>
+        <div class="cols" id="cols"></div>
+        <p class="hint">칠판/교탁 쪽으로 앞줄을 밀착 배치하고, 6석 줄(2·5열)은 맨 뒤에 위치합니다.</p>
+        <div class="stat"><span>총 책상: <b id="sDesk">32</b>개</span><span>등록 학생: <b id="sStu" style="color:#6a4cff">32</b>명</span><span class="saved">체험판: 저장 안 됨</span></div>
+      </div>
+      <div class="box">
+        <h3>🪄 집중 무리 및 특성 설정 <span class="pill">맞춤 설정</span></h3>
+        <label class="chk"><input type="checkbox" id="oGroup" checked> ⚡ 동일 무리 8방향 자동 분산 (인접 방지)</label>
+        <label class="chk"><input type="checkbox" id="oWall" checked> 🧱 벽쪽 회피 (선택 학생 2~5열 안쪽 배치)</label>
+        <label class="chk"><input type="checkbox" id="oFront" checked> 🎯 앞자리 희망 학생 가운데 우선 배치</label>
+        <label class="chk"><input type="checkbox" id="oPin" checked> 📌 앞자리/지정 고정석 유지</label>
+        <div class="stat"><span style="font-weight:800">시선 방향:</span><span class="seg"><button class="on" data-v="t" type="button">선생님 시선 (교탁 아래)</button><button data-v="s" type="button">학생 시선 (교탁 위)</button></span></div>
+      </div>
+      <div class="box" style="background:#fff">
+        <button class="big" id="bNow" type="button">🎲 와르르 즉시 섞기!</button>
+        <div class="two"><button class="pink" id="bSeq" type="button">✨ 두근두근 순차공개</button><button class="blue" id="bSlot" type="button">⚡ 슬롯머신 돌림</button></div>
+        <p class="hint">💡 자리를 클릭해 고정(📌)하거나 2개를 눌러 맞바꿔요!</p>
+        <p class="hint" id="msg" style="font-weight:800;color:#d26a00"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="boardPanel">
+    <div class="board-title"><span style="font-size:22px">🏮</span><div><h2>형설지공 배치표</h2><div style="font-size:12px;color:var(--br2)">우리 반 자리 배치, 한 번에 GO!</div></div><span class="who" id="who">선생님 기준 (교탁이 아래쪽)</span></div>
+    <div id="top"></div>
+    <div class="room" id="room"></div>
+    <div id="bottom"></div>
+    <div class="legend"><span>📌 고정석</span><span>🚫 빈자리(통로)</span><span><b style="color:var(--boyt)">남</b> <b style="color:var(--girlt)">여</b> 성별 표시</span><span class="r">배치 완료 후 인쇄 또는 PDF로 간편 저장하세요 💛</span></div>
+  </section>
+  <p class="foot">영희가 만든 민수 저리가 프로그램</p>
+</main>
+
+<div class="modal" id="mList"><div class="sheet">
+  <button class="hb close" type="button" onclick="closeM('mList')">닫기</button>
+  <h3>👤 학생 명단 (가상 명단)</h3>
+  <p class="hint">무리: 같은 글자끼리는 8방향으로 붙어 앉지 않습니다. 벽 회피: 2~5열에만 앉습니다. 앞자리: 앞쪽 가운데를 먼저 줍니다.</p>
+  <table><thead><tr><th>번호</th><th>이름</th><th>성별</th><th>무리</th><th>벽 회피</th><th>앞자리</th></tr></thead><tbody id="tb"></tbody></table>
+</div></div>
+<div class="modal" id="mHelp"><div class="sheet help">
+  <button class="hb close" type="button" onclick="closeM('mHelp')">닫기</button>
+  <h3>❓ 사용법</h3>
+  <ol>
+    <li>교실 분단 배열에 창가부터 열별 책상 수를 적습니다.</li>
+    <li>학생 명단에서 무리, 벽 회피, 앞자리 희망을 표시합니다. (이 체험판은 가상 명단입니다.)</li>
+    <li>와르르 즉시 섞기, 두근두근 순차공개, 슬롯머신 돌림 가운데 하나를 누릅니다.</li>
+    <li>자리를 한 번 누르면 📌 고정, 다른 자리를 이어서 누르면 두 자리를 맞바꿉니다.</li>
+    <li>아이들 앞에서는 🎓 아이들 화면 모드를 켭니다. 설정과 표시가 모두 숨겨집니다.</li>
+  </ol>
+</div></div>
+
+<script>
+const NAMES=["강하늘","고다온","김바다","김새봄","김시우","김윤슬","나도윤","노하람","류지안","문가온","민서진","박누리","박도담","박민호","배하린","서이든","손다인","송라온","신예준","안소율","양하준","오다은","유채원","윤도현","이나래","이로운","임하율","장서윤","정이안","조아라","최한결","한별"];
+const G=["남","여","남","여","남","여","남","여","여","남","여","여","남","남","여","남","여","남","남","여","남","여","여","남","여","남","여","여","남","여","남","여"];
+let students=NAMES.map((n,i)=>({no:i+1,name:n,g:G[i],grp:"",wall:false,front:false}));
+students[13].grp="A";students[3].grp="A";students[24].grp="A";students[7].grp="B";students[20].grp="B";students[28].grp="B";
+students[5].wall=true;students[17].wall=true;students[30].wall=true;students[10].front=true;students[22].front=true;
+let cols=[5,6,5,5,6,5],seats=[],assign={},pins={},view="t",sound=true,sel=null;
+const $=id=>document.getElementById(id);
+// sound
+let ac;function beep(f=660,d=.07,t="triangle"){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function fanfare(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18,"square"),i*120))}
+function buildSeats(){seats=[];cols.forEach((n,c)=>{for(let r=0;r<n;r++)seats.push({c,r,id:c+"-"+r})});const t=cols.reduce((a,b)=>a+b,0);$("pTotal").textContent=`총 ${t}석 (${cols.length}열)`;$("sDesk").textContent=t;$("sStu").textContent=students.length}
+function drawCols(){$("cols").innerHTML=cols.map((v,i)=>`<input type="number" min="0" max="8" value="${v}" data-i="${i}" aria-label="${i+1}열 책상 수">`).join('<b>-</b>');
+  $("cols").querySelectorAll("input").forEach(inp=>inp.onchange=()=>{cols[+inp.dataset.i]=Math.max(0,Math.min(8,+inp.value||0));pins={};buildSeats();shuffleNow(true)})}
+function adj(a,b){return Math.abs(a.c-b.c)<=1&&Math.abs(a.r-b.r)<=1}
+function solve(){
+  const useG=$("oGroup").checked,useW=$("oWall").checked,useF=$("oFront").checked,useP=$("oPin").checked;
+  const last=cols.length-1,maxR=Math.max(...cols);
+  for(let t=0;t<3000;t++){
+    const res={},used=new Set();
+    if(useP)for(const sid in pins){res[sid]=pins[sid];used.add(pins[sid])}
+    const free=seats.filter(s=>!(s.id in res));
+    let order=students.filter(s=>!used.has(s.no)).sort(()=>Math.random()-.5);
+    order.sort((a,b)=>((b.wall&&useW)+(b.front&&useF)+(b.grp&&useG?1:0))-((a.wall&&useW)+(a.front&&useF)+(a.grp&&useG?1:0)));
+    let ok=true,pool=[...free].sort(()=>Math.random()-.5);
+    for(const st of order){
+      let cand=pool.filter(s=>!(useW&&st.wall&&(s.c===0||s.c===last)));
+      if(useF&&st.front){const fr=cand.filter(s=>s.r===0&&s.c>0&&s.c<last);if(fr.length)cand=fr;else cand=cand.filter(s=>s.r<=1)}
+      if(useG&&st.grp)cand=cand.filter(s=>!Object.entries(res).some(([sid,no])=>{const o=students[no-1];if(o.grp!==st.grp)return false;const ss=seats.find(x=>x.id===sid);return ss&&adj(ss,s)}));
+      if(!cand.length){ok=false;break}
+      const pick=cand[0];res[pick.id]=st.no;pool=pool.filter(s=>s!==pick);
+    }
+    if(ok)return res;
+  }
+  return null;
+}
+function render(spin){
+  const room=$("room"),maxR=Math.max(...cols,0);
+  room.style.gridTemplateColumns=`repeat(${cols.length},1fr)`;
+  const rows=[...Array(maxR).keys()];const ordR=view==="t"?[...rows].reverse():rows;const ordC=view==="t"?[...cols.keys()]:[...cols.keys()].reverse();
+  let h="";
+  for(const r of ordR)for(const c of ordC){
+    const s=seats.find(x=>x.c===c&&x.r===r);
+    if(!s){h+=`<div class="seat empty"></div>`;continue}
+    const no=assign[s.id];const st=no?students[no-1]:null;
+    if(!st){h+=`<div class="seat empty" title="빈자리">🚫</div>`;continue}
+    h+=`<div class="seat ${st.g==="남"?"boy":"girl"} ${pins[s.id]?"pin":""} ${sel===s.id?"sel":""} ${spin?"spin":""}" data-id="${s.id}"><span class="no">${st.no}번 ${pins[s.id]?"📌":""}</span><span class="g">${st.g}</span><div class="nm">${st.name}</div><div class="pos"><span>${c+1}열 ${r+1}번줄${r===0?"(앞)":""}</span><span class="set">설정 ⚙</span></div></div>`;
+  }
+  room.innerHTML=h;
+  const chalk=`<div class="chalk">🧑‍🏫 칠 판 · 교 탁 (앞쪽 밀착) 🧑‍🏫</div>`,back=`<div class="back">🚪 교실 뒤편 (여분 좌석 / 사물함 방향)</div>`;
+  $("top").innerHTML=view==="t"?back:chalk;$("bottom").innerHTML=view==="t"?chalk:back;
+  $("who").textContent=view==="t"?"선생님 기준 (교탁이 아래쪽)":"학생 기준 (교탁이 위쪽)";
+  room.querySelectorAll(".seat[data-id]").forEach(el=>el.onclick=()=>tap(el.dataset.id));
+}
+function tap(id){
+  beep(880,.05);
+  if(sel&&sel!==id){const a=assign[sel];assign[sel]=assign[id];assign[id]=a;if(pins[sel])pins[sel]=assign[sel];if(pins[id])pins[id]=assign[id];sel=null;$("msg").textContent="두 자리를 맞바꿨어요!";render();return}
+  if(sel===id){sel=null;if(pins[id])delete pins[id];else pins[id]=assign[id];$("msg").textContent=pins[id]?"📌 고정석으로 정했어요.":"고정을 풀었어요.";render();return}
+  sel=id;$("msg").textContent="같은 자리를 한 번 더 누르면 고정, 다른 자리를 누르면 맞바꿔요.";render();
+}
+function shuffleNow(quiet){const r=solve();if(!r){$("msg").textContent="조건이 너무 많아 배치할 수 없어요. 조건을 줄여 보세요.";return false}assign=r;sel=null;if(!quiet){$("msg").textContent="와르르! 새 자리가 나왔어요.";fanfare()}render();return true}
+function seq(){if(!shuffleNow(true))return;const els=[...$("room").querySelectorAll(".seat[data-id]")];els.forEach(e=>e.classList.add("hide"));els.sort(()=>Math.random()-.5).forEach((e,i)=>setTimeout(()=>{e.classList.remove("hide");beep(500+i*15,.08)},250+i*160));setTimeout(()=>{fanfare();$("msg").textContent="두근두근 공개 끝!"},400+els.length*160)}
+function slot(){const res=solve();if(!res){shuffleNow();return}let n=0;const iv=setInterval(()=>{const tmp={};const shuf=students.map(s=>s.no).sort(()=>Math.random()-.5);seats.forEach((s,i)=>tmp[s.id]=shuf[i]);assign=tmp;render(true);beep(300+Math.random()*500,.04,"square");if(++n>18){clearInterval(iv);assign=res;render();fanfare();$("msg").textContent="딩딩딩! 자리가 멈췄어요."}},90)}
+function drawList(){$("tb").innerHTML=students.map((s,i)=>`<tr><td>${s.no}</td><td><input type="text" value="${s.name}" data-i="${i}" data-k="name"></td><td><select data-i="${i}" data-k="g"><option${s.g==="남"?" selected":""}>남</option><option${s.g==="여"?" selected":""}>여</option></select></td><td><select data-i="${i}" data-k="grp"><option value=""${!s.grp?" selected":""}>없음</option><option${s.grp==="A"?" selected":""}>A</option><option${s.grp==="B"?" selected":""}>B</option><option${s.grp==="C"?" selected":""}>C</option></select></td><td><input type="checkbox" data-i="${i}" data-k="wall"${s.wall?" checked":""}></td><td><input type="checkbox" data-i="${i}" data-k="front"${s.front?" checked":""}></td></tr>`).join("");
+  $("tb").querySelectorAll("input,select").forEach(el=>el.onchange=()=>{const s=students[+el.dataset.i];s[el.dataset.k]=el.type==="checkbox"?el.checked:el.value;render()})}
+function closeM(id){$(id).classList.remove("show")}
+$("bNow").onclick=()=>shuffleNow();$("bSeq").onclick=seq;$("bSlot").onclick=slot;
+$("bList").onclick=()=>{drawList();$("mList").classList.add("show")};$("bHelp").onclick=()=>$("mHelp").classList.add("show");
+$("bSet").onclick=()=>{$("setPanel").classList.toggle("hidden-p");const hid=$("setPanel").style.display==="none";$("setPanel").style.display=hid?"":"none";$("bSet").classList.toggle("on",hid)};
+$("bView").onclick=()=>{view=view==="t"?"s":"t";document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));$("bView").textContent=view==="t"?"🖥 표준 화면":"🖥 학생 시선";render()};
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));render()});
+$("bSound").onclick=()=>{sound=!sound;$("bSound").textContent=sound?"🔊 소리 ON":"🔇 소리 OFF"};
+$("bKids").onclick=()=>{document.body.classList.toggle("kids");const k=document.body.classList.contains("kids");$("bKids").textContent=k?"🎓 아이들 화면 끄기":"🎓 아이들 화면 모드";$("bKids").classList.toggle("on",k);if(k&&view==="t"){view="s";render()}};
+drawCols();buildSeats();shuffleNow(true);
+</script>
+</body>
+</html>

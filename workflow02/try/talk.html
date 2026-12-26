@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대화로 다듬기 | 교무실에서 업무 줄이기 3-4</title>
+<style>
+:root{--deep:#1f5f4a;--mint:#4fb59a;--mintbg:#e8f6f1;--apricot:#f2a477;--aprbg:#fdf0e7;--red:#c8553d;--ink:#24302c;--gray:#6b7570;--line:#d7e2dd;--hl:#fff3b0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);background:#f6faf8;line-height:1.7}
+header{background:var(--deep);color:#fff;padding:18px 20px}
+header small{opacity:.8;display:block;font-size:13px}
+header h1{margin:4px 0 0;font-size:22px}
+main{max-width:820px;margin:0 auto;padding:16px}
+.notice{background:var(--aprbg);border:2px solid var(--apricot);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:18px;margin:0 0 8px;color:var(--deep)}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:none}
+.b{max-width:92%;border-radius:14px;padding:10px 14px;font-size:15px}
+.b.me{align-self:flex-end;background:var(--deep);color:#fff;border-bottom-right-radius:4px}
+.b.ai{align-self:flex-start;background:#f3f5f4;border:1px solid var(--line);border-bottom-left-radius:4px;width:92%}
+.b.ai .who{font-size:12px;color:var(--gray);margin-bottom:4px}
+.q{margin:6px 0;padding:4px 8px;border-radius:6px}
+.q.new{background:var(--hl);animation:fl 1.2s}
+@keyframes fl{from{background:#ffe066}to{background:var(--hl)}}
+.q .h{font-size:14px;color:#7a5b00;background:#fff8d6;border-radius:6px;padding:1px 8px;display:inline-block;margin-top:2px}
+.b.ai table{border-collapse:collapse;width:100%;font-size:14px;background:#fff;margin-top:6px}
+.b.ai th,.b.ai td{border:1px solid var(--line);padding:4px 6px;text-align:left}
+.b.ai th{background:var(--mintbg)}
+.coach{align-self:center;width:100%;border-left:5px solid var(--mint);background:var(--mintbg);border-radius:8px;padding:8px 12px;font-size:14.5px}
+.coach.bad{border-color:var(--red);background:#fff4f1}
+.chips{display:flex;flex-direction:column;gap:6px}
+.chip{font-family:inherit;cursor:pointer;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;font-size:15px;color:var(--ink)}
+.chip:hover{border-color:var(--mint)}
+.chip:disabled{opacity:.4;cursor:default}
+.chip .tag{font-size:12px;border-radius:999px;padding:0 8px;margin-right:6px;background:#eef0ef}
+.chip .tag.good{background:var(--mintbg);color:var(--deep)}
+.chip .tag.bad{background:#fde3dc;color:var(--red)}
+.cnt{font-size:14px;color:var(--gray);margin:6px 0}
+button.sub{font-family:inherit;cursor:pointer;background:#fff;color:var(--deep);border:2px solid var(--deep);border-radius:10px;padding:4px 12px;font-size:14px}
+.learn table{border-collapse:collapse;width:100%;font-size:15px}
+.learn th,.learn td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.learn th{background:var(--mintbg)}
+footer{font-size:13px;color:var(--gray);text-align:center;padding:16px}
+@media (max-width:640px){header h1{font-size:19px}.b{max-width:100%}.b.ai{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <small>교무실에서 업무 줄이기 · 2부 2-4 · 직접 해 보기</small>
+  <h1>프롬프트는 명령이 아니라 대화: 한 번씩 고쳐 말해 보기</h1>
+</header>
+<main>
+  <div class="notice">이 화면은 입력한 내용을 저장하거나 보내지 않습니다. 학생과 교직원 정보를 넣지 마세요. AI 답은 미리 써 둔 예시입니다.</div>
+
+  <div class="card">
+    <h2>대화창</h2>
+    <div class="chat" id="chat"></div>
+  </div>
+
+  <div class="card">
+    <h2>다음에 뭐라고 말할까요? (하나씩 눌러 보세요)</h2>
+    <div class="chips" id="chips"></div>
+    <p class="cnt" id="cnt"></p>
+    <button class="sub" id="reset">처음부터</button>
+  </div>
+
+  <div class="card learn">
+    <h2>무엇을 알 수 있나요?</h2>
+    <table>
+      <tr><th>잘 고쳐 말하는 법</th><th>예</th></tr>
+      <tr><td><b>어디를</b> + <b>어떻게</b>를 함께</td><td>"2번을 그래프를 보고 답하는 문제로"</td></tr>
+      <tr><td>지킬 것을 붙이기</td><td>"나머지는 그대로 둬"</td></tr>
+      <tr><td>한 번에 하나씩</td><td>힌트, 표 정리를 한꺼번에 시키지 않고 차례로</td></tr>
+      <tr><td>끝나면 조건을 정리해 남기기</td><td>"지금까지 정한 조건을 다섯 줄로 정리해 줘" → 다음엔 처음부터 이 부탁 글로</td></tr>
+    </table>
+    <p style="margin:10px 0 0">"더 좋게 해 줘"는 AI에게 고를 길을 넓혀 줄 뿐입니다. 학생 글을 고쳐 줄 때처럼, 어디를 어떻게 고칠지 말합니다. 문제와 정답이 맞는지는 마지막에 교사가 확인합니다.</p>
+  </div>
+</main>
+<footer>2026년 12월 기준 · 『교무실에서 업무 줄이기』 체험 화면 견본 · 예시는 모두 가상입니다.</footer>
+
+<script>
+const FIRST=`# 역할
+너는 20년 경력의 중학교 과학 교사야.
+# 대상과 상황
+중2 과학 광합성 단원, 빛의 세기와 광합성량의 관계를 확인하려고 해.
+# 규칙
+교과서 수준으로 써. 교육과정 밖 용어는 쓰지 마.
+# 결과 형식
+객관식 5문제, 정답과 한 줄 해설.
+모르는 내용은 지어내지 말고 '확인 필요'라고 쓰세요.`;
+const GRAPH=`<svg viewBox="0 0 220 120" width="220" height="120" style="display:block;margin:4px 0"><line x1="30" y1="100" x2="210" y2="100" stroke="#333"/><line x1="30" y1="100" x2="30" y2="10" stroke="#333"/><path d="M30 100 Q 90 30 130 28 L 205 28" fill="none" stroke="#1f5f4a" stroke-width="3"/><line x1="130" y1="28" x2="130" y2="100" stroke="#c8553d" stroke-dasharray="4 3"/><text x="126" y="113" font-size="11">A</text><text x="200" y="113" font-size="10">빛의 세기</text><text x="34" y="12" font-size="10">광합성량</text></svg>`;
+let Q,hints,table,turn,used;
+function init(){
+ Q=[
+  {t:'검정말에 비추는 전등을 점점 가까이 할 때, 1분 동안 나오는 기포 수는? ① 많아진다 ② 적어진다 ③ 변화 없다 ④ 0이 된다 ⑤ 알 수 없다',a:'①',e:'빛이 세져 광합성이 활발해집니다.',h:'전등이 가까워지면 빛은 세질까요, 약해질까요?'},
+  {t:'광합성에 꼭 필요한 것은? ① 빛 ② 소리 ③ 바람 ④ 어둠 ⑤ 모래',a:'①',e:'광합성은 빛이 있어야 일어납니다.',h:'식물이 낮에 하는 일을 떠올려 보세요.'},
+  {t:'검정말이 내는 기포 속 기체의 주성분은? ① 이산화탄소 ② 질소 ③ 산소 ④ 수소 ⑤ 수증기',a:'③',e:'광합성 결과 산소가 만들어집니다.',h:'광합성으로 나오는 기체는 우리가 숨 쉴 때 필요한 기체입니다.'},
+  {t:'빛의 세기와 광합성량의 관계를 알아보는 실험에서 다르게 해야 할 조건은? ① 물의 온도 ② 검정말의 양 ③ 측정 시간 ④ 전등과의 거리 ⑤ 물의 양',a:'④',e:'확인하려는 조건만 다르게 합니다.',h:'이 실험에서 "알아보고 싶은 것"은 무엇인가요?'},
+  {t:'빛의 세기 말고 광합성량에 영향을 주는 조건은? ① 소리 크기 ② 이산화탄소 농도 ③ 화분 색 ④ 관찰자 수 ⑤ 바람 방향',a:'②',e:'이산화탄소 농도와 온도도 영향을 줍니다.',h:'광합성의 재료를 떠올려 보세요.'}
+ ];
+ hints=false;table=false;turn=0;used={};
+ document.getElementById('chat').innerHTML='';
+ addMe(FIRST.replace(/\n/g,'<br>'));
+ addAI(render([]),'첫 답');
+ coach('70% 정도 마음에 듭니다. 그런데 2번이 너무 쉽습니다. 아래에서 다음 말을 골라 보세요.');
+ drawChips();
+}
+function render(changed){
+ if(table){return `<table><tr><th>번호</th><th>정답</th><th>해설</th></tr>${Q.map((q,i)=>`<tr${changed.includes('t')?' style="background:#fff3b0"':''}><td>${i+1}</td><td>${q.a}</td><td>${q.e}</td></tr>`).join('')}</table>`+`<div style="font-size:13px;color:#6b7570;margin-top:4px">문제 본문은 앞 답과 같습니다.</div>`}
+ return Q.map((q,i)=>`<div class="q ${changed.includes(i)?'new':''}">${i+1}. ${q.t}${q.g?q.g:''}<br><span style="color:#1f5f4a">정답 ${q.a} · ${q.e}</span>${hints?`<br><span class="h">힌트: ${q.h}</span>`:''}</div>`).join('');
+}
+const chat=()=>document.getElementById('chat');
+function addMe(h){chat().insertAdjacentHTML('beforeend',`<div class="b me">${h}</div>`)}
+function addAI(h,lab){turn++;chat().insertAdjacentHTML('beforeend',`<div class="b ai"><div class="who">AI · ${lab}</div>${h}</div>`)}
+function coach(h,bad){chat().insertAdjacentHTML('beforeend',`<div class="coach ${bad?'bad':''}">${h}</div>`)}
+const ACT=[
+ {k:'vague',tag:'bad',lab:'흐릿한 말',say:'더 좋게 해 줘.',
+  run:()=>{Q.forEach(q=>q.t=q.t.replace(/^/,'✨ '));addAI(render([0,1,2,3,4])+'<div style="margin-top:6px">문제를 더 흥미롭게 다듬었어요! 이모지를 넣어 학생들이 즐겁게 풀 수 있게 했습니다. 😊</div>','고친 답');
+   coach('<b>무엇이 바뀌었나요?</b> 문제마다 꾸밈만 붙었고, 고치고 싶던 2번은 그대로입니다. "더 좋게"는 어디를 어떻게 고칠지 알려 주지 않아서 AI가 아무 쪽으로나 고칩니다.',true);
+   Q.forEach(q=>q.t=q.t.replace('✨ ',''))}},
+ {k:'q2',tag:'good',lab:'어디를 + 어떻게',say:'2번이 너무 쉬워. 그래프를 보고 답하는 문제로 바꿔 줘. 나머지는 그대로 둬.',
+  run:()=>{Q[1]={t:'그래프는 빛의 세기에 따른 광합성량입니다. 바르게 읽은 것은? ① A까지는 빛이 셀수록 광합성량이 늘어난다 ② A 뒤에도 계속 늘어난다 ③ 처음부터 줄어든다 ④ 빛과 관계없이 같다 ⑤ A에서 0이 된다',g:GRAPH,a:'①',e:'A 뒤로는 빛이 더 세져도 광합성량이 늘지 않고 일정합니다.',h:'선이 올라가는 곳과 평평해지는 곳을 나눠 보세요.'};
+   addAI(render([1]),'고친 답');coach('2번만 바뀌고 나머지는 그대로입니다. <b>"어디를"(2번) + "어떻게"(그래프 문제) + "지킬 것"(나머지는 그대로)</b>을 함께 말했기 때문입니다.')}},
+ {k:'hint',tag:'good',lab:'한 가지 더하기',say:'문제마다 느린 학습자용 힌트를 한 줄씩 붙여 줘.',
+  run:()=>{hints=true;addAI(render([0,1,2,3,4]),'고친 답');coach('힌트만 더해졌습니다. 한 번에 하나씩 말하면 바뀐 곳을 확인하기 쉽습니다.')}},
+ {k:'table',tag:'good',lab:'모양 바꾸기',say:'정답과 해설만 표로 따로 정리해 줘. 열은 번호 / 정답 / 해설.',
+  run:()=>{table=true;addAI(render(['t']),'고친 답');table=false;coach('채점용 정답표가 생겼습니다. 정답 위치도 함께 봅니다. 지금은 ① ① ③ ④ ② 입니다. 1번과 2번이 모두 ①이라 더 섞고 싶으면 "정답 위치를 골고루 섞어 줘"라고 한 번 더 말합니다.')}},
+ {k:'sum',tag:'good',lab:'남기기',say:'지금까지 정한 조건을 다섯 줄로 정리해 줘. 다음에 새 대화에서 이어 쓸 수 있게.',
+  run:()=>{addAI(`<ol style="margin:0;padding-left:20px"><li>역할: 20년 경력의 중학교 과학 교사</li><li>대상: 중2 광합성, 빛의 세기와 광합성량의 관계</li><li>규칙: 교과서 수준, 교육과정 밖 용어 금지, 나머지는 그대로 두고 고칠 곳만 고침</li><li>형식: 객관식 5문제(1문제는 그래프 해석), 문제마다 느린 학습자용 힌트 한 줄</li><li>덤: 번호 / 정답 / 해설 표를 따로</li></ol>`,'정리');
+   coach('대화로 고친 내용이 다음 부탁 글이 되었습니다. 이 다섯 줄을 노션이나 메모에 저장해 두면 다음 단원에서 처음부터 좋은 답을 받습니다(2-5 메타 프롬프트).')}}
+];
+function drawChips(){
+ document.getElementById('chips').innerHTML=ACT.map((a,i)=>`<button class="chip" data-i="${i}" ${used[a.k]?'disabled':''}><span class="tag ${a.tag}">${a.lab}</span>"${a.say}"</button>`).join('');
+ document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const a=ACT[+b.dataset.i];used[a.k]=1;addMe(a.say);a.run();drawChips();
+   chat().lastElementChild.scrollIntoView({behavior:'smooth',block:'nearest'})});
+ const n=Object.keys(used).length;
+ document.getElementById('cnt').textContent=`고쳐 말한 횟수: ${n}번`+(n>=5?' · 다섯 번이 넘으면 정리한 조건으로 새 대화를 여는 편이 빠릅니다.':'');
+}
+document.getElementById('reset').onclick=init;
+init();
+</script>
+</body>
+</html>

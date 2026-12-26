@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-3 클로바노트 체험 · 교무실에서 업무 줄이기</title>
+<style>
+:root{--deep:#1f5f4a;--mint:#4fb59a;--mintbg:#e8f6f1;--apr:#f2a477;--aprbg:#fdf0e7;--red:#c8553d;--ink:#24282b;--sub:#5d6670;--line:#dfe5e2;--cn:#00c4a7;--cnd:#0a8f7c}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:#fafbfa;line-height:1.6;padding-bottom:64px}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px}
+header.top{background:var(--deep);color:#fff;padding:22px 0 18px}
+.num{display:inline-block;background:#2f9a5b;color:#fff;font-weight:800;border-radius:10px;padding:2px 10px;margin-right:8px}
+h1{margin:6px 0 4px;font-size:26px}
+.lead{margin:0;opacity:.92}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;background:#fff;color:var(--deep)}
+.pill.class{background:#2f9a5b;color:#fff;font-size:16px;padding:6px 16px;box-shadow:0 0 0 3px #bfe6cf}
+.pill.work{background:var(--apr);color:#fff;font-size:16px;padding:6px 16px;box-shadow:0 0 0 3px #f9d6c0}
+.stars{display:inline-flex;gap:2px;vertical-align:middle}
+.star{width:18px;height:18px;position:relative;display:inline-block}
+.star:before,.star i:before{content:"★";position:absolute;left:0;top:-3px;font-size:19px;line-height:1}
+.star:before{color:#d6dbd8}
+.star i{position:absolute;left:0;top:0;height:100%;overflow:hidden;font-style:normal;width:0}
+.star i:before{color:#f0a500}
+.star.full i{width:100%}.star.half i{width:50%}
+nav.jump{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav.jump .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px 16px}
+nav.jump a{white-space:nowrap;text-decoration:none;color:var(--deep);font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;background:var(--mintbg)}
+section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0}
+h2{margin:0 0 10px;font-size:20px;color:var(--deep)}
+h3{margin:14px 0 6px;font-size:16px}
+.note{font-size:13px;color:var(--sub)}
+.go{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.go a{display:block;text-decoration:none;border-radius:14px;padding:14px;font-weight:700;border:2px solid var(--line);color:var(--ink)}
+.go a.main{background:#e0faf5;border-color:var(--cn);color:var(--cnd)}
+.go a small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+.btn{border:0;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;background:var(--deep);color:#fff;font-family:inherit;font-size:14px}
+.btn.cn{background:var(--cn)}
+.btn.ai{background:#2a6df4}
+.btn.ghost{background:#fff;color:var(--deep);border:2px solid var(--deep)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.4;cursor:default}
+.scen{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.scen button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;cursor:pointer;font-family:inherit;text-align:left;font-size:14px}
+.scen button b{display:block;font-size:15px}
+.scen button.on{border-color:var(--deep);background:var(--mintbg)}
+.tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;color:#fff;margin-right:4px}
+.tag.c{background:#2f9a5b}.tag.w{background:var(--apr)}
+.app{display:grid;grid-template-columns:260px 1fr;gap:14px}
+.phone{background:#111;color:#fff;border-radius:28px;padding:18px 14px;text-align:center;min-height:380px;display:flex;flex-direction:column;justify-content:space-between}
+.phone .lang{font-size:12px;opacity:.6}
+.phone .ttl{font-size:18px;font-weight:800;margin:4px 0}
+.wave{height:70px;display:flex;align-items:center;justify-content:center;gap:3px}
+.wave i{display:block;width:3px;background:var(--cn);border-radius:2px;height:6px;transition:height .15s}
+.timer{font-size:30px;font-weight:700;letter-spacing:1px}
+.phone .etq{font-size:11px;opacity:.6}
+.pane{border:1px solid var(--line);border-radius:14px;padding:12px;min-height:380px;max-height:560px;overflow:auto;background:#fff}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.kw span{background:#e9f0ff;color:#2a5bd7;border-radius:999px;padding:2px 10px;font-size:13px}
+.line{display:grid;grid-template-columns:34px 1fr;gap:8px;padding:6px 4px;border-radius:8px}
+.line.bm{background:#fff6d6}
+.av{width:30px;height:30px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.who{font-weight:800;font-size:14px}
+.who small{color:var(--sub);font-weight:400;margin-left:6px}
+.txt{font-size:15px}
+mark.err{background:#ffd9d2;border-bottom:2px solid var(--red);padding:0 2px}
+mark.fix{background:#d8f5e5;padding:0 2px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tools input{border:2px solid var(--line);border-radius:10px;padding:6px 8px;font-size:14px;width:120px;font-family:inherit}
+.memo{background:#f4f7f6;border-radius:10px;padding:8px 10px;font-size:14px;margin-top:8px}
+.memo div{border-left:3px solid var(--cn);padding-left:8px;margin:4px 0}
+.out{border:2px solid #2a6df4;border-radius:14px;padding:14px;margin-top:12px;background:#f6f9ff}
+.out h4{margin:0 0 6px;color:#2a6df4}
+.out .ex{font-size:12px;color:#fff;background:#2a6df4;border-radius:999px;padding:1px 8px;margin-left:6px;font-weight:400}
+.out ul{margin:4px 0 8px 18px;padding:0}
+.chk{background:var(--aprbg);border:2px solid var(--apr);border-radius:10px;padding:8px 10px;font-size:14px;margin-top:8px}
+table.plain{width:100%;border-collapse:collapse;font-size:14px}
+table.plain th,table.plain td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+table.plain th{background:var(--mintbg)}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pc div{border-radius:14px;padding:12px 14px}
+.pc .p{background:var(--mintbg)}.pc .c{background:var(--aprbg)}
+.pc ul{margin:4px 0 0 18px;padding:0}
+.warn{background:var(--aprbg);border:2px solid var(--apr);border-radius:14px;padding:12px 14px}
+.notice{position:fixed;left:0;right:0;bottom:0;background:#24282b;color:#fff;font-size:13px;text-align:center;padding:9px 12px;z-index:9}
+footer{font-size:12px;color:var(--sub);text-align:center;margin:20px 0}
+.coach{background:#fffbe6;border-left:4px solid #f0a500;padding:8px 12px;border-radius:6px;font-size:14px;margin:8px 0}
+@media (max-width:760px){.app{grid-template-columns:1fr}.phone{min-height:250px}.pc{grid-template-columns:1fr}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" style="padding-top:0;padding-bottom:0">
+  <div><span class="num">03</span><b>수업 속 AI</b></div>
+  <h1>클로바노트</h1>
+  <p class="lead">회의·수업 녹음을 글로 자동 정리. 누가 말했는지 나눠 적고, 요약과 다음 할 일까지 뽑아 줍니다.</p>
+  <div class="tags">
+    <span class="pill class">수업</span><span class="pill work">업무</span>
+    <span class="pill">난이도 <span class="stars" data-v="1.5"></span> 1.5 / 5</span>
+    <span class="pill">계단 ② 맞는 도구 쓰기</span>
+  </div>
+</div></header>
+
+<nav class="jump"><div class="wrap">
+  <a href="#go">바로 가기</a><a href="#try">녹음→정리 해 보기</a><a href="#how">사용법</a><a href="#pc">장점·단점</a><a href="#alt">비슷한 도구</a><a href="#safe">지킬 것</a>
+</div></nav>
+
+<div class="wrap">
+
+<section id="go">
+  <h2>바로 가기</h2>
+  <div class="go">
+    <a class="main" href="https://clovanote.naver.com" target="_blank" rel="noopener">클로바노트 열기 (PC) ↗<small>clovanote.naver.com · 네이버 계정으로 로그인</small></a>
+    <a href="https://apps.apple.com/kr/app/id1530010245" target="_blank" rel="noopener">아이폰·아이패드 앱 ↗<small>App Store</small></a>
+    <a href="https://play.google.com/store/search?q=%ED%81%B4%EB%A1%9C%EB%B0%94%EB%85%B8%ED%8A%B8&c=apps" target="_blank" rel="noopener">안드로이드 앱 ↗<small>Google Play에서 "클로바노트" 찾기</small></a>
+  </div>
+  <p class="note">2026년 12월 기준 개인용 무료: 한 달 300분(설정에서 데이터 수집에 동의하면 600분), AI 요약 한 달 15회, 한 번에 180분까지라고 안내하는 글이 많습니다. 공식 이용요금 쪽에서 다시 확인하세요. [확인 필요]</p>
+</section>
+
+<section id="try">
+  <h2>녹음 → 정리, 직접 해 보기</h2>
+  <p class="note">다시 그린 연습 화면입니다. 실제 녹음은 하지 않습니다. 미리 써 둔 가상 대화가 녹음되는 것처럼 나타납니다. 이름은 모두 가상입니다.</p>
+  <div class="scen" id="scen">
+    <button data-s="debate" class="on"><span class="tag c">수업</span><b>중2 토론 수업 · 모둠 대화</b>"선택 급식을 늘리면 잔반이 줄어든다"</button>
+    <button data-s="meeting"><span class="tag w">업무</span><b>2학년 협의회 · 교무 회의</b>현장체험학습 준비 회의</button>
+  </div>
+  <div class="app">
+    <div class="phone">
+      <div><div class="lang">한국어 인식 중</div><div class="ttl" id="pTitle"></div></div>
+      <div class="wave" id="wave"></div>
+      <div class="timer" id="timer">00:00</div>
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+        <button class="btn cn" id="rec">● 녹음 시작</button>
+        <button class="btn ghost" id="bm" disabled style="background:transparent;color:#7ee6d4;border-color:#7ee6d4">🔖 북마크</button>
+      </div>
+      <div class="etq">녹음을 할 때는 참여한 사람에게 먼저 알리고 동의를 받으세요.</div>
+    </div>
+    <div class="pane" id="pane"></div>
+  </div>
+  <div class="tools" id="tools" style="display:none">
+    <button class="btn ghost" id="rename">화자 이름 바꾸기</button>
+    <input id="fFind" placeholder="찾을 말"><input id="fRep" placeholder="바꿀 말"><button class="btn ghost" id="replace">찾아 바꾸기</button>
+    <button class="btn ai" id="sum">AI 요약 <small id="cnt"></small></button>
+    <button class="btn" id="form"></button>
+  </div>
+  <div id="coach"></div>
+  <div id="result"></div>
+</section>
+
+<section id="how">
+  <h2>사용법: 녹음에서 회의록·토론 정리까지 6단계</h2>
+  <table class="plain">
+    <tr><th>단계</th><th>이렇게 합니다</th><th>예:</th></tr>
+    <tr><td>① 알리기</td><td>녹음한다는 것과 쓰임, 지울 때를 먼저 말합니다</td><td>"정리용으로 녹음하고 회의록이 나오면 지웁니다"</td></tr>
+    <tr><td>② 녹음하기</td><td>휴대전화 앱에서 녹음하기를 누르고 가운데에 둡니다. 이미 녹음한 파일은 PC에서 올립니다</td><td>모둠 책상 가운데, 회의 탁자 가운데</td></tr>
+    <tr><td>③ 북마크·메모</td><td>중요한 말이 나오면 북마크, 떠오른 생각은 메모로 남깁니다</td><td>"결정: 버스 5대"에 북마크</td></tr>
+    <tr><td>④ 고치기</td><td>화자 이름을 바꾸고, 잘못 들은 낱말을 찾아 바꿉니다</td><td>화자 1 → 찬성 1, "잔밥" → "잔반"</td></tr>
+    <tr><td>⑤ AI 요약</td><td>요약·주요 주제·다음 할 일을 뽑습니다</td><td>결정 사항 3개, 할 일 4개</td></tr>
+    <tr><td>⑥ 옮기기</td><td>학교 회의록 양식이나 토론 정리표에 옮기고 교사가 확인합니다</td><td>담당·기한이 빠진 곳은 "확인 필요"</td></tr>
+  </table>
+  <h3>주요 기능</h3>
+  <table class="plain">
+    <tr><th>기능</th><th>하는 일</th><th>학교에서</th></tr>
+    <tr><td>녹음·파일 올리기</td><td>바로 녹음하거나, 녹음 파일(m4a, mp3, wav 등)을 올림</td><td>휴대전화로 녹음, PC로 정리</td></tr>
+    <tr><td>참석자 구분</td><td>목소리별로 나눠 적음. 이름은 직접 바꿈</td><td>찬성 1·반대 1, 교사 A·B</td></tr>
+    <tr><td>북마크·메모</td><td>녹음 중 중요한 곳 표시, 시간과 함께 메모</td><td>결정된 순간, 좋은 발언</td></tr>
+    <tr><td>찾기·바꾸기</td><td>잘못 들은 낱말을 한꺼번에 고침</td><td>학교 용어, 교과 용어</td></tr>
+    <tr><td>AI 요약</td><td>요약, 주요 주제, 다음 할 일</td><td>회의록 초안, 토론 쟁점</td></tr>
+    <tr><td>공유·내려받기</td><td>링크로 나누거나 파일로 내려받음</td><td>회의 참석자 확인용</td></tr>
+  </table>
+</section>
+
+<section id="pc">
+  <h2>장점과 단점</h2>
+  <div class="pc">
+    <div class="p"><b>장점</b><ul>
+      <li>한국어 인식이 좋고, 네이버 계정이면 바로 씀</li>
+      <li>누가 말했는지 나눠 적어 회의록·토론 정리가 쉬움</li>
+      <li>북마크·메모로 중요한 곳을 녹음 중에 표시</li>
+      <li>개인용 무료 시간이 넉넉한 편 (월 300분, 동의 시 600분)</li>
+      <li>휴대전화로 녹음하고 PC에서 고치기 편함</li>
+    </ul></div>
+    <div class="c"><b>단점</b><ul>
+      <li>여러 명이 겹쳐 말하면 화자 구분이 섞임</li>
+      <li>교과·학교 용어, 이름을 자주 잘못 들음</li>
+      <li>AI 요약 횟수에 한도가 있음 (월 15회 안팎)</li>
+      <li>학생 목소리는 개인정보. 동의·보관·삭제를 챙겨야 함</li>
+      <li>교실 소음이 크면 인식률이 크게 떨어짐</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="alt">
+  <h2>비슷한 도구</h2>
+  <table class="plain">
+    <tr><th>도구</th><th>특징</th><th>이럴 때</th></tr>
+    <tr><td>다글로</td><td>한국어 받아쓰기·요약, 영상 자막</td><td>강의 영상 자막까지 필요할 때</td></tr>
+    <tr><td>티로</td><td>실시간 받아쓰기</td><td>말하는 동안 글을 바로 보고 싶을 때</td></tr>
+    <tr><td>휴대전화 기본 녹음 앱</td><td>갤럭시 음성 녹음(Galaxy AI 전사·요약), 아이폰 메모 앱 녹음 전사 등 기기에 따라 다름</td><td>앱을 더 깔기 어려울 때 [기기별 한국어 지원 확인 필요]</td></tr>
+    <tr><td>화상회의 메모 기능</td><td>구글 미트 "메모 작성", 팀즈 코파일럿 등</td><td>원격 회의를 학교 계정으로 할 때 [학교 계정 지원 확인 필요]</td></tr>
+    <tr><td>노트북LM</td><td>녹음 파일을 자료로 올려 질문·정리</td><td>녹음과 관련 문서를 함께 묻고 싶을 때</td></tr>
+  </table>
+  <p class="note">요금·무료 한도는 자주 바뀝니다. 2026년 12월 기준이며, 쓰기 전에 각 서비스 안내를 다시 봅니다.</p>
+</section>
+
+<section id="safe">
+  <h2>지킬 것</h2>
+  <div class="warn">
+    <b>녹음하지 않는 자리</b>: 학교폭력·아동학대·성 사안, 학생·학부모 상담, 인사·징계 회의. AI를 쓰지 않습니다.<br>
+    <b>학생 목소리는 개인정보입니다</b>: 학교 지침과 동의 절차를 먼저 확인하고, 학생 이름 대신 "찬성 1"처럼 바꿔 적습니다. 정리가 끝나면 녹음 파일을 지웁니다.<br>
+    <b>데이터 수집 동의</b>: 무료 시간을 늘리는 "데이터 수집 동의"는 학생 녹음에는 켜지 않습니다.<br>
+    <b>판단은 교사</b>: 토론 정리는 수업 돌아보기 자료입니다. 수행평가 점수를 AI 요약으로 매기지 않습니다.
+  </div>
+</section>
+
+<footer>2026년 12월 기준 · 『교무실에서 업무 줄이기』 체험 화면 견본 · 예시는 모두 가상입니다. 화면은 다시 그린 그림이며 클로바노트의 실제 화면과 다를 수 있습니다.</footer>
+</div>
+<div class="notice">이 화면은 입력한 내용을 저장하거나 보내지 않습니다. 학생과 교직원 정보를 넣지 마세요.</div>
+
+<script>
+document.querySelectorAll('.stars').forEach(el=>{const v=parseFloat(el.dataset.v);let h='';for(let i=1;i<=5;i++){const c=v>=i?'full':(v>=i-.5?'half':'');h+='<span class="star '+c+'"><i></i></span>'}el.innerHTML=h});
+const COLORS=['#e5533d','#2fa8e0','#7a5ae0','#2f9a5b','#f0a500'];
+const S={
+ debate:{title:'2모둠 토론 · 선택 급식',kw:['선택 급식','잔반','영양 균형','급식 만족도','준비 시간','설문'],
+  speakers:['화자 1','화자 2','화자 3','화자 4'],names:['찬성 1','찬성 2','반대 1','반대 2'],
+  lines:[[0,'00:05','저희는 선택 급식을 늘리면 <mark class="err">잔밥</mark>이 줄어든다고 생각합니다. 먹고 싶은 걸 고르면 덜 남기니까요.'],
+   [2,'00:18','그런데 좋아하는 것만 고르면 영양 균형이 깨질 수 있지 않나요?'],
+   [1,'00:27','그래서 반찬 두 가지 중 하나를 고르는 방식이면 영양은 지킬 수 있다고 봐요.'],
+   [3,'00:39','급식실에서 두 가지를 만들면 준비 시간이 더 걸려서 조리하시는 분들이 힘들어요.'],
+   [0,'00:51','우리 학교 설문에서 남긴 이유 1위가 "맛이 없어서"였다는 자료가 있어요.'],
+   [2,'01:04','그 설문은 몇 명한테 했는지 먼저 봐야 할 것 같아요.'],
+   [1,'01:12','<mark class="err">선택 금식</mark>을 한 학교 기사를 찾아서 다음 시간에 가져올게요.']],
+  bad:[['잔밥','잔반'],['선택 금식','선택 급식']],
+  sumBtn:'토론 정리표로',
+  summary:`<h4>AI 요약<span class="ex">예시 결과</span></h4><b>요약</b><ul><li>찬성: 고르면 덜 남긴다. 두 가지 중 하나를 고르면 영양도 지킬 수 있다.</li><li>반대: 영양 균형이 깨질 수 있다. 조리 준비 시간이 늘어난다.</li></ul><b>주요 주제</b><ul><li>선택 급식과 잔반 · 영양 균형 · 급식실 준비 시간 · 설문 자료의 믿을 만함</li></ul><b>다음 할 일</b><ul><li>찬성 2: 선택 급식을 한 학교 기사 찾아오기</li><li>반대 1: 설문 대상 수 확인하기</li></ul>`,
+  form:`<h4>토론 정리표<span class="ex">교사가 확인할 초안</span></h4><table class="plain"><tr><th>쟁점</th><th>찬성 근거</th><th>반대 근거</th><th>더 필요한 자료</th></tr><tr><td>잔반이 줄어드나</td><td>골라 먹으면 덜 남김 (찬성 1)</td><td>좋아하는 것만 고르면 남는 것이 생김 [확인 필요: 발언에 없음]</td><td>선택 급식 학교의 잔반 자료</td></tr><tr><td>영양 균형</td><td>두 가지 중 하나 고르기 (찬성 2)</td><td>편식 우려 (반대 1)</td><td>영양사 선생님 의견</td></tr><tr><td>운영 부담</td><td>—</td><td>조리 준비 시간 증가 (반대 2)</td><td>급식실 인력 자료</td></tr></table><div class="chk">교사 확인: 반대 쪽 "남는 것이 생김"은 실제 발언에 없습니다. AI가 채워 넣은 칸은 지우거나 "확인 필요"로 둡니다. 정리표는 다음 시간 반박 준비에 쓰고, 점수는 교사가 기준표로 매깁니다.</div>`},
+ meeting:{title:'2학년 협의회 · 현장체험학습',kw:['현장체험학습','버스','사전 답사','안전 교육','가정통신문','인솔'],
+  speakers:['화자 1','화자 2','화자 3'],names:['학년부장','담임 A','담임 B'],
+  lines:[[0,'00:04','오늘은 10월 현장체험학습 준비만 정하겠습니다. 버스는 다섯 대로 하죠.'],
+   [1,'00:15','사전 답사는 다음 주 수요일 오후에 제가 다녀오겠습니다.'],
+   [2,'00:26','안전 교육 자료는 작년 것을 고쳐서 제가 만들게요.'],
+   [0,'00:37','가정통신문은 답사 다녀온 뒤에 보내는 게 좋겠습니다.'],
+   [1,'00:48','<mark class="err">인설</mark> 교사는 반마다 두 명씩이면 될까요?'],
+   [0,'00:58','네, 반마다 두 명. 명단은 금요일까지 주세요.']],
+  bad:[['인설','인솔']],
+  sumBtn:'회의록 틀로',
+  summary:`<h4>AI 요약<span class="ex">예시 결과</span></h4><b>요약</b><ul><li>10월 현장체험학습 준비 회의. 버스 5대, 반마다 인솔 교사 2명으로 정함.</li></ul><b>주요 주제</b><ul><li>버스 · 사전 답사 · 안전 교육 · 가정통신문 · 인솔</li></ul><b>다음 할 일</b><ul><li>담임 A: 사전 답사 (다음 주 수요일 오후)</li><li>담임 B: 안전 교육 자료 고치기</li><li>각 반: 인솔 교사 명단 (금요일까지)</li><li>가정통신문 발송 (답사 뒤)</li></ul>`,
+  form:`<h4>회의록<span class="ex">교사가 확인할 초안</span></h4><table class="plain"><tr><th style="width:22%">회의명</th><td>2학년 협의회 (현장체험학습 준비)</td></tr><tr><th>일시·장소</th><td>[확인 필요]</td></tr><tr><th>참석</th><td>학년부장, 담임 A, 담임 B (가상)</td></tr><tr><th>결정 사항</th><td>1. 버스 5대<br>2. 인솔 교사 반마다 2명<br>3. 가정통신문은 사전 답사 뒤 발송</td></tr><tr><th>할 일 (담당 · 기한)</th><td>사전 답사 (담임 A · 다음 주 수) / 안전 교육 자료 (담임 B · [확인 필요]) / 인솔 명단 (각 반 · 금) / 가정통신문 (담당 [확인 필요] · 답사 뒤)</td></tr></table><div class="chk">교사 확인: 일시·장소와 안전 교육 자료 기한, 가정통신문 담당은 회의에서 말하지 않았습니다. 지어내지 않고 "확인 필요"로 남긴 칸을 채운 뒤 결재에 올립니다. "다음 주 수요일"은 실제 날짜로 바꿉니다.</div>`}};
+let cur='debate',T=null,sec=0,shown=0,bms=new Set(),renamed=false,left=15,memos=[];
+const wave=document.getElementById('wave');wave.innerHTML='<i></i>'.repeat(34);
+function sToSec(s){const [m,x]=s.split(':').map(Number);return m*60+x}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function reset(){clearInterval(T);T=null;sec=0;shown=0;bms=new Set();renamed=false;memos=[];
+ const d=S[cur];document.getElementById('pTitle').textContent=d.title;document.getElementById('timer').textContent='00:00';
+ document.getElementById('rec').textContent='● 녹음 시작';document.getElementById('rec').disabled=false;document.getElementById('bm').disabled=true;
+ document.getElementById('tools').style.display='none';document.getElementById('result').innerHTML='';
+ document.getElementById('coach').innerHTML='';document.getElementById('form').textContent=d.sumBtn;document.getElementById('cnt').textContent='(남은 횟수 '+left+')';
+ renderPane()}
+function nm(i){return renamed?S[cur].names[i]:S[cur].speakers[i]}
+function renderPane(){const d=S[cur];const p=document.getElementById('pane');
+ if(!shown&&!T){p.innerHTML='<p class="note" style="text-align:center;margin-top:120px">왼쪽에서 <b>녹음 시작</b>을 누르세요.<br>대화가 글로 바뀌어 여기에 쌓입니다.</p>';return}
+ const done=!T&&shown===d.lines.length;
+ p.innerHTML=(done?`<div class="kw">${d.kw.map(k=>`<span>${k}</span>`).join('')}</div>`:'')+`<b>음성 기록</b>`+
+  d.lines.slice(0,shown).map((l,i)=>`<div class="line${bms.has(i)?' bm':''}"><div class="av" style="background:${COLORS[l[0]]}">${nm(l[0])[0]}</div><div><div class="who">${nm(l[0])}<small>${l[1]}${bms.has(i)?' · 🔖':''}</small></div><div class="txt">${l[2]}</div></div></div>`).join('')+
+  (memos.length?`<div class="memo"><b>메모</b>${memos.map(m=>`<div>${m}</div>`).join('')}</div>`:'')}
+document.getElementById('rec').onclick=()=>{const d=S[cur];
+ if(T){stop();return}
+ document.getElementById('rec').textContent='■ 종료';document.getElementById('bm').disabled=false;
+ T=setInterval(()=>{sec+=3;document.getElementById('timer').textContent=fmt(sec);
+  wave.querySelectorAll('i').forEach(i=>i.style.height=(6+Math.random()*58)+'px');
+  while(shown<d.lines.length&&sToSec(d.lines[shown][1])<=sec){shown++}
+  renderPane();if(shown===d.lines.length&&sec>sToSec(d.lines[d.lines.length-1][1])+6)stop()},300)};
+function stop(){clearInterval(T);T=null;wave.querySelectorAll('i').forEach(i=>i.style.height='6px');
+ const d=S[cur];shown=d.lines.length;document.getElementById('rec').textContent='녹음 끝';document.getElementById('rec').disabled=true;document.getElementById('bm').disabled=true;
+ if(!memos.length)memos.push(cur==='debate'?'01:04 설문 대상 수 — 다음 시간 첫 질문으로':'00:58 인솔 명단 기한 금요일');
+ renderPane();document.getElementById('tools').style.display='flex';
+ document.getElementById('coach').innerHTML=`<div class="coach">빨간 표시는 잘못 들은 낱말입니다 (${d.bad.map(b=>`"${b[0]}"→"${b[1]}"`).join(', ')}). 아래 <b>찾아 바꾸기</b>로 고치고, <b>화자 이름 바꾸기</b>로 "화자 1"을 역할 이름으로 바꿔 보세요.</div>`;
+ document.getElementById('fFind').value=d.bad[0][0];document.getElementById('fRep').value=d.bad[0][1]}
+document.getElementById('bm').onclick=()=>{if(shown)bms.add(shown-1);renderPane()};
+document.getElementById('rename').onclick=()=>{renamed=!renamed;renderPane()};
+document.getElementById('replace').onclick=()=>{const f=document.getElementById('fFind').value.trim(),r=document.getElementById('fRep').value.trim();if(!f)return;let n=0;
+ S[cur].lines.forEach(l=>{const re=new RegExp('<mark class="err">'+f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'</mark>','g');if(re.test(l[2])){n++;l[2]=l[2].replace(re,'<mark class="fix">'+r.replace(/</g,'&lt;')+'</mark>')}});
+ renderPane();const nb=S[cur].bad.find(b=>S[cur].lines.some(l=>l[2].includes('err">'+b[0])));
+ if(nb){document.getElementById('fFind').value=nb[0];document.getElementById('fRep').value=nb[1]}else{document.getElementById('fFind').value='';document.getElementById('fRep').value=''}
+ document.getElementById('coach').innerHTML=`<div class="coach">${n?n+'곳을 고쳤습니다.':'찾는 낱말이 없습니다.'} ${nb?'아직 고칠 낱말이 남았습니다.':'잘못 들은 낱말을 모두 고쳤습니다. 이제 AI 요약을 눌러 보세요.'}</div>`};
+document.getElementById('sum').onclick=()=>{if(left>0)left--;document.getElementById('cnt').textContent='(남은 횟수 '+left+')';document.getElementById('result').innerHTML=`<div class="out">${S[cur].summary}</div>`};
+document.getElementById('form').onclick=()=>{document.getElementById('result').innerHTML=`<div class="out">${S[cur].form}</div>`};
+const ORIG=JSON.parse(JSON.stringify(S));
+document.querySelectorAll('#scen button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#scen button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cur=b.dataset.s;S[cur].lines=JSON.parse(JSON.stringify(ORIG[cur].lines));reset()});
+reset();
+</script>
+</body>
+</html>

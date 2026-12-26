@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다음 말 맞히기 | 교무실에서 업무 줄이기 1-1</title>
+<style>
+:root{--deep:#1f5f4a;--mint:#4fb59a;--mintbg:#e8f6f1;--apricot:#f2a477;--aprbg:#fdf0e7;--ink:#24302c;--gray:#6b7570;--line:#d7e2dd}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);background:#f6faf8;line-height:1.6}
+header{background:var(--deep);color:#fff;padding:18px 20px}
+header small{opacity:.8;display:block;font-size:13px}
+header h1{margin:4px 0 0;font-size:22px}
+main{max-width:720px;margin:0 auto;padding:16px}
+.notice{background:var(--aprbg);border:2px solid var(--apricot);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.step{display:inline-block;background:var(--mintbg);color:var(--deep);font-weight:700;border-radius:999px;padding:2px 12px;font-size:13px}
+.sentence{font-size:20px;margin:12px 0;min-height:64px;padding:12px;border-radius:10px;background:#f2f7f5}
+.sentence .pick{background:var(--mint);color:#fff;border-radius:6px;padding:0 6px;margin-left:4px}
+.blank{display:inline-block;min-width:64px;border-bottom:3px dashed var(--mint);margin-left:4px}
+.choices{display:grid;gap:8px}
+.choice{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-size:17px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-family:inherit;color:inherit;position:relative;overflow:hidden}
+.choice:hover{border-color:var(--mint)}
+.choice .bar{position:absolute;left:0;top:0;bottom:0;background:var(--mintbg);width:0;transition:width .7s ease;z-index:0}
+.choice span{position:relative;z-index:1}
+.choice .pct{margin-left:auto;font-weight:700;color:var(--deep);opacity:0;transition:opacity .4s}
+.revealed .choice{cursor:default}
+.revealed .choice .pct{opacity:1}
+.choice.top{border-color:var(--deep)}
+.choice.mine{outline:3px solid var(--apricot)}
+.feedback{margin-top:12px;font-size:15px;min-height:24px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button.main{background:var(--deep);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:16px;font-family:inherit;cursor:pointer}
+button.sub{background:#fff;color:var(--deep);border:2px solid var(--deep);border-radius:10px;padding:8px 14px;font-size:15px;font-family:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.mode{display:flex;gap:6px;margin:8px 0}
+.mode button{flex:1;padding:8px;border-radius:8px;border:2px solid var(--line);background:#fff;font-family:inherit;font-size:14px;cursor:pointer}
+.mode button.on{border-color:var(--deep);background:var(--mintbg);font-weight:700}
+.learn h2{font-size:18px;margin:0 0 8px;color:var(--deep)}
+.learn ul{padding-left:20px;margin:6px 0}
+.score{font-weight:700;color:var(--deep)}
+footer{font-size:13px;color:var(--gray);text-align:center;padding:16px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <small>교무실에서 업무 줄이기 · 1부 1-1 · 직접 해 보기</small>
+  <h1>다음 말 맞히기</h1>
+</header>
+<main>
+  <div class="notice">이 화면은 입력한 내용을 저장하거나 보내지 않습니다. 학생과 교직원 정보를 넣지 마세요.</div>
+
+  <div class="card">
+    <p style="margin:0">AI(LLM)는 글을 쓸 때 <b>앞의 말을 보고 다음에 올 말을 하나씩 고릅니다.</b> 문장 앞부분을 보고, 다음에 올 말을 골라 보세요. 고르면 AI가 붙였을 법한 확률이 나옵니다.</p>
+    <div class="mode" role="group" aria-label="고르는 방식">
+      <button id="mSafe" class="on" type="button">늘 가장 높은 말 (정확한 글)</button>
+      <button id="mFree" type="button">가끔 낮은 말도 (새로운 글)</button>
+    </div>
+  </div>
+
+  <div class="card" id="game">
+    <span class="step" id="stepLabel">문장 1 / 3 · 1번째 말</span>
+    <div class="sentence" id="sentence"></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="btns">
+      <button class="main" id="next" type="button" disabled>다음 말로</button>
+      <button class="sub" id="ai" type="button">AI라면? (자동으로 잇기)</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="done">
+    <h2 style="margin:0 0 6px;color:var(--deep)">다 했습니다</h2>
+    <p>AI와 같은 말을 고른 횟수: <span class="score" id="score"></span></p>
+    <p>사람도 앞말을 보면 다음 말을 꽤 맞힙니다. AI는 이 일을 아주 많은 글로 익혀서, 아주 빠르게 합니다.</p>
+    <button class="main" id="again" type="button">처음부터 다시</button>
+  </div>
+
+  <div class="card learn">
+    <h2>이 체험으로 알 수 있는 것</h2>
+    <ul>
+      <li><b>LLM</b>은 많은 글을 읽고 "다음에 올 말"을 고르는 프로그램입니다.</li>
+      <li>그래서 글이 <b>매끄럽습니다.</b> 하지만 매끄러운 것과 맞는 것은 다릅니다.</li>
+      <li>날짜·숫자·학교 규칙처럼 <b>정답이 하나인 말</b>도 그럴듯한 말로 채울 수 있습니다. 이것이 할루시네이션입니다(1-2에서 이어집니다).</li>
+      <li>"가끔 낮은 말도"를 눌러 보면, 같은 질문에도 답이 매번 조금씩 달라지는 까닭을 볼 수 있습니다.</li>
+    </ul>
+    <p style="font-size:14px;color:var(--gray);margin:6px 0 0">* 화면의 확률은 이해를 돕기 위해 만든 예시 값입니다. 실제 AI는 말을 더 잘게 나눈 조각(토큰) 단위로 고릅니다.</p>
+  </div>
+</main>
+<footer>2026년 12월 기준 · 『교무실에서 업무 줄이기』 체험 화면 견본 · 예시는 모두 가상입니다.</footer>
+
+<script>
+const ROUNDS = [
+  { start: "다음 주 학부모 상담 주간을", steps: [
+    {opts:[["안내합니다",58],["운영합니다",24],["알려 드립니다",14],["취소합니다",4]]},
+    {opts:[["상담은",46],["신청은",33],["올해는",15],["점심은",6]]},
+    {opts:[["대면 또는 전화로",52],["10분씩",27],["교실에서",17],["노래로",4]]}
+  ]},
+  { start: "회의 결과를 정리하면", steps: [
+    {opts:[["다음과",61],["크게",22],["아래와",13],["어제와",4]]},
+    {opts:[["같습니다.",82],["같이",11],["비슷합니다.",5],["다릅니다.",2]]},
+    {opts:[["첫째,",57],["1.",28],["먼저",12],["끝으로",3]]}
+  ]},
+  { start: "현장체험학습 날짜는", steps: [
+    {opts:[["4월",31],["5월",29],["10월",26],["작년과",14]]},
+    {opts:[["16일",22],["15일",21],["17일",20],["둘째 주",37]]},
+    {opts:[["입니다.",64],["로 정했습니다.",23],["예정입니다.",11],["쯤입니다.",2]]}
+  ], lesson:"날짜는 확률이 고르게 나뉩니다. AI는 이럴 때도 하나를 골라 <b>자신 있게</b> 씁니다. 그래서 날짜·숫자는 반드시 원문에서 다시 봅니다." }
+];
+let r=0,s=0,built=[],score=0,total=0,mode="safe",answered=false;
+const $=id=>document.getElementById(id);
+function pickAI(opts){
+  if(mode==="safe") return opts.reduce((a,b)=>b[1]>a[1]?b:a);
+  let x=Math.random()*100;for(const o of opts){x-=o[1];if(x<=0)return o}return opts[0];
+}
+function render(){
+  const R=ROUNDS[r];answered=false;
+  $("stepLabel").textContent=`문장 ${r+1} / ${ROUNDS.length} · ${s+1}번째 말`;
+  $("sentence").innerHTML=R.start+built.map(w=>` <span class="pick">${w}</span>`).join("")+' <span class="blank"></span>';
+  const box=$("choices");box.className="choices";box.innerHTML="";
+  const opts=[...R.steps[s].opts].sort(()=>Math.random()-.5);
+  opts.forEach(o=>{
+    const b=document.createElement("button");b.type="button";b.className="choice";
+    b.innerHTML=`<div class="bar"></div><span>${o[0]}</span><span class="pct">${o[1]}%</span>`;
+    b.dataset.w=o[0];b.dataset.p=o[1];
+    b.onclick=()=>choose(o,b);box.appendChild(b);
+  });
+  $("feedback").innerHTML="";$("next").disabled=true;$("ai").disabled=false;
+}
+function choose(o,btn){
+  if(answered)return;answered=true;total++;
+  const opts=ROUNDS[r].steps[s].opts;
+  const ai=pickAI(opts);
+  $("choices").classList.add("revealed");
+  document.querySelectorAll(".choice").forEach(b=>{
+    b.querySelector(".bar").style.width=b.dataset.p+"%";
+    if(b.dataset.w===ai[0])b.classList.add("top");
+  });
+  if(btn)btn.classList.add("mine");
+  let msg;
+  if(btn&&o[0]===ai[0]){score++;msg=`AI도 <b>"${ai[0]}"</b>를 골랐습니다.`}
+  else if(btn){msg=`나는 "${o[0]}", AI는 <b>"${ai[0]}"</b>를 골랐습니다.`}
+  else{msg=`AI는 <b>"${ai[0]}"</b>를 골랐습니다.`}
+  if(mode==="free"&&ai!==opts.reduce((a,b)=>b[1]>a[1]?b:a))msg+=" (이번엔 가장 높은 말이 아닌 말을 골랐습니다.)";
+  if(s===ROUNDS[r].steps.length-1&&ROUNDS[r].lesson)msg+=`<br><br>${ROUNDS[r].lesson}`;
+  $("feedback").innerHTML=msg;built.push(ai[0]);
+  $("next").disabled=false;$("ai").disabled=true;
+  $("sentence").innerHTML=ROUNDS[r].start+built.map(w=>` <span class="pick">${w}</span>`).join("");
+}
+$("ai").onclick=()=>{if(!answered){total--;choose(null,null)}};
+$("next").onclick=()=>{
+  s++;
+  if(s>=ROUNDS[r].steps.length){r++;s=0;built=[];}
+  if(r>=ROUNDS.length){$("game").classList.add("hidden");$("done").classList.remove("hidden");$("score").textContent=`${score} / ${total}`;return}
+  render();
+};
+$("again").onclick=()=>{r=0;s=0;built=[];score=0;total=0;$("game").classList.remove("hidden");$("done").classList.add("hidden");render()};
+$("mSafe").onclick=()=>{mode="safe";$("mSafe").classList.add("on");$("mFree").classList.remove("on")};
+$("mFree").onclick=()=>{mode="free";$("mFree").classList.add("on");$("mSafe").classList.remove("on")};
+render();
+</script>
+</body>
+</html>
