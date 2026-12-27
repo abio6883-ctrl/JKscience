@@ -152,6 +152,7 @@ function fill(t){return t.replace(RX,function(m,k,o){var v=(val[k]||'').trim();r
 function sb(){$('sout').textContent=fill(D.s[cur][5])+($('off').checked?'\n'+D.off:'')}
 function pick(i,first){cur=i;var s=D.s[i];document.querySelectorAll('[data-t]').forEach(function(x){x.setAttribute('aria-pressed',+x.dataset.t===i)});
  $('sname').textContent=s[1]+' '+s[0];$('sinfo').textContent='';[['이렇게 보입니다: ',s[3]],['이럴 때 좋습니다: ',s[4]],['붙일 자료: ',s[2]]].forEach(function(a){var p=document.createElement('p'),b=document.createElement('strong');b.textContent=a[0];p.append(b,a[1]);$('sinfo').append(p)});
+ var L=document.createElement('a');L.href=['style-baseball','style-steps','style-board','style-yellow','style-clay'][i]+'.html';L.textContent='이 스타일로 만든 발표, 처음부터 끝까지 체험하기';L.style.cssText='display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:#0b5d4a';$('sinfo').append(L);
  var f=$('sf');f.textContent='';s[5].replace(RX,function(m,k,o){var l=document.createElement('label'),n=document.createElement('input');l.textContent=k+(o==='○분'?' (분)':'');if(o==='○분')n.inputMode='numeric';n.value=val[k]||'';n.placeholder=o==='○분'?'10':'○○○';n.oninput=function(){val[k]=n.value;sb()};l.append(n);f.append(l)});sb();if(!first)sd().go(i)}
 document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){pick(+b.dataset.t)}});$('off').onchange=sb;pick(0,true);
 })();
