@@ -479,3 +479,12 @@ details.how{background:#FFF8D6;border-radius:12px;padding:0 14px;margin:0 0 16px
 .box[hidden],.toast[hidden]{display:none}
 @media screen and (max-width:640px){.go4,.alt{grid-template-columns:minmax(0,1fr)}}
 .unit{scroll-margin-top:90px}.uh .tg b,.tg b,.tags b{white-space:nowrap;flex:none}
+.try::after{content:"여기를 누르면 화면이 열립니다";display:block;clear:both;font-size:.82em;font-weight:600;margin-top:.25em}
+.dlx{background:#E0F5EC;border:2px solid #0B5D4A;border-radius:16px;padding:18px;margin:16px 0}
+.dlx .dlq{margin:0 0 .2em;font-size:1.2em;font-weight:900;color:#0B5D4A}.dlx p{margin:.3em 0}
+.dlx .dn1{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;background:#0B5D4A;color:#fff;text-decoration:none;border-radius:14px;padding:16px;margin:12px 0 8px;box-shadow:0 4px 0 #063C30;cursor:pointer}
+.dlx .dn1:hover{background:#0E7560}.dlx .dn1:active{transform:translateY(3px);box-shadow:0 1px 0 #063C30}.dlx .dn1:focus-visible{outline:4px solid #F2A56B;outline-offset:3px}
+.dlx .dn1 svg{width:52px;height:52px}.dlx .dn1 small{display:inline-block;background:#FFE76A;color:#17211E;font-size:.86em;font-weight:800;border-radius:99px;padding:.15em .8em;margin-bottom:.35em}
+.dlx .dn1 strong{display:block;font-size:1.2em;line-height:1.35;font-weight:900;color:#fff}
+.dlx .dlok{background:#FFE76A;color:#17211E;border-radius:10px;padding:.7em .9em;font-weight:700}
+.dlx h3{margin:1.1em 0 .3em;font-size:1.08em;font-weight:900;color:#0B5D4A}.dlx ol{margin:0;padding-left:1.5em}.dlx li{margin:.35em 0}.dlx .dlnote{font-size:.92em;margin-top:1em}
