@@ -478,6 +478,7 @@ function apply(r,from){for(const k of['place','people','absent','writer','next']
 function anb(){const r=analText(D.an);if(!r.c.length){toast('숫자를 먼저 넣으세요.');return}if(has()&&!confirm('3번에 있는 내용을 새로 만든 분석 문장으로 바꿀까요?'))return;
  D.ag=[{t:D.an.topic||'정기시험 결과 분석 및 개선 방안',it:[...r.c.map(s=>({k:'c',s})),...r.d.map(s=>({k:'d',s}))]}];D.todo=[];dirty=true;fill();const b=anal(D.an).bad;$('#ansay').hidden=false;
  $('#ansay').textContent=`분석 문장 ${r.c.length}개를 만들었습니다. 까닭과 지도 방법은 숫자만으로 알 수 없어 [ ]로 비워 두었습니다. 3번에서 선생님이 채우세요.${b?` 문항 ${b}줄은 읽지 못했습니다. 적는 차례를 확인하세요.`:''}`;$('#s3').scrollIntoView({behavior:'smooth'})}
+function okFile(){if(D.ag.some(a=>a.it.some(x=>x.s.trim()))||D.todo.some(t=>t.w))return true;return confirm($('#memo').value.trim()?'아직 메모를 정리하지 않아 협의 내용이 빈 파일이 됩니다.\n[취소]를 누르고 2번에서 [메모 정리하기]를 먼저 누르세요. 그래도 받을까요?':'협의 내용이 비어 있습니다. 빈 양식으로 받을까요?')}
 function has(){return D.ag.length||D.todo.length}
 function runSort(txt,from){if(!txt.trim()){toast('메모가 비어 있습니다.');return}if(has()&&!confirm('3번에 있는 안건과 할 일을 새로 정리한 내용으로 바꿀까요?'))return;apply(sortMemo(txt,{base:parseD(D.date),names:ppl().map(x=>x.n),ham:$('#ham').checked}),from);$('#s3').scrollIntoView({behavior:'smooth'})}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(t.id==='memo'||t.id==='aians'){dirty=true;if(t.id==='memo'){checks();ai()}return}
@@ -495,7 +496,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.add){const[i,k]=d.add.split(',');D.ag[i].it.push({k,s:''});rows();draw();$(`[data-i="${i},${D.ag[i].it.length-1}"]`).focus()}
  else if(d.c)copy($(d.c).textContent);
  else({anb,sort:()=>runSort($('#memo').value,'메모'),aig:()=>runSort(unmask($('#aians').value),'AI가 정리한 글'),aic:()=>copy(prompt_()),addag:()=>{D.ag.push({t:'',it:[{k:'c',s:''},{k:'d',s:''}]});rows();draw();$(`[data-t="${D.ag.length-1}"]`).focus()},addtd:()=>{D.todo.push({w:'',o:'',d:''});rows();$(`[data-w="${D.todo.length-1},w"]`).focus()},
-  hw:()=>down(hwpx(),fname('hwpx')),dx:()=>down(docx(),fname('docx')),pr:()=>print(),tb:()=>{const B=build();copy($('#paper').innerText,html(B,1))},
+  hw:()=>okFile()&&down(hwpx(),fname('hwpx')),dx:()=>okFile()&&down(docx(),fname('docx')),pr:()=>okFile()&&print(),tb:()=>{if(!okFile())return;const B=build();copy($('#paper').innerText,html(B,1))},
   save:()=>{down(new Blob([JSON.stringify({협의록:D},null,1)],{type:'application/json'}),fname('json'));dirty=false},
   nextr:()=>{if(has()&&!confirm('참석자와 장소는 두고 안건, 할 일, 메모를 비울까요?'))return;const r=parseInt(D.round);Object.assign(D,{round:r?String(r+1):D.round,date:today(),start:'',end:'',absent:'',next:'',ag:[],todo:[],an:{}});$('#memo').value='';$('#aians').value='';$('#say').hidden=true;fill();$('#s1').scrollIntoView()}}[b.id]||(()=>{}))()});
 addEventListener('beforeunload',e=>{if(dirty&&has())e.preventDefault()});addEventListener('resize',grow);
